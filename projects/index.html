@@ -18,13 +18,39 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../style.css">
+<style>
+.pj-audit{margin:44px 0 0;border-top:1px solid var(--plate-rule);padding-top:10px}
+.pj-audit figcaption{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font:500 15px/1.3 var(--serif);color:var(--plate-ink)}
+.pj-audit figcaption .ex-n{color:var(--plate-tail)}
+.pj-audit figcaption em{color:var(--plate-2)}
+.pj-audit h3{font-size:17px;margin:0 0 4px}
+.pja-lede{font-size:15px;margin:10px 0 24px}
+.pja-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:36px}
+.pja-u{font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;margin:0 0 14px}
+.pja-bars,.pja-trail{list-style:none;margin:0;padding:0}
+.pja-row{display:grid;grid-template-columns:minmax(0,1fr) 40px;grid-template-rows:auto auto;column-gap:12px;margin:0 0 12px;font:400 14px/1.35 var(--sans);color:var(--plate-2)}
+.pja-row .pja-l{grid-column:1/3}
+.pja-bar{height:8px;margin-top:5px;background:var(--plate-rule);border-radius:4px;overflow:hidden}
+.pja-bar i{display:block;height:100%;background:var(--plate-2);border-radius:4px}
+.pja-row b{grid-column:2;grid-row:2;font:500 13px/1 var(--mono);color:var(--plate-ink);margin-top:2px}
+.pja-row .pja-bar{grid-column:1;grid-row:2}
+.pja-row.rec .pja-bar i{background:repeating-linear-gradient(90deg,var(--plate-2) 0 6px,transparent 6px 9px)}
+.pja-row.sel{color:var(--plate-ink);font-weight:600}
+.pja-row.sel .pja-bar i{background:var(--plate-tail)}
+.pja-trail li{border-left:1.5px solid var(--plate-rule);padding:0 0 18px 16px;font-size:15px;line-height:1.55;color:var(--plate-2)}
+.pja-trail li:last-child{padding-bottom:0}
+.pja-trail span{display:block;font:600 15px/1.3 var(--sans);color:var(--plate-ink);margin-bottom:4px}
+.pja-try{font-size:15px;line-height:1.6;margin:28px 0 0}
+.pja-try a{color:var(--plate-ink)}
+@media (max-width:760px){.pja-grid{grid-template-columns:1fr;gap:28px}}
+</style>
 </head>
 <body class="subpage p-projects">
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <div class="wrap topbar-inner">
     <a class="brand" href="../" aria-label="Satish Thuwal, home">Satish Thuwal<span class="brand-tag">FIAI</span></a>
-    <nav aria-label="Site"><a href="../about/"><span class="dot d-about" aria-hidden="true"></span>About</a><a href="../projects/" aria-current="page"><span class="dot d-projects" aria-hidden="true"></span>Projects</a><a href="../learn/start/"><span class="dot d-learn" aria-hidden="true"></span>Learn</a><a href="../play/"><span class="dot d-ml" aria-hidden="true"></span>Play</a></nav>
+    <nav aria-label="Site"><a href="../about/"><span class="dot d-about" aria-hidden="true"></span>About</a><a href="../projects/" aria-current="page"><span class="dot d-projects" aria-hidden="true"></span>Projects</a><a href="../learn/start/"><span class="dot d-learn" aria-hidden="true"></span>Learn</a><a href="../play/"><span class="dot d-ml" aria-hidden="true"></span>Play</a><a href="../blog/"><span class="dot d-blog" aria-hidden="true"></span>Writing</a></nav>
   </div>
   <div class="progress" aria-hidden="true"><span></span></div>
 </header>
@@ -68,7 +94,24 @@
           <p>Simulation and extreme value methods are first-class rather than bolted on, because high-excess layers are where simple methods break.</p>
         </div>
       </div>
-      <p class="note">Details are kept general here. Happy to talk through the approach.</p>
+      <figure class="pj-audit" aria-labelledby="pja-cap">
+        <figcaption id="pja-cap"><span class="ex-n">Exhibit 3</span> One override, on the record <em>(synthetic example)</em></figcaption>
+        <p class="pja-lede">An invented excess layer, &pound;5m xs &pound;5m, shown the way Pricing Junction records a pricing decision. Every number here is made up for illustration.</p>
+        <div class="pja-grid">
+          <div>
+            <h3>1 &middot; Methods side by side</h3>
+            <p class="pja-u">Expected loss to the layer, &pound;k</p>
+            <ol class="pja-bars"><li class="pja-row"><span class="pja-l">Experience: burning cost, 8 years trended</span><span class="pja-bar" aria-hidden="true"><i style="width:76.7%"></i></span><b>184</b></li><li class="pja-row"><span class="pja-l">Exposure rating: ILF curve</span><span class="pja-bar" aria-hidden="true"><i style="width:87.5%"></i></span><b>210</b></li><li class="pja-row"><span class="pja-l">Simulation: frequency × GPD tail</span><span class="pja-bar" aria-hidden="true"><i style="width:96.2%"></i></span><b>231</b></li><li class="pja-row rec"><span class="pja-l">Credibility blend: 30% experience, 70% exposure</span><span class="pja-bar" aria-hidden="true"><i style="width:84.2%"></i></span><b>202</b></li><li class="pja-row sel"><span class="pja-l">Selected by the actuary</span><span class="pja-bar" aria-hidden="true"><i style="width:91.7%"></i></span><b>220</b></li></ol>
+          </div>
+          <ol class="pja-trail">
+            <li><span>2 &middot; Override flagged</span>Selected 220 against a blend of 202 is +8.9%, past this example&rsquo;s 5% threshold, so a written reason is required before the rate can move on.</li>
+            <li><span>3 &middot; Reason, in writing</span>&ldquo;Eight years hold no loss above &pound;4m, so experience sees almost none of this layer. Weight moved towards the exposure curve, with the tail simulation as a cross-check.&rdquo;</li>
+            <li><span>4 &middot; Review</span>The reviewer sees the three methods, the blend and the reason together, and signs off. The override and its reason stay in the file&rsquo;s history.</li>
+            <li><span>5 &middot; Trace</span>Each figure links to its Excel workings: trended losses, ILF curve parameters, GPD threshold and fit.</li>
+          </ol>
+        </div>
+        <p class="pja-try">The methods behind it are public and run in your browser: ILF layers and GPD tails in the <a href="../ml/distributions/">Loss Distributions studio</a>, locked relativities (&ldquo;change a relativity and see what moves&rdquo;) in the <a href="../ml/glm-studio/">GLM Pricing Studio</a>, reserve risk in <a href="../ml/reserving/">Stochastic Reserving</a> and layer capital in <a href="../ml/capital/">Capital Modelling</a>. How two of them are built: <a href="../blog/2026/11/tweedie-glm-and-copulas-in-browser-js/">Fitting a Tweedie GLM and copulas in browser JavaScript</a>.</p>
+      </figure>
     </div>
   </section>
 
