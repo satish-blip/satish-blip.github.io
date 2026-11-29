@@ -51,113 +51,97 @@
 <section id="frozen" class="card">
   <h2><span class="num">1</span>Frozen (2021): the language model stays frozen, the image becomes a prompt</h2>
   <p class="sub">Tsimpoukelli et al., DeepMind. The first to show that a frozen language model can read images if the image is turned into a few "word-like" vectors.</p>
-  <div class="grid2">
-    <div class="prose">
+  <div class="prose">
       <p><b>Idea.</b> Take a pre-trained 7-billion-parameter language model and do not touch it. Train only a vision encoder (an NF-ResNet-50) whose output is reshaped into <b>two vectors of the language model's embedding size</b>. These two vectors are placed in front of the caption, like a prefix of two extra "words". The training task is captioning: predict the caption tokens.</p>
       <p><b>The surprising part.</b> The gradient of the captioning loss flows <i>back through the frozen language model</i> into the vision encoder. So the vision encoder learns to speak the language model's internal language, without the language model changing at all.</p>
       <p><b>Why it mattered.</b> Because the language model is untouched, it keeps its in-context learning. Show it two (image, word) examples, and it can name a new object in a third image: few-shot learning across modalities, from a model trained only on captions.</p>
       <p><b>Trained:</b> vision encoder + prefix projection. <b>Frozen:</b> the whole LM.</p>
     </div>
-    <div><div data-flow="mm-frozen"></div></div>
-  </div>
+  <div data-flow="mm-frozen"></div>
 </section>
 
 <section id="flamingo" class="card">
   <h2><span class="num">2</span>Flamingo (2022): new cross-attention layers inside a frozen LLM</h2>
   <p class="sub">Alayrac et al., DeepMind. Handles many images interleaved with text, and learns new tasks from a few examples in the prompt.</p>
-  <div class="grid2">
-    <div class="prose">
+  <div class="prose">
       <p><b>Perceiver Resampler.</b> The frozen vision encoder (NFNet) returns a different number of features for each image or video. The resampler has <b>64 learned query vectors</b>; they cross-attend to all the features and come out as exactly 64 visual tokens per image. Fixed size in, whatever the input size.</p>
       <p><b>Gated cross-attention.</b> Between the frozen blocks of the Chinchilla language model, Flamingo inserts new <b>GATED XATTN-DENSE</b> layers. In them, the text tokens are the queries and the 64 visual tokens are the keys and values: the text "looks at" the image. The result is multiplied by <b>tanh(α)</b>, with α starting at 0. At the start of training tanh(0) = 0, so the new layers add nothing and the LM behaves exactly as before; the gate opens slowly as training finds useful visual information. This keeps training stable.</p>
       <p><b>Interleaving.</b> Each text token attends only to the image that came just before it, so a prompt like "&lt;img&gt; a cat. &lt;img&gt; a dog. &lt;img&gt;" works as a few-shot prompt.</p>
       <p><b>Trained:</b> resampler + gated cross-attention layers. <b>Frozen:</b> vision encoder and LM.</p>
     </div>
-    <div><div data-flow="mm-flamingo"></div></div>
-  </div>
+  <div data-flow="mm-flamingo"></div>
 </section>
 
 <section id="blip" class="card">
   <h2><span class="num">3</span>BLIP (2022): one model, three jobs, and cleaner data</h2>
   <p class="sub">Li et al., Salesforce. Bootstrapping Language-Image Pre-training. Everything is trained here; the new ideas are the shared model and the data cleaning.</p>
-  <div class="grid2">
-    <div class="prose">
+  <div class="prose">
       <p><b>Three jobs, three losses.</b> A ViT encodes the image. A BERT-like text model is used in three modes that share most weights:</p>
       <p>• <b>ITC</b>, image–text contrastive: a plain text encoder; pull matching image and text vectors together, push others apart (like CLIP).<br>• <b>ITM</b>, image–text matching: the text encoder with cross-attention to the image patches, answering "does this caption match this image?" (yes/no).<br>• <b>LM</b>, language modelling: a text decoder with cross-attention and causal masking that writes the caption.</p>
       <p><b>CapFilt.</b> Web captions are noisy ("IMG_2041.jpg", "best price!"). BLIP fine-tunes a <b>Captioner</b> to write a new caption for each web image and a <b>Filter</b> (the ITM head) to drop pairs that do not match. The cleaned dataset is used to pre-train again, and the model gets better: the model cleans its own data.</p>
       <p><b>Trained:</b> everything (no frozen LLM; BLIP is a few hundred million parameters).</p>
     </div>
-    <div><div data-flow="mm-blip"></div></div>
-  </div>
+  <div data-flow="mm-blip"></div>
 </section>
 
 <section id="blip2" class="card">
   <h2><span class="num">4</span>BLIP-2 (2023): the Q-Former bridges two frozen models</h2>
   <p class="sub">Li et al., Salesforce. Uses about 54× fewer trainable parameters than Flamingo-80B and beats it on zero-shot visual question answering.</p>
-  <div class="grid2">
-    <div class="prose">
+  <div class="prose">
       <p><b>Q-Former.</b> A small transformer (188 M parameters) with <b>32 learned query vectors</b>. The queries self-attend to each other, cross-attend to the frozen ViT's patch features, and come out as 32 vectors that hold the visual information most useful for language. A linear layer maps them to the LLM's embedding size, and they are put in front of the prompt as a <b>soft visual prompt</b>.</p>
       <p><b>Stage 1, representation learning</b> (no LLM yet): the Q-Former is trained with BLIP's three jobs (ITC, ITM, and image-grounded text generation) against the frozen ViT. This forces the 32 queries to pick out what text can describe.</p>
       <p><b>Stage 2, generative learning:</b> connect the Q-Former output to a frozen LLM (OPT or Flan-T5) through the linear layer, and train on captioning, so the LLM learns nothing new; only the bridge learns to speak to it.</p>
       <p><b>Trained:</b> Q-Former + linear layer. <b>Frozen:</b> ViT and LLM.</p>
     </div>
-    <div><div data-flow="mm-blip2"></div></div>
-  </div>
+  <div data-flow="mm-blip2"></div>
 </section>
 
 <section id="llava" class="card">
   <h2><span class="num">5</span>LLaVA (2023): a linear layer and good instruction data</h2>
   <p class="sub">Liu et al. Large Language and Vision Assistant: shows that a very simple bridge works if the training data teaches the model to follow instructions.</p>
-  <div class="grid2">
-    <div class="prose">
+  <div class="prose">
       <p><b>Architecture.</b> A frozen CLIP ViT-L/14 gives 256 patch features. One trainable matrix <b>W</b> maps each to the LLM's word-embedding size: H<sub>v</sub> = W·Z<sub>v</sub>. All 256 visual tokens go in front of the instruction, and the Vicuna LLM writes the answer. (LLaVA-1.5 swaps W for a two-layer MLP.)</p>
       <p><b>Data.</b> The new ingredient. Text-only GPT-4 was given the captions and object boxes of COCO images and asked to write conversations, detailed descriptions and reasoning questions about them: 158 K instruction-following examples.</p>
       <p><b>Stage 1, feature alignment:</b> 595 K image–caption pairs; train only W (ViT and LLM frozen). <b>Stage 2, end-to-end fine-tuning:</b> the 158 K instruction data; train W <i>and</i> the LLM, ViT still frozen.</p>
       <p><b>Trained:</b> W (stage 1), W + LLM (stage 2). <b>Frozen:</b> ViT.</p>
     </div>
-    <div><div data-flow="mm-llava"></div></div>
-  </div>
+  <div data-flow="mm-llava"></div>
 </section>
 
 <section id="minigpt4" class="card">
   <h2><span class="num">6</span>MiniGPT-4 (2023): BLIP-2's eyes, Vicuna's voice, one linear layer</h2>
   <p class="sub">Zhu et al., KAUST. Shows that aligning a frozen visual encoder to a strong chat LLM gives many GPT-4-like abilities, such as writing a story or a recipe from a photo.</p>
-  <div class="grid2">
-    <div class="prose">
+  <div class="prose">
       <p><b>Architecture.</b> The frozen ViT and the frozen Q-Former are taken straight from BLIP-2, so the 32 query outputs already carry language-friendly visual information. A <b>single linear projection</b> maps them into Vicuna's embedding space. Vicuna is frozen. That linear layer is the <i>only</i> thing trained.</p>
       <p><b>Stage 1:</b> about 5 M image–caption pairs. The model learns to describe images, but its answers are often repetitive or broken.</p>
       <p><b>Stage 2:</b> just 3,500 high-quality, detailed image descriptions in a chat template ("###Human: &lt;Img&gt;…&lt;/Img&gt; Describe this image in detail. ###Assistant:"). A few minutes of training fixes the fluency: quality of data beats quantity.</p>
       <p><b>Trained:</b> one linear layer. <b>Frozen:</b> ViT, Q-Former, Vicuna.</p>
     </div>
-    <div><div data-flow="mm-minigpt4"></div></div>
-  </div>
+  <div data-flow="mm-minigpt4"></div>
 </section>
 
 <section id="videollama" class="card">
   <h2><span class="num">7</span>Video-LLaMA (2023): frames over time, plus sound</h2>
   <p class="sub">Zhang et al., Alibaba DAMO. Extends the BLIP-2 recipe to video and audio with two parallel branches.</p>
-  <div class="grid2">
-    <div class="prose">
+  <div class="prose">
       <p><b>Vision branch.</b> Each sampled frame goes through BLIP-2's frozen ViT + Q-Former, giving 32 vectors per frame. A learned <b>frame position embedding</b> is added so the model knows the order of the frames. A <b>Video Q-Former</b> (trained) then mixes information across frames and outputs a fixed set of video tokens, and a linear layer maps them into the LLM.</p>
       <p><b>Audio branch.</b> The sound track is cut into short clips and encoded by the frozen <b>ImageBind</b> audio encoder, whose features already live in a space shared with images and text. An <b>Audio Q-Former</b> (trained) with position embeddings summarises them, and a linear layer maps them into the LLM.</p>
       <p><b>Language.</b> Video tokens, audio tokens and the question are concatenated and the frozen LLaMA/Vicuna answers. Training: video–caption data, then instruction data; the audio branch is trained with image/video–text data, relying on ImageBind's shared space.</p>
       <p><b>Trained:</b> both Q-Formers, position embeddings, linear layers. <b>Frozen:</b> encoders and LLM.</p>
     </div>
-    <div><div data-flow="mm-videollama"></div></div>
-  </div>
+  <div data-flow="mm-videollama"></div>
 </section>
 
 <section id="mplug" class="card">
   <h2><span class="num">8</span>mPLUG-Owl (2023): train the eyes first, then tune the LLM with LoRA</h2>
   <p class="sub">Ye et al., Alibaba DAMO. Builds on mPLUG (2022), which used cross-modal skip-connections so that the long visual sequence skips most text layers to save compute.</p>
-  <div class="grid2">
-    <div class="prose">
+  <div class="prose">
       <p><b>Visual abstractor.</b> Like Flamingo's resampler and BLIP-2's Q-Former: 64 learnable queries cross-attend to the ViT patch features and return 64 visual tokens. Fewer tokens means a cheaper LLM pass.</p>
       <p><b>Stage 1, multimodal pre-training:</b> unlike BLIP-2 and MiniGPT-4, the <b>vision encoder is trained too</b>, together with the abstractor, on image–caption pairs, while LLaMA stays frozen. The argument: a frozen CLIP-style encoder was trained on matching, not on the fine detail that language generation needs.</p>
       <p><b>Stage 2, joint instruction tuning:</b> freeze the vision side and tune the LLM through <a class="term" data-t="lora">LoRA</a> adapters (small low-rank weight updates), on a mix of text-only and multimodal instruction data, so it keeps its pure-text skills.</p>
       <p><b>Trained:</b> ViT + abstractor (stage 1), LoRA on LLM (stage 2). <b>Frozen:</b> LLM in stage 1, vision in stage 2.</p>
     </div>
-    <div><div data-flow="mm-mplug"></div></div>
-  </div>
+  <div data-flow="mm-mplug"></div>
 </section>
 
 <section id="compare" class="card">

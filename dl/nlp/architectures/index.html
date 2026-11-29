@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DL architectures: every animated diagram in one place</title>
+<meta name="description" content="Every animated deep-learning architecture diagram on the site in one place, grouped by family: word2vec and GloVe, BERT, GPT and T5, ViT and CLIP, VisualBERT, ViLBERT and LayoutLMv2, and eight multimodal LLMs from Frozen to mPLUG-Owl. Press Play to watch the data flow, or open the chapter for the full story.">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=JetBrains+Mono:wght@500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+</head>
+<body>
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../learn/#ml-nlp">&larr; Learn</a><nav class="algnav" id="algnav" aria-label="Topics"></nav></div></header>
+<main class="wrap">
+<section class="hero">
+  <p class="kicker">Deep Learning &middot; Architectures</p>
+  <h1>Architectures: <span class="grad">every diagram in one place</span></h1>
+  <p class="lede">Each model below is drawn as an animated workflow: coloured dots are data moving between blocks, a worked example sits beside the picture, and the caption explains each move. Pick a model from the tabs, press Play (or use Back, Step and the slider), and use Full screen to watch it large. Each family links to the chapter that explains it in depth.</p>
+  <div class="toc"><a href="#index">Index</a><a href="#embeddings">1 · Word embeddings</a><a href="#transformers">2 · Transformers</a><a href="#vision">3 · Vision encoders</a><a href="#vl">4 · Vision + language</a><a href="#mllm">5 · Multimodal LLMs</a></div>
+</section>
+
+<section id="index" class="card">
+  <h2>Index</h2>
+  <p class="sub">Every diagram, its family and the chapter it comes from.</p>
+  <div class="tblwrap"><table class="tbl txt">
+    <thead><tr><th>Family</th><th>Models (diagram)</th><th>Chapter</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#embeddings">Word embeddings</a></td><td>word2vec skip-gram, word2vec CBOW, GloVe</td><td><a href="../embeddings/#flow">Embeddings &rarr;</a></td></tr>
+      <tr><td><a href="#transformers">Transformers</a></td><td>BERT (encoder-only), GPT (decoder-only), T5 / original Transformer (encoder–decoder)</td><td><a href="../transformers/#flow">Transformers &rarr;</a></td></tr>
+      <tr><td><a href="#vision">Vision encoders</a></td><td>Vision Transformer (ViT), CLIP</td><td><a href="../visual-tokenisation/#flow">Visual tokens &rarr;</a> &middot; <a href="../clip/#flow">CLIP &rarr;</a></td></tr>
+      <tr><td><a href="#vl">Vision + language</a></td><td>VisualBERT, ViLBERT, LayoutLMv2</td><td><a href="../visualbert/#flow">VisualBERT &rarr;</a> &middot; <a href="../vilbert/#flow">ViLBERT &rarr;</a> &middot; <a href="../layoutlmv2/#flow">LayoutLMv2 &rarr;</a></td></tr>
+      <tr><td><a href="#mllm">Multimodal LLMs</a></td><td>The recipe, Frozen, Flamingo, BLIP, BLIP-2, LLaVA, MiniGPT-4, Video-LLaMA, mPLUG-Owl</td><td><a href="../multimodal-llms/">Multimodal LLMs &rarr;</a></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="embeddings" class="card">
+  <h2><span class="num">1</span>Word embeddings: word2vec and GloVe</h2>
+  <p class="sub">How a word becomes a vector: skip-gram predicts the neighbours of a word, CBOW predicts a word from its neighbours, GloVe fits the vectors to global co-occurrence counts.</p>
+  <div data-flow="skipgram,cbow,glove"></div>
+  <p class="hint">Chapter: <a href="../embeddings/">Embeddings: bag of words to BERT &rarr;</a></p>
+</section>
+
+<section id="transformers" class="card">
+  <h2><span class="num">2</span>Transformers: BERT, GPT and T5</h2>
+  <p class="sub">The three shapes of the Transformer, each with one block opened up: encoder-only for understanding, decoder-only for generation, encoder–decoder for text in, text out.</p>
+  <div data-flow="bert,gpt,t5"></div>
+  <p class="hint">Chapter: <a href="../transformers/">Transformers &rarr;</a> &middot; background: <a href="../self-attention/">Self-attention</a>, <a href="../cross-attention/">Cross-attention</a></p>
+</section>
+
+<section id="vision" class="card">
+  <h2><span class="num">3</span>Vision encoders: ViT and CLIP</h2>
+  <p class="sub">ViT turns an image into a sequence of patch tokens for a Transformer encoder; CLIP trains an image encoder and a text encoder so that matching pictures and captions land on the same point.</p>
+  <div data-flow="vit,clip"></div>
+  <p class="hint">Chapters: <a href="../visual-tokenisation/">Visual tokens (ViT) &rarr;</a> &middot; <a href="../clip/">CLIP &rarr;</a></p>
+</section>
+
+<section id="vl" class="card">
+  <h2><span class="num">4</span>Vision + language: VisualBERT, ViLBERT and LayoutLMv2</h2>
+  <p class="sub">Three ways to fuse words with a picture: one shared stream (VisualBERT), two streams that swap keys and values (ViLBERT), and text, layout and image together for documents (LayoutLMv2).</p>
+  <div data-flow="visualbert,vilbert,layoutlmv2"></div>
+  <p class="hint">Chapters: <a href="../visualbert/">VisualBERT &rarr;</a> &middot; <a href="../vilbert/">ViLBERT &rarr;</a> &middot; <a href="../layoutlmv2/">LayoutLMv2 &rarr;</a></p>
+</section>
+
+<section id="mllm" class="card">
+  <h2><span class="num">5</span>Multimodal LLMs: Frozen to mPLUG-Owl</h2>
+  <p class="sub">How large language models learned to see: a vision encoder, a bridge into the LLM's word space, and the LLM itself. Each diagram marks what is frozen (&#10052;) and what is trained (&#128293;).</p>
+  <div data-flow="mm-recipe,mm-frozen,mm-flamingo,mm-blip,mm-blip2,mm-llava,mm-minigpt4,mm-videollama,mm-mplug"></div>
+  <p class="hint">Chapter: <a href="../multimodal-llms/">Multimodal LLMs &rarr;</a> &middot; <a href="../multimodal-llms/#frozen">Frozen</a> &middot; <a href="../multimodal-llms/#flamingo">Flamingo</a> &middot; <a href="../multimodal-llms/#blip">BLIP</a> &middot; <a href="../multimodal-llms/#blip2">BLIP-2</a> &middot; <a href="../multimodal-llms/#llava">LLaVA</a> &middot; <a href="../multimodal-llms/#minigpt4">MiniGPT-4</a> &middot; <a href="../multimodal-llms/#videollama">Video-LLaMA</a> &middot; <a href="../multimodal-llms/#mplug">mPLUG-Owl</a></p>
+  <p class="hint">Simplified for learning. Adapted from the original papers, credited on each chapter page.</p>
+</section>
+</main>
+<script src="../../../ml/assets/core.js"></script>
+<script src="../../../ml/assets/gloss.js"></script>
+<script src="../../../dl/assets/nlp.js"></script>
+<script src="../../assets/flow.js"></script>
+<script src="../../assets/flows_dl.js"></script>
+<script src="../../assets/flows_mm.js"></script>
+<script>NLP.nav('nlp','architectures'); ML.renderMath(document.body);</script>
+</body>
+</html>
