@@ -58,23 +58,35 @@
     <button class="ls-arrow" type="button" aria-label="Next steps" data-tiles="1">&rsaquo;</button></div>
   </section>
 
-  <section class="ls-sec wrap" id="lesson" data-n="3">
-    <div class="ls-head"><span class="ls-num">3</span><div><h2>How a lesson works</h2><p>Every lesson page has the same parts, in the same order. Open one to see the details.</p></div></div>
+  <section class="ls-sec wrap" id="track" data-n="3">
+    <div class="ls-head"><span class="ls-num">3</span><div><h2>Actuary → AI engineer</h2><p>A six-stop fast track for someone who already prices or reserves: from the likelihood behind every actuarial fit to retrieval and AI agents. A tick shows the lessons you have finished.</p></div></div>
+    <ol class="ls-steps ls-track">
+      <li><b><a href="../../math/mle/">Maximum likelihood</a></b>Every loss function is a likelihood: the same idea behind fitting a severity curve and training a network.<span class="ls-kind">Lesson · Step 1</span></li>
+      <li><b><a href="../../ml/glm/">Generalised linear models</a></b>Poisson, gamma and Tweedie GLMs with offsets and credibility, the bridge from rating plans to machine learning.<span class="ls-kind">Lesson · Step 2</span></li>
+      <li><b><a href="../../ml/shap/">SHAP explanations</a></b>Explain a black-box model the way you explain relativities: what each feature adds to one prediction.<span class="ls-kind">Lesson · Step 2</span></li>
+      <li><b><a href="../../ml/distributions/">Loss distributions</a></b>Truncated and censored MLE, layers, aggregate losses by FFT, extreme values and credibility, live in the browser.<span class="ls-kind">Studio · Play</span></li>
+      <li><b><a href="../../ml/glm-studio/">GLM pricing studio</a></b>Build a full rating model on real motor data, check lift and Gini, and export the Python.<span class="ls-kind">Studio · Play</span></li>
+      <li><b><a href="../../dl/nlp/rag/">Retrieval (RAG)</a> and <a href="../../dl/nlp/agents/">AI agents</a></b>Give a language model your documents, then let it call tools: the core of an AI engineer’s work.<span class="ls-kind">Lessons · Step 5</span></li>
+    </ol>
+  </section>
+
+  <section class="ls-sec wrap" id="lesson" data-n="4">
+    <div class="ls-head"><span class="ls-num">4</span><div><h2>How a lesson works</h2><p>Every lesson page has the same parts, in the same order. Open one to see the details.</p></div></div>
     <div class="ls-flist">
       <details open><summary><span>1</span>Plain-words opening</summary><p>What the method does, when to use it and the intuition, with no jargon taken for granted. The maths comes after, and every plot sits beside the explanation it illustrates.</p></details>
       <details><summary><span>2</span>Glossary pop-ups</summary><p>Technical words are links with a dotted underline. Click one for a short definition and a link to the section that explains it fully, so you can fill a gap without losing your place.</p></details>
       <details><summary><span>3</span>Interactive labs</summary><p>Plots you can change: pick a data set, drag points, move sliders. Controls sit under the plot and the numbers update live. On a wide screen the plot stays in view while you read the text beside it.</p></details>
       <details><summary><span>4</span>“Watch it run” animations</summary><p>Algorithms step by step next to their pseudocode: play, pause, step forward or back, drag the slider, change the speed (0.25× to 2×) or click a line of pseudocode to jump to it.</p></details>
       <details><summary><span>5</span>Evolution timelines</summary><p>Each step opens with a timeline from the first idea to today’s state of the art, so you see why each method was invented.</p></details>
-      <details><summary><span>6</span>Python and credits</summary><p>Most lessons end with the Python to do the same thing with standard libraries, and credit the books and guides they draw on.</p></details>
-      <details><summary><span>7</span>Check yourself</summary><p>Some lessons have short quizzes with the answer explained, so you can test what stuck before moving on.</p></details>
+      <details><summary><span>6</span>Python and credits</summary><p>Most lessons end with the Python to do the same thing with standard libraries. Every lesson lists the papers behind each idea and ends with its sources and credits.</p></details>
+      <details><summary><span>7</span>Check yourself</summary><p>Every lesson ends with a short self-check quiz, each answer explained. Finish it, or press <b>Mark chapter complete</b>, and the lesson gets a tick in the sidebar and on the learning path; your progress stays in this browser.</p></details>
       <details><summary><span>8</span>The sidebar and “On this page”</summary><p>On a wide screen the left sidebar is the whole learning path with a <b>Find a topic</b> box; the right panel lists the sections of the current page with previous and next lessons. Both fold away to give the lesson more room.</p></details>
       <details><summary><span>9</span>Text level, theme and your place</summary><p>The <b>Text</b> setting in the sidebar switches between Verbose and Clean (Clean folds the long hints). Pages remember where you were, so coming back puts you at the same spot.</p></details>
     </div>
   </section>
 
-  <section class="ls-sec wrap" id="faq" data-n="4">
-    <div class="ls-head"><span class="ls-num">4</span><div><h2>Questions</h2><p>Short answers to what people ask most.</p></div></div>
+  <section class="ls-sec wrap" id="faq" data-n="5">
+    <div class="ls-head"><span class="ls-num">5</span><div><h2>Questions</h2><p>Short answers to what people ask most.</p></div></div>
     <div class="ls-flist faq">
       <details><summary>How much maths do I need?</summary><p>Step 1 covers everything the later steps use, from scratch. If a later page uses a term you do not know, its glossary pop-up links back to the maths section that explains it.</p></details>
       <details><summary>Do I need to install anything?</summary><p>No. Every lab and model runs in your browser. The Python at the end of a lesson is for when you want to repeat it on your own computer.</p></details>
