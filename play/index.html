@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Play: hands-on machine learning tools | Satish Thuwal</title>
-<meta name="description" content="Start here for the Play section: a quick-start guide and a tour of every tool in its two sections: ML &amp; DL (ML Playground, Word2vec, DL lab) and Actuaries (GLM pricing, reserving, loss distributions, capital modelling). Everything runs in your browser.">
+<meta name="description" content="Start here for the Play section: a quick-start guide and a tour of every tool in its two sections: ML &amp; DL (ML Playground, Word2vec, DL lab) and Actuaries (actuarial basics, GLM pricing, reserving, loss distributions, capital modelling). Everything runs in your browser.">
 <link rel="canonical" href="https://satish-blip.github.io/play/">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,13 +18,13 @@
 <script defer src="../play/pnav.js"></script>
 </head>
 <body class="playhome">
-<header class="top"><div class="wrap top-in"><a class="home" href="../">&larr; Home</a><a class="sect" href="./" aria-current="page">Play</a><nav class="algnav playnav" aria-label="Play"><a class="on" href="./" aria-current="page">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><a href="../ml/playground/">ML playground</a><a href="../dl/lab/">DL playground</a><a class="pn-sub" href="../word2vec/">Word2vec</a><a href="../dl/nlp/architectures/">DL architectures</a></div></details><details class="pn-dd act"><summary>Actuaries</summary><div class="pn-m"><a href="../ml/distributions/">Distributions</a><a href="../ml/reserving/">Reserving</a><a href="../ml/glm-studio/">Pricing</a><a href="../ml/capital/">Capital</a><a class="pn-all" href="../play/actuaries/">All actuarial tools</a></div></details><a href="../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<header class="top"><div class="wrap top-in"><a class="home" href="../">&larr; Home</a><a class="sect" href="./" aria-current="page">Play</a><nav class="algnav playnav" aria-label="Play"><a class="on" href="./" aria-current="page">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><a href="../ml/playground/">ML playground</a><a href="../dl/lab/">DL playground</a><a class="pn-sub" href="../word2vec/">Word2vec</a><a href="../dl/nlp/architectures/">DL architectures</a></div></details><details class="pn-dd act"><summary>Actuaries</summary><div class="pn-m"><a href="../ml/basics/">Basics</a><a href="../ml/distributions/">Distributions</a><a href="../ml/reserving/">Reserving</a><a href="../ml/glm-studio/">Pricing</a><a href="../ml/capital/">Capital</a><a class="pn-all" href="../play/actuaries/">All actuarial tools</a></div></details><a href="../learn/start/">Learn ML &rarr;</a></nav></div></header>
 
 <main class="wrap ph-main" id="main">
 <section class="ph-hero">
   <p class="ph-kicker">Play · start here</p>
   <h1><span class="grad">Machine learning you can touch.</span></h1>
-  <p class="ph-lede">Seven hands-on tools in two sections, all running in your browser. <b>ML &amp; DL</b>: build and explain models without writing code, do arithmetic with word meanings and watch a neural network learn. <b>Actuaries</b>: price insurance with a GLM, set claims reserves, fit loss distributions and build a capital model, following the CAS monographs. Nothing you load ever leaves your computer.</p>
+  <p class="ph-lede">Eight hands-on tools in two sections, all running in your browser. <b>ML &amp; DL</b>: build and explain models without writing code, do arithmetic with word meanings and watch a neural network learn. <b>Actuaries</b>: learn the basics of insurance data, price insurance with a GLM, set claims reserves, fit loss distributions and build a capital model, following the CAS monographs. Nothing you load ever leaves your computer.</p>
   <div class="ph-cta"><a class="btn primary" href="#quick">Quick start (2 minutes)</a><a class="btn" href="../ml/playground/">Open the ML Playground &rarr;</a><a class="btn" href="actuaries/">Actuaries section &rarr;</a><a class="btn" href="#features">See every feature</a></div>
 </section>
 
@@ -49,6 +49,7 @@
   </div></div>
   <div class="ph-group act"><div class="ph-gh"><span class="ph-gl">Actuaries</span><p>Insurance work built from the CAS monographs: rating, reserving, loss distributions and capital. <a href="actuaries/">Open the section page &rarr;</a></p></div>
   <div class="ph-tiles">
+    <article class="ph-tile t5"><p class="ph-tag">Basics · Foundations</p><h3>Actuarial Basics</h3><p>Paid, case reserves and IBNR on one claim, AY / PY / RY / CY, triangles from transactions, trend periods, parallelogram on-levelling, risk mix and a mini rate indication.</p><p class="ph-try"><b>Try first:</b> drag the valuation date on CLM-07, then trace it into the triangle.</p><a class="btn primary" href="../ml/basics/">Open Basics</a></article>
     <article class="ph-tile t2"><p class="ph-tag">Pricing · Monograph 5</p><h3>GLM Pricing Studio</h3><p>Fit a pricing GLM the way pricing actuaries do: exposure offsets, Poisson, gamma and Tweedie families, bands, base levels, relativities, lift and Gini, then the statsmodels code.</p><p class="ph-try"><b>Try first:</b> the motor portfolio, Claim frequency, Fit GLM, then the Relativities stage.</p><a class="btn primary" href="../ml/glm-studio/">Open GLM pricing</a></article>
     <article class="ph-tile t3"><p class="ph-tag">Reserving · Monographs 3, 4</p><h3>Reserving Playground</h3><p>From a claims triangle to reserves: link ratios, chain ladder, Bornhuetter–Ferguson, Cape Cod, Mack, the over-dispersed Poisson GLM, bootstraps and one-year risk.</p><p class="ph-try"><b>Try first:</b> the Taylor &amp; Ashe triangle, then Mack for the prediction error.</p><a class="btn primary" href="../ml/reserving/">Open Reserving</a></article>
     <article class="ph-tile t6"><p class="ph-tag">Distributions · Monograph 2</p><h3>Loss Distributions</h3><p>Fit severity curves with deductibles and limits, layers and increased limits factors, claim counts, the aggregate loss by FFT, extreme-value tails and credibility.</p><p class="ph-try"><b>Try first:</b> the Danish fire losses, then compare the fits on the Q–Q plot.</p><a class="btn primary" href="../ml/distributions/">Open Distributions</a></article>
@@ -70,7 +71,7 @@
 
 <section class="ph-sec" id="features" data-n="4">
   <div class="ph-head"><span class="ph-num">4</span><div><h2>Every feature, tool by tool</h2><p>Choose a tool to see everything it can do, stage by stage.</p></div></div>
-  <div class="ph-pick"><label for="phTool">Tool</label><select id="phTool"><optgroup label="ML &amp; DL"><option value="pg">ML Playground</option><option value="w2v">Word2vec</option><option value="dl">DL lab</option></optgroup><optgroup label="Actuaries"><option value="glm">GLM Pricing Studio</option><option value="res">Reserving Playground</option><option value="ld">Loss Distributions</option><option value="cap">Capital Modelling</option></optgroup></select></div>
+  <div class="ph-pick"><label for="phTool">Tool</label><select id="phTool"><optgroup label="ML &amp; DL"><option value="pg">ML Playground</option><option value="w2v">Word2vec</option><option value="dl">DL lab</option></optgroup><optgroup label="Actuaries"><option value="bas">Actuarial Basics</option><option value="glm">GLM Pricing Studio</option><option value="res">Reserving Playground</option><option value="ld">Loss Distributions</option><option value="cap">Capital Modelling</option></optgroup></select></div>
   <div class="ph-panels">
     <div class="ph-panel on" data-tool="pg">
       <div class="ph-flist">
@@ -121,6 +122,18 @@
         <details><summary><span>7</span>Credibility models</summary><p>Bühlmann–Straub credibility, and the same shrinkage seen as a mixed model or a ridge / lasso penalty (Monographs 13 and 14).</p></details>
         <details><summary><span>8</span>Checks &amp; export</summary><p>Every fit side by side, checks against scipy and actuar, and the full Python script.</p></details>
         <details><summary><span>V</span>Views: Workflow, Statistical, Dependency</summary><p><b>Statistical</b> collects every formula (densities, the likelihood with truncation and censoring, LEV, ILF, FFT) with the fitted numbers. <b>Dependency</b> shows how frequency, severity and the layer drive the aggregate.</p></details>
+      </div>
+    </div>
+    <div class="ph-panel" data-tool="bas">
+      <div class="ph-flist">
+        <details open><summary><span>1</span>Claim lifecycle</summary><p>One claim through time: case reserve, payments, revisions, reopening and recoveries; paid, case OS, case incurred, pure IBNR and IBNER on a valuation-date scrubber.</p></details>
+        <details><summary><span>2</span>Aggregation &amp; exposure</summary><p>A Lexis diagram and a claim tracer for accident, policy, report and calendar years; cutoffs, fiscal years, earned premium and exposure, the unearned premium reserve.</p></details>
+        <details><summary><span>3</span>Triangles</summary><p>Triangles built live from the ledger (AY, PY, RY; paid, incurred, case OS, counts), click a cell to list its transactions, diagonals as calendar periods, a reserve shock.</p></details>
+        <details><summary><span>4</span>Trend periods</summary><p>Average loss dates for portfolios and single accounts, 1- and 2-piece trend, frequency × severity with an exposure offset, trend leverage on a deductible.</p></details>
+        <details><summary><span>5</span>On-levelling</summary><p>An editable rate-change schedule, the parallelogram drawn to scale, and its bias against exact extension of exposures for uniform, seasonal and fast-growing writing.</p></details>
+        <details><summary><span>6</span>Risk mix</summary><p>Average premium split exactly into pure rate × exposure change × risk mix index, the underwriting trap, and Laspeyres, Paasche and Fisher indices.</p></details>
+        <details><summary><span>7</span>Indication &amp; checks</summary><p>A one-page rate indication from the earlier stages, six exact checks of the engine, the full Python script and CSV downloads.</p></details>
+        <details><summary><span>V</span>Views: Workflow, Statistical, Dependency</summary><p><b>Statistical</b> writes every stage as formulas with your numbers. <b>Dependency</b> shows how trend, AY or PY, portfolio or account, rate timing and the high-hazard mix move the indicated rate change.</p></details>
       </div>
     </div>
     <div class="ph-panel" data-tool="cap">

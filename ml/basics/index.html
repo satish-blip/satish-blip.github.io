@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Actuarial Basics Playground</title>
+<meta name="description" content="The foundations of insurance data in your browser: one claim from case reserve to settlement, accident, policy, report and calendar years, triangles built transaction by transaction, trend periods, on-levelling by parallelogram and extension of exposures, risk mix against pure rate, and a one-page rate indication, after Werner &amp; Modlin’s Basic Ratemaking and Friedland’s Estimating Unpaid Claims, with Python for every step.">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="../assets/ml.css">
+<link rel="stylesheet" href="../playground/pg.css">
+<link rel="stylesheet" href="../glm-studio/studio.css">
+<link rel="stylesheet" href="../reserving/res.css">
+<link rel="stylesheet" href="../playground/act.css">
+<link rel="stylesheet" href="bas.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/highlight.min.js"></script>
+<script defer src="../assets/core.js"></script>
+<script defer src="../assets/basics.js"></script>
+<script defer src="bas-core.js"></script>
+<script defer src="../playground/actcore.js"></script>
+<script defer src="../playground/carousel.js"></script>
+<script defer src="bas-tabs.js"></script>
+<script defer src="bas-tabs2.js"></script>
+<script defer src="bas-code.js"></script>
+<script defer src="../playground/explain.js"></script>
+<script defer src="bas-views.js"></script>
+<script defer src="../playground/viewkit.js"></script>
+<script defer src="../playground/wfdock.js"></script>
+<script defer src="../playground/depview.js"></script>
+<script defer src="../playground/shell.js"></script>
+<link rel="stylesheet" href="../../play/pnav.css">
+<script defer src="../../play/pnav.js"></script>
+</head>
+<body class="act-tool">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../">&larr; Home</a><a class="sect" href="../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><a href="../../ml/playground/">ML playground</a><a href="../../dl/lab/">DL playground</a><a class="pn-sub" href="../../word2vec/">Word2vec</a><a href="../../dl/nlp/architectures/">DL architectures</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">Basics</span></summary><div class="pn-m"><a class="on" href="./" aria-current="page">Basics</a><a href="../../ml/distributions/">Distributions</a><a href="../../ml/reserving/">Reserving</a><a href="../../ml/glm-studio/">Pricing</a><a href="../../ml/capital/">Capital</a><a class="pn-all" href="../../play/actuaries/">All actuarial tools</a></div></details><a href="../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+
+<main class="wrap">
+<section class="pg-hero">
+  <div class="hero-l"><h1><span class="grad">Actuarial Basics Playground</span></h1><div class="viewseg" role="group" aria-label="View"><button type="button" data-view="tabs" class="on">Tabs</button><button type="button" data-view="flow">Workflow</button><button type="button" data-view="stat">Statistical</button><button type="button" data-view="dep">Dependency</button></div></div>
+  <div class="status" id="status"></div>
+</section>
+
+<div class="tabbar"><nav class="tabs wrap" id="tabs" role="tablist">
+  <button class="tab on" data-tab="lifecycle" role="tab"><span class="n">1</span><span>Claim lifecycle<span class="sub">paid, case, IBNR</span></span></button>
+  <button class="tab" data-tab="aggregation" role="tab"><span class="n">2</span><span>Aggregation &amp; exposure<span class="sub">AY, PY, RY, CY</span></span></button>
+  <button class="tab" data-tab="triangulation" role="tab"><span class="n">3</span><span>Triangles<span class="sub">cells, diagonals</span></span></button>
+  <button class="tab" data-tab="trending" role="tab"><span class="n">4</span><span>Trend periods<span class="sub">Δt, leverage</span></span></button>
+  <button class="tab" data-tab="onlevel" role="tab"><span class="n">5</span><span>On-levelling<span class="sub">parallelogram</span></span></button>
+  <button class="tab" data-tab="mix" role="tab"><span class="n">6</span><span>Risk mix<span class="sub">pure rate, RMI</span></span></button>
+  <button class="tab" data-tab="summary" role="tab"><span class="n">7</span><span>Indication &amp; checks<span class="sub">rate change</span></span></button>
+</nav></div>
+
+<section class="pane on" id="pane-lifecycle"></section>
+<section class="pane" id="pane-aggregation"></section>
+<section class="pane" id="pane-triangulation"></section>
+<section class="pane" id="pane-trending"></section>
+<section class="pane" id="pane-onlevel"></section>
+<section class="pane" id="pane-mix"></section>
+<section class="pane" id="pane-summary"></section>
+<section class="wf" id="wf" aria-label="Workflow"></section>
+<section class="stv" id="stv" aria-label="Statistical view"></section>
+<section class="dep" id="dep" aria-label="Dependency view"></section>
+
+<p class="footnote">The engine is written from scratch in JavaScript; every panel has the same calculation in Python, and the last stage checks the engine against exact results. The policies and claims are invented for teaching; amounts are in dollars. Nothing leaves your browser.</p>
+</main>
+<div class="drawer-bg" id="drawerBg"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Code">
+  <div class="drawer-h"><div style="flex:1;min-width:0"><h3 id="drawerTitle">Code</h3><p id="drawerSub"></p></div>
+    <button class="btn sm" id="drawerCopy">Copy</button><button class="btn sm" id="drawerDl">Download</button><button class="drawer-close" id="drawerX" aria-label="Close the code panel" title="Close (Esc)"><span aria-hidden="true">&times;</span> Close</button></div>
+  <div class="seg" id="drawerSeg"><button data-v="py" class="on">Python</button><button data-v="js">JavaScript · runs on this page</button></div>
+  <pre><code id="drawerCode"></code></pre>
+</aside>
+<div class="toast" id="toast"></div>
+<dialog class="help" id="help" aria-labelledby="helpT">
+  <div class="help-h"><h2 id="helpT">From one claim to a rate indication</h2><button class="x" id="helpX" aria-label="Close">&times;</button></div>
+  <div class="help-b">
+    <p class="help-lede">Every pricing and reserving study starts from the same raw material: policies and claim transactions. This playground follows one small ledger of policies and claims through the steps every actuary uses, from a single claim’s case reserve to a rate indication. Each stage starts with a short story, a common pitfall and one-click experiments; a banner says what changed after every move, and a short quiz at the end of each stage checks the idea. Every panel has a <b>&lt;/&gt; Code</b> button with the same calculation in Python, and every setting a <b>?</b> that explains it.</p>
+    <ol class="help-steps">
+      <li><b>Claim lifecycle.</b> Paid, case reserve, case incurred and IBNR for one claim, scrubbed through time. <button class="btn sm" data-help-go="lifecycle">Open</button></li>
+      <li><b>Aggregation &amp; exposure.</b> The same claim in its accident, policy, report and calendar year, and earned premium. <button class="btn sm" data-help-go="aggregation">Open</button></li>
+      <li><b>Triangles.</b> Transactions folding into triangle cells; diagonals as calendar periods. <button class="btn sm" data-help-go="triangulation">Open</button></li>
+      <li><b>Trend periods.</b> From the historical average loss date to the future one, for a portfolio or one account. <button class="btn sm" data-help-go="trending">Open</button></li>
+      <li><b>On-levelling.</b> Restating old premium at today’s rates by the parallelogram method and by extension of exposures. <button class="btn sm" data-help-go="onlevel">Open</button></li>
+      <li><b>Risk mix.</b> Splitting a change in average premium into pure rate, exposure change and mix. <button class="btn sm" data-help-go="mix">Open</button></li>
+      <li><b>Indication &amp; checks.</b> A one-page rate indication, six exact checks of the engine, and the Python and CSV exports. <button class="btn sm" data-help-go="summary">Open</button></li>
+    </ol>
+    <h3>Tracks</h3>
+    <p>Above the stage list, <b>Full path</b> keeps all seven stages lit. <b>Reserving essentials</b> lights stages 1, 2, 3 and 7; <b>Pricing essentials</b> lights 2, 4, 5, 6 and 7. The other stages stay clickable.</p>
+    <h3>Four views</h3>
+    <p><b>Tabs</b> shows one stage at a time. <b>Workflow</b> lays the steps out as boxes from the ledger to the indication; click a box to change its settings. <b>Statistical</b> writes every stage as formulas with your numbers. <b>Dependency</b> shows how the trend rate, the aggregation basis, portfolio or account, the timing of rate changes and the high-hazard mix move the indicated rate change.</p>
+    <h3>Basic and Advanced</h3>
+    <p><b>Basic</b> covers the everyday path. <b>Advanced</b> adds ALAE, deductibles, limits and recoveries on claims, the unearned premium reserve and seasonal earning, a calendar-year reserve shock, trend leverage on a deductible, a benefit (law) change, and the Laspeyres, Paasche and Fisher indices, each marked with a purple <span class="advb">Advanced</span> tag.</p>
+    <h3>Sources</h3>
+    <p class="help-lede">Adapted from: <b>Geoff Werner and Claudine Modlin, <i>Basic Ratemaking</i></b> (Casualty Actuarial Society, 5th ed.): aggregation of data, exposures and earned premium, on-levelling by parallelogram and extension of exposures, trend periods and the rate indication; and <b>Jacqueline Friedland, <i>Estimating Unpaid Claims Using Basic Techniques</i></b> (Casualty Actuarial Society): the claim lifecycle, case reserves and IBNR, and triangles. Chapter references beside the panels point to them.</p>
+  </div>
+</dialog>
+</body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Play for actuaries: GLM pricing, reserving, distributions and capital | Satish Thuwal</title>
-<meta name="description" content="The Actuaries section of Play: GLM pricing, stochastic reserving, loss distributions and capital modelling playgrounds that run in your browser, each built from the CAS monographs, with a map of which monograph lives where.">
+<meta name="description" content="The Actuaries section of Play: actuarial basics, GLM pricing, stochastic reserving, loss distributions and capital modelling playgrounds that run in your browser, each built from the CAS monographs, with a map of which monograph lives where.">
 <link rel="canonical" href="https://satish-blip.github.io/play/actuaries/">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,19 +18,20 @@
 <script defer src="../../play/pnav.js"></script>
 </head>
 <body class="playhome acthome">
-<header class="top"><div class="wrap top-in"><a class="home" href="../../">&larr; Home</a><a class="sect" href="../">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><a href="../../ml/playground/">ML playground</a><a href="../../dl/lab/">DL playground</a><a class="pn-sub" href="../../word2vec/">Word2vec</a><a href="../../dl/nlp/architectures/">DL architectures</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">All actuarial tools</span></summary><div class="pn-m"><a href="../../ml/distributions/">Distributions</a><a href="../../ml/reserving/">Reserving</a><a href="../../ml/glm-studio/">Pricing</a><a href="../../ml/capital/">Capital</a><a class="on pn-all" href="./" aria-current="page">All actuarial tools</a></div></details><a href="../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<header class="top"><div class="wrap top-in"><a class="home" href="../../">&larr; Home</a><a class="sect" href="../">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><a href="../../ml/playground/">ML playground</a><a href="../../dl/lab/">DL playground</a><a class="pn-sub" href="../../word2vec/">Word2vec</a><a href="../../dl/nlp/architectures/">DL architectures</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">All actuarial tools</span></summary><div class="pn-m"><a href="../../ml/basics/">Basics</a><a href="../../ml/distributions/">Distributions</a><a href="../../ml/reserving/">Reserving</a><a href="../../ml/glm-studio/">Pricing</a><a href="../../ml/capital/">Capital</a><a class="on pn-all" href="./" aria-current="page">All actuarial tools</a></div></details><a href="../../learn/start/">Learn ML &rarr;</a></nav></div></header>
 
 <main class="wrap ph-main" id="main">
 <section class="ph-hero">
   <p class="ph-kicker">Play · Actuaries</p>
   <h1><span class="grad">Actuarial models you can touch.</span></h1>
-  <p class="ph-lede">Four playgrounds for insurance work, each built from the Casualty Actuarial Society’s monograph series and checked against its worked examples or against Python: price with a GLM, set reserves, fit loss distributions and build a capital model. They share one layout and one set of views, and they run entirely in your browser.</p>
+  <p class="ph-lede">Five playgrounds for insurance work, each built from the Casualty Actuarial Society’s monograph series and checked against its worked examples or against Python: price with a GLM, set reserves, fit loss distributions and build a capital model. They share one layout and one set of views, and they run entirely in your browser.</p>
   <div class="ph-cta"><a class="btn primary" href="#tools">Pick a tool</a><a class="btn" href="#monographs">Which monograph lives where</a><a class="btn" href="../">All of Play &rarr;</a></div>
 </section>
 
 <section class="ph-sec" id="tools" data-n="2">
-  <div class="ph-head"><span class="ph-num">1</span><div><h2>The four tools, in the order the work flows</h2><p>Distributions feed pricing and capital; reserves become a line in the capital model.</p></div></div>
+  <div class="ph-head"><span class="ph-num">1</span><div><h2>The five tools, in the order the work flows</h2><p>Basics lays the groundwork; distributions feed pricing and capital; reserves become a line in the capital model.</p></div></div>
   <div class="ph-tiles">
+    <article class="ph-tile t5"><p class="ph-tag">Step 0 · Foundations</p><h3>Actuarial Basics</h3><p>The groundwork under every study: one claim from case reserve to settlement, accident, policy, report and calendar years, triangles built from transactions, trend periods, on-levelling and risk mix, ending in a one-page rate indication.</p><p class="ph-try"><b>Try first:</b> pin CLM-07 and flip the triangle from AY to PY.</p><a class="btn primary" href="../../ml/basics/">Open Basics</a></article>
     <article class="ph-tile t6"><p class="ph-tag">Step 1 · Monograph 2</p><h3>Loss Distributions</h3><p>How big and how many claims: severity fits with deductibles and limits, layers and increased limits factors, claim counts, the aggregate loss by FFT, extreme-value tails and credibility.</p><p class="ph-try"><b>Try first:</b> the Danish fire losses, then the Q–Q plot of the fits.</p><a class="btn primary" href="../../ml/distributions/">Open Distributions</a></article>
     <article class="ph-tile t2"><p class="ph-tag">Step 2 · Monograph 5</p><h3>GLM Pricing Studio</h3><p>The rating model: Poisson, gamma and Tweedie GLMs with exposure, relativities with intervals, lift, double lift and Gini, and the statsmodels code.</p><p class="ph-try"><b>Try first:</b> the motor portfolio, Claim frequency, Fit GLM.</p><a class="btn primary" href="../../ml/glm-studio/">Open GLM pricing</a></article>
     <article class="ph-tile t3"><p class="ph-tag">Step 3 · Monographs 3, 4</p><h3>Reserving Playground</h3><p>What is still to pay: chain ladder, Bornhuetter–Ferguson, Cape Cod, Mack, the ODP GLM and bootstrap, and one-year risk.</p><p class="ph-try"><b>Try first:</b> the Taylor &amp; Ashe triangle, then Mack.</p><a class="btn primary" href="../../ml/reserving/">Open Reserving</a></article>
