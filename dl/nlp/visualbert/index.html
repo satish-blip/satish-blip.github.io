@@ -41,6 +41,13 @@
   </div>
 </section>
 
+<section id="blueprint" class="card">
+  <h2>The blueprint: open any block</h2>
+  <p class="sub">VisualBERT: words and image regions in one BERT. Click a block with a + badge to open it in place; click any part to read its shape, parameter count and maths.</p>
+  <div data-arch="visualbert"></div>
+  <p class="hint">Sizes from Li et al. (2019), VisualBERT. Expand-and-collapse blueprint style inspired by <a href="https://www.byhand.ai/" target="_blank" rel="noopener">AI by Hand</a> (Prof. Tom Yeh).</p>
+</section>
+
 <section id="flow" class="card">
   <h2>Watch the data flow</h2>
   <p class="sub">A simplified, animated picture of VisualBERT: dots are data moving between blocks. Press Play, or use Back and Step; the caption explains each move.</p>
@@ -197,6 +204,9 @@ proc = CLIPProcessor.from_pretrained(<span class="s">"openai/clip-vit-base-patch
 <script src="../../../dl/assets/nlp.js"></script>
 <script src="../../../dl/assets/flow.js"></script>
 <script src="../../../dl/assets/flows_dl.js"></script>
+<script src="../../../dl/assets/arch.js"></script>
+<script src="../../../dl/assets/arch_tf.js"></script>
+<script src="../../../dl/assets/arch_vl.js"></script>
 <script src="../../assets/vis.js"></script>
 <script>
 (function(){
