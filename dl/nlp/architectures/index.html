@@ -60,7 +60,11 @@
 <section id="vision" class="card">
   <h2><span class="num">3</span>Vision encoders: ViT and CLIP</h2>
   <p class="sub">ViT turns an image into a sequence of patch tokens for a Transformer encoder; CLIP trains an image encoder and a text encoder so that matching pictures and captions land on the same point.</p>
+  <h3>Blueprints: ViT and CLIP, open any block</h3>
+  <div data-arch="vit,clip"></div>
+  <h3>Animated: watch the data flow</h3>
   <div data-flow="vit,clip"></div>
+  <p class="hint">Blueprint style inspired by <a href="https://www.byhand.ai/" target="_blank" rel="noopener">AI by Hand</a> (Prof. Tom Yeh); sizes from Dosovitskiy et al. (2021) and Radford et al. (2021).</p>
   <p class="hint">Chapters: <a href="../visual-tokenisation/">Visual tokens (ViT) &rarr;</a> &middot; <a href="../clip/">CLIP &rarr;</a></p>
 </section>
 
@@ -87,6 +91,7 @@
 <script src="../../assets/flows_mm.js"></script>
 <script src="../../assets/arch.js"></script>
 <script src="../../assets/arch_tf.js"></script>
+<script src="../../assets/arch_vis.js"></script>
 <script>NLP.nav('nlp','architectures'); ML.renderMath(document.body);</script>
 </body>
 </html>

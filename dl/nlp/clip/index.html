@@ -41,6 +41,13 @@
   </div>
 </section>
 
+<section id="blueprint" class="card">
+  <h2>The blueprint: open any block</h2>
+  <p class="sub">CLIP: an image encoder and a text encoder trained to agree. Click a block with a + badge to open it in place; click any part to read its shape, parameter count and maths.</p>
+  <div data-arch="clip"></div>
+  <p class="hint">Sizes from Radford et al. (2021), CLIP ViT-B/32. Expand-and-collapse blueprint style inspired by <a href="https://www.byhand.ai/" target="_blank" rel="noopener">AI by Hand</a> (Prof. Tom Yeh).</p>
+</section>
+
 <section id="flow" class="card">
   <h2>Watch the data flow</h2>
   <p class="sub">A simplified, animated picture of CLIP training: dots are data moving between blocks. Press Play, or use Back and Step; the caption explains each move.</p>
@@ -215,6 +222,9 @@ labels = [<span class="s">"a photo of a dog"</span>, <span class="s">"a photo of
 <script src="../../../dl/assets/nlp.js"></script>
 <script src="../../../dl/assets/flow.js"></script>
 <script src="../../../dl/assets/flows_dl.js"></script>
+<script src="../../../dl/assets/arch.js"></script>
+<script src="../../../dl/assets/arch_tf.js"></script>
+<script src="../../../dl/assets/arch_vis.js"></script>
 <script>
 (function(){
 const {$} = ML; const P0=()=>ML.palette();
