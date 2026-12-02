@@ -48,7 +48,12 @@
 <section id="transformers" class="card">
   <h2><span class="num">2</span>Transformers: BERT, GPT and T5</h2>
   <p class="sub">The three shapes of the Transformer, each with one block opened up: encoder-only for understanding, decoder-only for generation, encoder–decoder for text in, text out.</p>
+  <h3>Blueprint: the original Transformer, open any block</h3>
+  <p class="hint">Click a block with a + badge to open it in place (Encoder &rarr; Self-attention &rarr; Q, K, V&hellip;); click any part for its shape, parameters and maths.</p>
+  <div data-arch="transformer"></div>
+  <h3>Animated: watch the data flow</h3>
   <div data-flow="bert,gpt,t5"></div>
+  <p class="hint">Blueprint style inspired by <a href="https://www.byhand.ai/" target="_blank" rel="noopener">AI by Hand</a> (Prof. Tom Yeh); sizes from Vaswani et al. (2017).</p>
   <p class="hint">Chapter: <a href="../transformers/">Transformers &rarr;</a> &middot; background: <a href="../self-attention/">Self-attention</a>, <a href="../cross-attention/">Cross-attention</a></p>
 </section>
 
@@ -80,6 +85,8 @@
 <script src="../../assets/flow.js"></script>
 <script src="../../assets/flows_dl.js"></script>
 <script src="../../assets/flows_mm.js"></script>
+<script src="../../assets/arch.js"></script>
+<script src="../../assets/arch_tf.js"></script>
 <script>NLP.nav('nlp','architectures'); ML.renderMath(document.body);</script>
 </body>
 </html>

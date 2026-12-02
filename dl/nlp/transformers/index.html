@@ -42,6 +42,13 @@
   </div>
 </section>
 
+<section id="blueprint" class="card">
+  <h2>The blueprint: open any block</h2>
+  <p class="sub">The original encoder&ndash;decoder Transformer, block by block. Click Encoder or Decoder (the + badge) to open a layer in place, then open an attention or feed-forward block inside it; click any part to read its shape, parameter count and maths.</p>
+  <div data-arch="transformer"></div>
+  <p class="hint">Sizes from Vaswani et al. (2017), base model. Expand-and-collapse blueprint style inspired by <a href="https://www.byhand.ai/" target="_blank" rel="noopener">AI by Hand</a> (Prof. Tom Yeh), a great place to learn these architectures by hand.</p>
+</section>
+
 <section id="flow" class="card">
   <h2>Watch the data flow</h2>
   <p class="sub">A simplified, animated picture of the three transformer families: dots are data moving between blocks. Press Play, or use Back and Step; the caption explains each move.</p>
@@ -193,6 +200,8 @@ print(tok.decode(out[<span class="s">0</span>]))
 <script src="../../../dl/assets/nlp.js"></script>
 <script src="../../../dl/assets/flow.js"></script>
 <script src="../../../dl/assets/flows_dl.js"></script>
+<script src="../../../dl/assets/arch.js"></script>
+<script src="../../../dl/assets/arch_tf.js"></script>
 <script>
 (function(){
 const {$} = ML; const P0=()=>ML.palette();
