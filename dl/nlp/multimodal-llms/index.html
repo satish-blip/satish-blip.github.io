@@ -20,7 +20,7 @@
   <p class="kicker">Deep Learning &middot; NLP &middot; Multimodal (part 6)</p>
   <h1>Multimodal LLMs: <span class="grad">teaching a language model to see</span></h1>
   <p class="lede">CLIP (part 4) learned to <i>match</i> pictures and captions. It cannot <i>talk</i> about a picture. A large language model can talk, but it has never seen a pixel. From 2021 to 2023 a run of models joined the two, and almost all of them use the same trick: keep a strong vision encoder and a strong language model, freeze most of both, and train a small <b>bridge</b> that turns image features into something the language model can read as if it were words. This page walks through eight of them. Each diagram is animated: press Play to watch features and tokens move between the blocks.</p>
-  <div class="toc"><a href="#intro">0 · Start here</a><a href="#frozen">1 · Frozen</a><a href="#flamingo">2 · Flamingo</a><a href="#blip">3 · BLIP</a><a href="#blip2">4 · BLIP-2</a><a href="#llava">5 · LLaVA</a><a href="#minigpt4">6 · MiniGPT-4</a><a href="#videollama">7 · Video-LLaMA</a><a href="#mplug">8 · mPLUG-Owl</a><a href="#compare">9 · Side by side</a><a href="#py">10 · Python</a></div>
+  <div class="toc"><a href="#intro">0 · Start here</a><a href="#blueprints">Blueprints</a><a href="#frozen">1 · Frozen</a><a href="#flamingo">2 · Flamingo</a><a href="#blip">3 · BLIP</a><a href="#blip2">4 · BLIP-2</a><a href="#llava">5 · LLaVA</a><a href="#minigpt4">6 · MiniGPT-4</a><a href="#videollama">7 · Video-LLaMA</a><a href="#mplug">8 · mPLUG-Owl</a><a href="#compare">9 · Side by side</a><a href="#py">10 · Python</a></div>
 </section>
 
 <section id="intro" class="card intro">
@@ -46,6 +46,13 @@
   <h2>The recipe, animated</h2>
   <p class="sub">Every model below is a variation on this picture.</p>
   <div data-flow="mm-recipe"></div>
+</section>
+
+<section id="blueprints" class="card">
+  <h2>The blueprints: open any block</h2>
+  <p class="sub">The recipe and all eight models as expandable blueprints. Click a block with a + badge to open it in place; click any part to read its shape, parameter count and maths. &#10052; marks frozen parts, &#128293; trained parts.</p>
+  <div data-arch="mm-recipe,mm-frozen,mm-flamingo,mm-blip,mm-blip2,mm-llava,mm-minigpt4,mm-videollama,mm-mplug"></div>
+  <p class="hint">Sizes from the papers listed under Sources. Expand-and-collapse blueprint style inspired by <a href="https://www.byhand.ai/" target="_blank" rel="noopener">AI by Hand</a> (Prof. Tom Yeh).</p>
 </section>
 
 <section id="frozen" class="card">
@@ -197,6 +204,9 @@ print(proc.decode(model.generate(**x, max_new_tokens=40)[0], skip_special_tokens
 <script src="../../../dl/assets/nlp.js"></script>
 <script src="../../assets/flow.js"></script>
 <script src="../../assets/flows_mm.js"></script>
+<script src="../../assets/arch.js"></script>
+<script src="../../assets/arch_tf.js"></script>
+<script src="../../assets/arch_mm.js"></script>
 <script>NLP.nav('nlp','multimodal-llms'); ML.renderMath(document.body);</script>
 </body>
 </html>

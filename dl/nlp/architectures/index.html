@@ -82,7 +82,11 @@
 <section id="mllm" class="card">
   <h2><span class="num">5</span>Multimodal LLMs: Frozen to mPLUG-Owl</h2>
   <p class="sub">How large language models learned to see: a vision encoder, a bridge into the LLM's word space, and the LLM itself. Each diagram marks what is frozen (&#10052;) and what is trained (&#128293;).</p>
+  <h3>Blueprints: the recipe and eight models, open any block</h3>
+  <div data-arch="mm-recipe,mm-frozen,mm-flamingo,mm-blip,mm-blip2,mm-llava,mm-minigpt4,mm-videollama,mm-mplug"></div>
+  <h3>Animated: watch the data flow</h3>
   <div data-flow="mm-recipe,mm-frozen,mm-flamingo,mm-blip,mm-blip2,mm-llava,mm-minigpt4,mm-videollama,mm-mplug"></div>
+  <p class="hint">Blueprint style inspired by <a href="https://www.byhand.ai/" target="_blank" rel="noopener">AI by Hand</a> (Prof. Tom Yeh); sizes from the original papers (Tsimpoukelli et al. 2021, Alayrac et al. 2022, Li et al. 2022 and 2023, Liu et al. 2023, Zhu et al. 2023, Zhang et al. 2023, Ye et al. 2023).</p>
   <p class="hint">Chapter: <a href="../multimodal-llms/">Multimodal LLMs &rarr;</a> &middot; <a href="../multimodal-llms/#frozen">Frozen</a> &middot; <a href="../multimodal-llms/#flamingo">Flamingo</a> &middot; <a href="../multimodal-llms/#blip">BLIP</a> &middot; <a href="../multimodal-llms/#blip2">BLIP-2</a> &middot; <a href="../multimodal-llms/#llava">LLaVA</a> &middot; <a href="../multimodal-llms/#minigpt4">MiniGPT-4</a> &middot; <a href="../multimodal-llms/#videollama">Video-LLaMA</a> &middot; <a href="../multimodal-llms/#mplug">mPLUG-Owl</a></p>
   <p class="hint">Simplified for learning. Adapted from the original papers, credited on each chapter page.</p>
 </section>
@@ -97,6 +101,7 @@
 <script src="../../assets/arch_tf.js"></script>
 <script src="../../assets/arch_vis.js"></script>
 <script src="../../assets/arch_vl.js"></script>
+<script src="../../assets/arch_mm.js"></script>
 <script>NLP.nav('nlp','architectures'); ML.renderMath(document.body);</script>
 </body>
 </html>
