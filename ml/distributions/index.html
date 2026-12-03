@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="../glm-studio/studio.css">
 <link rel="stylesheet" href="../reserving/res.css">
 <link rel="stylesheet" href="../playground/act.css">
+<link rel="stylesheet" href="../assets/motion.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.9.0/highlight.min.js"></script>
@@ -24,6 +25,8 @@
 <script defer src="../playground/actcore.js"></script>
 <script defer src="../playground/carousel.js"></script>
 <script defer src="ld-tabs.js"></script>
+<script defer src="../assets/motion.js"></script>
+<script defer src="ld-intro.js"></script>
 <script defer src="ld-code.js"></script>
 <script defer src="../playground/explain.js"></script>
 <script defer src="ld-views.js"></script>
@@ -44,7 +47,8 @@
 </section>
 
 <div class="tabbar"><nav class="tabs wrap" id="tabs" role="tablist">
-  <button class="tab on" data-tab="data" role="tab"><span class="n">1</span><span>Claims data<span class="sub">losses</span></span></button>
+  <button class="tab on" data-tab="intro" role="tab"><span class="n">0</span><span>What is a distribution?<span class="sub">Poisson → Normal</span></span></button>
+  <button class="tab" data-tab="data" role="tab"><span class="n">1</span><span>Claims data<span class="sub">losses</span></span></button>
   <button class="tab" data-tab="fit" role="tab"><span class="n">2</span><span>Fit severity<span class="sub">MLE</span></span></button>
   <button class="tab" data-tab="layers" role="tab"><span class="n">3</span><span>Limits &amp; layers<span class="sub">ILF, LEV</span></span></button>
   <button class="tab" data-tab="freq" role="tab"><span class="n">4</span><span>Frequency<span class="sub">counts</span></span></button>
@@ -54,7 +58,8 @@
   <button class="tab" data-tab="compare" role="tab"><span class="n">8</span><span>Checks &amp; export<span class="sub">checks, code</span></span></button>
 </nav></div>
 
-<section class="pane on" id="pane-data"></section>
+<section class="pane on" id="pane-intro"></section>
+<section class="pane" id="pane-data"></section>
 <section class="pane" id="pane-fit"></section>
 <section class="pane" id="pane-layers"></section>
 <section class="pane" id="pane-freq"></section>
@@ -81,7 +86,8 @@
   <div class="help-h"><h2 id="helpT">From claim amounts to prices and tails</h2><button class="x" id="helpX" aria-label="Close">&times;</button></div>
   <div class="help-b">
     <p class="help-lede">An actuary prices cover by describing losses with a probability distribution: how often they happen and how big they are. The stages go from the raw losses to a fitted distribution, then use it for deductibles, limits, the year’s total and the extreme tail. Every panel has a <b>&lt;/&gt; Code</b> button with the same calculation in Python (scipy), and every setting a <b>?</b> that explains it.</p>
-    <ol class="help-steps">
+    <ol class="help-steps" start="0">
+      <li><b>What is a distribution?</b> An 80-second motion intro for newcomers: random claim counts pile up into a histogram, the histogram becomes probability, and the Poisson law turns into the Normal bell curve. Pop-up cards instead of a voice; music only if you switch it on. Then a sandbox where you set λ yourself. <button class="btn sm" data-help-go="intro">Open</button></li>
       <li><b>Claims data.</b> Real losses (Danish fire, US liability with policy limits, Secura Re large losses) or a synthetic set with known truth hidden behind deductibles and limits. Look at the log-scale histogram first. <button class="btn sm" data-help-go="data">Open</button></li>
       <li><b>Fit severity.</b> Seven families fitted by maximum likelihood, allowing for deductibles (truncation) and limits (censoring), ranked by AIC, with the curves, a Q–Q plot and (Advanced) standard errors and goodness of fit. <button class="btn sm" data-help-go="fit">Open</button></li>
       <li><b>Limits &amp; layers.</b> What a deductible saves, what a higher limit costs (increased limits factors), and how inflation leverages through a layer. <button class="btn sm" data-help-go="layers">Open</button></li>
