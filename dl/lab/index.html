@@ -28,6 +28,7 @@
 <script defer src="rag-docs.js"></script>
 <script defer src="rag-notes.js"></script>
 <script defer src="rag-pipe.js"></script>
+<script defer src="lab-ux.js"></script>
 <script defer src="lab-views.js"></script>
 <script defer src="../../ml/playground/viewkit.js"></script>
 <script defer src="../../ml/playground/wfdock.js"></script>
@@ -239,13 +240,13 @@ print(model.wv.most_similar(positive=[<span class="s">"1"</span>, <span class="s
   <div class="ws-head"><div class="ws-t"><span class="ws-n">5</span><div><h2>RAG builder</h2><p>Build a retrieval-augmented QA system step by step: pick Wikipedia articles, cut them into chunks, embed them, store the vectors in a FAISS-style index, retrieve the best chunks for a question and let a small open model (Flan-T5, DistilBERT, SmolLM2, Qwen2.5) write the answer. Then score the whole pipeline on a real QA test set. Everything runs in your browser.</p></div></div><div class="ws-act"><a class="btn sm" href="../nlp/rag/">Learn: RAG, sparse vs dense →</a><a class="btn sm" href="../nlp/llm-adaptation/">Learn: LLM adaptation map →</a></div></div>
   <div class="rg-stat" aria-live="polite"><span id="rgStatus"></span><div class="mu-bar" hidden><i id="rgProg"></i></div></div>
   <details class="tool rg-pipe" id="rgPipe"><summary><b>The whole RAG pipeline</b> <span class="muted small">what happens at each step, with your current settings</span></summary><div id="rgPipeBody"></div></details>
-  <div class="pg2">
+  <div class="pg2 rg-stack">
     <div class="tool">
       <div class="tool-h"><div class="grow"><h3>1 · Documents</h3><p id="rgDocInfo">Loading the Wikipedia sample…</p></div></div>
       <div class="rg-flowh"><span class="rg-sn1">A</span><b>Choose where documents come from</b><span class="muted small">you can mix sources: everything you add lands in your knowledge base (B)</span></div>
       <div class="rg-srcs" id="rgSrc" role="tablist">
         <button type="button" data-v="squad" class="on" role="tab"><b>SQuAD sample</b><small>48 articles · with test questions</small></button>
-        <button type="button" data-v="corpus" role="tab"><b>Wikipedia corpus</b><small>pick up to 500 of 6.4 million</small></button>
+        <button type="button" data-v="corpus" role="tab"><b>wikimedia/wikipedia 20231101</b><small>6.4 million English articles (1 Nov 2023 dump) · pick up to 500</small></button>
         <button type="button" data-v="live" role="tab"><b>Live article</b><small>any title, today’s text</small></button>
         <button type="button" data-v="own" role="tab"><b>Your own text</b><small>paste notes · add test questions</small></button>
       </div>
@@ -343,7 +344,7 @@ print(model.wv.most_similar(positive=[<span class="s">"1"</span>, <span class="s
     <label class="small rg-chk"><input type="checkbox" id="rgCmpDense"> include the downloadable embedding models (MiniLM, BGE, GTE: 23–34 MB each)</label>
     <p class="hint">Variants start from your current settings in steps 2 to 4 and change one thing. To compare any mix, change the settings above and press “Add my current settings” each time.</p>
     <div id="rgCmpList" class="rg-cmp-list"></div>
-    <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:6px"><div class="ctl" style="min-width:150px"><label for="rgCmpN"><span>Questions</span></label><select id="rgCmpN"><option>50</option><option selected>100</option><option>200</option><option>500</option></select></div><label class="small rg-chk" style="margin-bottom:12px"><input type="checkbox" id="rgCmpGen"> also score the generator (slower)</label><button type="button" class="btn primary" id="rgCmpRun" style="margin-bottom:8px">Compare strategies</button></div>
+    <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:6px"><div class="ctl" style="min-width:150px"><label for="rgCmpN"><span>Questions</span></label><select id="rgCmpN"><option>50</option><option selected>100</option><option>200</option><option>500</option></select></div><label class="small rg-chk" style="margin-bottom:12px"><input type="checkbox" id="rgCmpGen"> also score the generator (slower)</label><button type="button" class="btn primary" id="rgCmpRun" style="margin-bottom:8px">Compare strategies</button><button type="button" class="btn" id="rgCmpXl" style="margin-bottom:8px" title="Settings, scores, per-question ranks, test runs and your notes">Download Excel (.xlsx)</button></div>
     <div id="rgCmpOut"></div>
   </div>
   <div class="tool">
@@ -354,9 +355,10 @@ print(model.wv.most_similar(positive=[<span class="s">"1"</span>, <span class="s
 </section>
 
 <div class="tool" id="rgNotesTool">
-    <div class="tool-h"><div class="grow"><h3>My notes</h3><p id="rgNotesCount">No notes yet</p></div><div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn sm" id="rgNotesMd">Download as Markdown</button><button type="button" class="btn sm" id="rgNotesClear">Delete all notes</button></div></div>
-    <p class="hint">Every “📝 My notes” box on this page (each step, the option chosen in it, each strategy and test run) is saved in this browser only, as you type. Nothing is sent anywhere.</p>
-    <div id="rgNotesAll" class="rg-nall"></div>
+    <div class="tool-h"><div class="grow"><h3>📝 My notes</h3><p id="rgNotesCount">Saved in this browser as you type</p></div></div>
+    <p class="hint">Track the changes you make and what you observe with each setting and model. “Insert current settings” adds a time-stamped line with your current set-up and latest test scores, ready for your observation. Nothing is sent anywhere.</p>
+    <textarea id="rgNotes" class="txt rg-notes" rows="10" placeholder="e.g. [8 Dec] 506 docs · paragraphs · BM25 · top-3 → answer in top-3 71%. Adding 500 random corpus articles dropped it to 64%: distractors hurt BM25 less than word2vec."></textarea>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn sm primary" id="rgNotesIns">Insert current settings</button><button type="button" class="btn sm" id="rgNotesMd">Download notes (.md)</button><button type="button" class="btn sm" id="rgNotesXl">Download Excel: strategies + notes</button></div>
   </div>
 </section>
 
