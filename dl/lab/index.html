@@ -28,6 +28,7 @@
 <script defer src="rag-docs.js"></script>
 <script defer src="rag-notes.js"></script>
 <script defer src="rag-pipe.js"></script>
+<script defer src="rag-qgen.js"></script>
 <script defer src="lab-ux.js"></script>
 <script defer src="lab-views.js"></script>
 <script defer src="../../ml/playground/viewkit.js"></script>
@@ -251,7 +252,7 @@ print(model.wv.most_similar(positive=[<span class="s">"1"</span>, <span class="s
         <button type="button" data-v="own" role="tab"><b>Your own text</b><small>paste notes · add test questions</small></button>
       </div>
       <div class="rg-srcp" data-rg-src="squad">
-        <p class="hint">48 Wikipedia articles from the SQuAD v1.1 test set, each with crowd-written questions and answers (used by steps 6 and 7). Tick the ones to put in your knowledge base.</p>
+        <p class="hint">48 Wikipedia articles from the SQuAD v1.1 test set, each with crowd-written questions and answers (used by steps 7 and 8). Tick the ones to put in your knowledge base.</p>
         <div class="row" style="gap:6px;margin:4px 0 8px;flex-wrap:wrap"><button type="button" class="btn sm" id="rgAll">All 48</button><button type="button" class="btn sm" id="rgNone">None</button></div>
         <div id="rgArts" class="rg-arts"></div>
       </div>
@@ -330,13 +331,21 @@ print(model.wv.most_similar(positive=[<span class="s">"1"</span>, <span class="s
       <div id="rgAns"></div>
     </div>
     <div class="tool">
-      <div class="tool-h"><div class="grow"><h3>6 · Evaluate on the QA test set</h3><p>Run many test questions through the pipeline. Retrieval is scored by whether a chunk containing the reference answer comes back; answers by SQuAD exact match and token F1.</p></div></div>
-      <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap"><div class="ctl" style="min-width:150px"><label for="rgEvalN"><span>Questions</span></label><select id="rgEvalN"><option>25</option><option selected>100</option><option>300</option><option>1000</option></select></div><label class="small" style="margin-bottom:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="rgEvalGen"> also score the generator (slower)</label><button type="button" class="btn primary" id="rgEvalBtn" style="margin-bottom:8px">Run the test set</button></div>
+      <div class="tool-h"><div class="grow"><h3>6 · Test questions for your articles</h3><p>SQuAD questions only cover the 48 SQuAD articles. Make question and answer pairs for the other articles you picked, each linked to the paragraph it came from, so you can check it.</p></div></div>
+      <div class="lab-ctl2">
+        <div class="ctl"><label for="rgQgM"><span>How to write them</span></label><select id="rgQgM"><option value="rule" selected>Rule-based: no download, instant</option><option value="flant5s">Flan-T5 small writes them (≈ 110 MB)</option><option value="flant5b">Flan-T5 base writes them (≈ 280 MB, better)</option></select></div>
+        <div class="ctl"><label for="rgQgN"><span>Questions per article</span></label><select id="rgQgN"><option>1</option><option selected>2</option><option>3</option><option>5</option></select></div>
+      </div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><select id="rgQgWhich" class="txt" aria-label="Which articles" style="flex:0 1 auto"><option value="new" selected>for wikimedia 20231101, live and own articles</option><option value="all">for all selected articles (SQuAD too)</option></select><button type="button" class="btn primary" id="rgQgGo">Generate questions</button><button type="button" class="btn sm" id="rgQgClear" disabled>Delete generated</button><span class="small muted" id="rgQgInfo"></span></div>
+      <p class="hint" id="rgQgMsg" aria-live="polite">The answer is a year, number or name taken from the article, so the reference answer is exact. Generated questions are labelled as such everywhere.</p>
+      <div id="rgQgList" class="rg-qgl"></div>
+      <div class="tool-h"><div class="grow"><h3>7 · Evaluate on the QA test set</h3><p>Run many test questions through the pipeline. Retrieval is scored by whether a chunk containing the reference answer comes back; answers by SQuAD exact match and token F1.</p></div></div>
+      <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap"><div class="ctl" style="min-width:170px"><label for="rgQSet"><span>Which questions</span></label><select id="rgQSet"><option value="all" selected>All</option><option value="squad">SQuAD only</option><option value="gen">Generated only</option><option value="own">Yours only</option></select></div><div class="ctl" style="min-width:150px"><label for="rgEvalN"><span>Questions</span></label><select id="rgEvalN"><option>25</option><option selected>100</option><option>300</option><option>1000</option></select></div><label class="small" style="margin-bottom:12px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="rgEvalGen"> also score the generator (slower)</label><button type="button" class="btn primary" id="rgEvalBtn" style="margin-bottom:8px">Run the test set</button></div>
       <div id="rgEval"><p class="hint">Change one setting at a time (chunking, embedding model, index, k) and run again: every run is kept in a table so you can compare.</p></div>
     </div>
   </div>
   <div class="tool" id="rgCmpTool">
-    <div class="tool-h"><div class="grow"><h3>7 · Compare strategies</h3><p>Line up several RAG set-ups and score them on the same test questions. What happens if you chunk differently, pass the top 2 chunks instead of the top 1, or swap the embedding model or the index?</p></div></div>
+    <div class="tool-h"><div class="grow"><h3>8 · Compare strategies</h3><p>Line up several RAG set-ups and score them on the same test questions. What happens if you chunk differently, pass the top 2 chunks instead of the top 1, or swap the embedding model or the index?</p></div></div>
     <div class="rg-cmpctl">
       <div class="ctl"><label for="rgVary"><span>Vary one setting</span></label><select id="rgVary"><option value="k">Top-k: 1, 2, 3, 5, 10 chunks</option><option value="chunk">Chunking: paragraphs, sentences, word windows</option><option value="emb">Embedding: BM25, TF-IDF, word2vec</option><option value="idx">Index: Flat, IVF, HNSW, PQ</option></select></div>
       <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="btn sm primary" id="rgVaryAdd">Add these variants</button><button type="button" class="btn sm" id="rgCmpAdd">Add my current settings</button><button type="button" class="btn sm" id="rgCmpClear">Clear</button></div>
