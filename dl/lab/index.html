@@ -242,42 +242,52 @@ print(model.wv.most_similar(positive=[<span class="s">"1"</span>, <span class="s
   <div class="pg2">
     <div class="tool">
       <div class="tool-h"><div class="grow"><h3>1 · Documents</h3><p id="rgDocInfo">Loading the Wikipedia sample…</p></div></div>
-      <p class="hint">48 Wikipedia articles from the SQuAD v1.1 test set, each with crowd-written questions and answers. Tick the ones to put in your knowledge base, and add up to 500 more from the full Wikipedia corpus below.</p>
-      <div class="row" style="gap:6px;margin:4px 0 8px;flex-wrap:wrap"><button type="button" class="btn sm" id="rgAll">All 48</button><button type="button" class="btn sm" id="rgNone">None</button></div>
-      <div id="rgArts" class="rg-arts"></div>
-      <details class="rg-det rg-cx"><summary>Add up to 500 articles from the full Wikipedia corpus</summary>
-        <p class="hint" style="margin-top:8px">The <b>wikimedia/wikipedia</b> dump of 1 November 2023 (20231101.en, 6.4 million English articles), fetched from the Hugging Face dataset viewer. About 1.5 MB per 100 articles, so a big load takes a little while. Corpus articles have no test questions: they act as extra knowledge, or as distractors for the SQuAD questions.</p>
-        <div class="ctl"><label><span>Pick articles by</span></label><div class="seg" id="rgCxMode"><button data-v="search" class="on">Search</button><button data-v="slice">Slice</button><button data-v="random">Random</button></div></div>
-        <div id="rgCxSearchBox" class="row" style="gap:6px;flex-wrap:wrap"><input type="search" id="rgCxQ" class="txt" style="flex:1 1 200px;min-width:0" placeholder="Keyword, for example: quantum computing" aria-label="Search the Wikipedia corpus" autocomplete="off"><button type="button" class="btn sm primary" id="rgCxGo">Search the corpus</button></div>
-        <div id="rgCxLoadBox" hidden>
-          <div class="lab-ctl2">
-            <div class="ctl" id="rgCxSliceBox"><label for="rgCxOff"><span>Start at row</span></label><input type="number" id="rgCxOff" class="txt" min="0" max="6407813" step="100" value="0"></div>
-            <div class="ctl"><label for="rgCxN"><span>Articles to load</span></label><select id="rgCxN"><option>50</option><option selected>100</option><option>200</option><option>300</option><option>500</option></select></div>
-          </div>
-          <button type="button" class="btn sm primary" id="rgCxLoad">Load a random sample</button>
-        </div>
-        <div class="ctl" style="margin-top:8px"><label for="rgCxCap"><span>Paragraphs per article</span></label><select id="rgCxCap"><option value="5">First 5 (lead section)</option><option value="10">First 10</option><option value="20" selected>First 20</option><option value="40">First 40</option><option value="0">All (slow with dense models)</option></select></div>
-        <p class="hint rg-cxmsg" id="rgCxMsg" aria-live="polite"></p>
-        <div id="rgCxHits" hidden></div>
-        <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px"><span class="small" id="rgCxCount"></span><button type="button" class="btn sm" id="rgCxClear" disabled>Remove all corpus articles</button></div>
-      </details>
-      <div class="rg-kb"><div class="rg-kbh"><b>Your knowledge base</b><span class="small muted" id="rgSelInfo"></span><input type="search" id="rgSelQ" class="txt" placeholder="Filter by title" aria-label="Filter documents by title" autocomplete="off"></div>
-        <p class="hint" style="margin:2px 0 6px">Open a document to read the exact text that goes into chunking, with a link to the original article. In step 5, “¶ n” on a retrieved chunk jumps here.</p>
-        <div id="rgSel" class="rg-sel"></div><div id="rgExtra" hidden></div></div>
-      <details class="rg-det"><summary>Add a live Wikipedia article</summary>
-        <div class="mu-find" style="margin-top:8px"><input type="search" id="rgWiki" class="txt" placeholder="Search Wikipedia (for example: Ada Lovelace)" autocomplete="off" aria-label="Search Wikipedia"><div id="rgWikiHits" class="mu-hits" hidden></div></div>
-        <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap;align-items:center"><button type="button" class="btn sm" id="rgWikiAdd">Add this title</button><span class="hint" id="rgWikiMsg">Text from the Wikipedia API (CC BY-SA 4.0). It has no test questions: add your own below.</span></div>
-      </details>
-      <details class="rg-det"><summary>Add your own text</summary>
-        <input type="text" id="rgOwnTitle" class="txt" placeholder="Title" style="margin-top:8px;width:100%;box-sizing:border-box">
+      <div class="rg-flowh"><span class="rg-sn1">A</span><b>Choose where documents come from</b><span class="muted small">you can mix sources: everything you add lands in your knowledge base (B)</span></div>
+      <div class="rg-srcs" id="rgSrc" role="tablist">
+        <button type="button" data-v="squad" class="on" role="tab"><b>SQuAD sample</b><small>48 articles · with test questions</small></button>
+        <button type="button" data-v="corpus" role="tab"><b>Wikipedia corpus</b><small>pick up to 500 of 6.4 million</small></button>
+        <button type="button" data-v="live" role="tab"><b>Live article</b><small>any title, today’s text</small></button>
+        <button type="button" data-v="own" role="tab"><b>Your own text</b><small>paste notes · add test questions</small></button>
+      </div>
+      <div class="rg-srcp" data-rg-src="squad">
+        <p class="hint">48 Wikipedia articles from the SQuAD v1.1 test set, each with crowd-written questions and answers (used by steps 6 and 7). Tick the ones to put in your knowledge base.</p>
+        <div class="row" style="gap:6px;margin:4px 0 8px;flex-wrap:wrap"><button type="button" class="btn sm" id="rgAll">All 48</button><button type="button" class="btn sm" id="rgNone">None</button></div>
+        <div id="rgArts" class="rg-arts"></div>
+      </div>
+      <div class="rg-srcp rg-cx" data-rg-src="corpus" hidden>
+        <p class="hint">The <b>wikimedia/wikipedia</b> dump of 1 November 2023 (20231101.en), fetched from the Hugging Face dataset viewer (about 1.5 MB per 100 articles). Corpus articles have no test questions: use them as extra knowledge, or as distractors for the SQuAD questions.</p>
+        <div class="rg-cxmeter"><span id="rgCxCount"></span><span class="rg-cxbar big"><i id="rgCxFill"></i></span><button type="button" class="btn sm" id="rgCxClear" disabled>Remove all corpus articles</button></div>
+        <ol class="rg-cxsteps">
+          <li><b>How do you want to pick?</b>
+            <div class="seg" id="rgCxMode"><button data-v="search" class="on">Search by keyword</button><button data-v="random">Random sample</button><button data-v="slice">Range of rows</button></div></li>
+          <li><b id="rgCxFindT">Find articles</b>
+            <div id="rgCxSearchBox" class="row" style="gap:6px;flex-wrap:wrap"><input type="search" id="rgCxQ" class="txt" style="flex:1 1 200px;min-width:0" placeholder="Keyword, for example: quantum computing" aria-label="Search the Wikipedia corpus" autocomplete="off"><button type="button" class="btn sm primary" id="rgCxGo">Search</button></div>
+            <div id="rgCxLoadBox" hidden><div class="lab-ctl2">
+              <div class="ctl" id="rgCxSliceBox"><label for="rgCxOff"><span>Start at row</span></label><input type="number" id="rgCxOff" class="txt" min="0" max="6407813" step="100" value="0"></div>
+              <div class="ctl"><label for="rgCxN"><span>How many</span></label><select id="rgCxN"><option>50</option><option selected>100</option><option>200</option><option>300</option><option>500</option></select></div>
+            </div><button type="button" class="btn sm primary" id="rgCxLoad">Fetch a random sample</button></div>
+            <p class="hint rg-cxmsg" id="rgCxMsg" aria-live="polite"></p></li>
+          <li><b>Preview and tick</b> <span class="muted small">open a row to read the start of the article</span>
+            <div id="rgCxHits"><p class="hint rg-cxempty">Results appear here.</p></div></li>
+          <li><b>How much of each article?</b>
+            <div class="ctl"><label for="rgCxCap"><span>Paragraphs per article</span></label><select id="rgCxCap"><option value="5">First 5 (lead section)</option><option value="10">First 10</option><option value="20" selected>First 20</option><option value="40">First 40</option><option value="0">All (slow with dense models)</option></select></div></li>
+        </ol>
+      </div>
+      <div class="rg-srcp" data-rg-src="live" hidden>
+        <div class="mu-find"><input type="search" id="rgWiki" class="txt" placeholder="Search Wikipedia (for example: Ada Lovelace)" autocomplete="off" aria-label="Search Wikipedia"><div id="rgWikiHits" class="mu-hits" hidden></div></div>
+        <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap;align-items:center"><button type="button" class="btn sm" id="rgWikiAdd">Add this title</button><span class="hint" id="rgWikiMsg">Text from the Wikipedia API (CC BY-SA 4.0). It has no test questions: add your own under “Your own text”.</span></div>
+      </div>
+      <div class="rg-srcp" data-rg-src="own" hidden>
+        <input type="text" id="rgOwnTitle" class="txt" placeholder="Title" style="width:100%;box-sizing:border-box">
         <textarea id="rgOwnText" rows="5" class="txt" placeholder="Paste notes, a manual or an article. A blank line starts a new paragraph. Stays in your browser." style="margin-top:6px"></textarea>
         <button type="button" class="btn sm primary" id="rgOwnAdd" style="margin-top:6px">Add to the knowledge base</button>
-      </details>
-      <details class="rg-det"><summary>Add your own test questions</summary>
-        <p class="hint" style="margin-top:8px">One per line: <code>question | answer</code> (more answers with more <code>|</code>).</p>
+        <p class="hint" style="margin-top:12px"><b>Your own test questions</b>, one per line: <code>question | answer</code> (more answers with more <code>|</code>).</p>
         <textarea id="rgQaText" rows="4" class="txt" placeholder="Who wrote the first published algorithm for a machine? | Ada Lovelace | Lovelace"></textarea>
         <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap;align-items:center"><button type="button" class="btn sm primary" id="rgQaAdd">Add questions</button><span class="hint" id="rgQaMsg"></span></div>
-      </details>
+      </div>
+      <div class="rg-kb"><div class="rg-kbh"><span class="rg-sn1">B</span><b>Your knowledge base</b><span class="small muted" id="rgSelInfo"></span><input type="search" id="rgSelQ" class="txt" placeholder="Filter by title" aria-label="Filter documents by title" autocomplete="off"></div>
+        <p class="hint" style="margin:2px 0 6px">Everything the RAG system will search. Open a document to read the exact text that goes into chunking, with a link to the original article. In step 5, “¶ n” on a retrieved chunk jumps here.</p>
+        <div id="rgSel" class="rg-sel"></div><div id="rgExtra" hidden></div></div>
     </div>
     <div class="tool">
       <div class="tool-h"><div class="grow"><h3>2 · Chunking</h3><p id="rgChunkInfo">–</p></div></div>
