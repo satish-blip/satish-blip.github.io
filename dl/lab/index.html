@@ -25,6 +25,9 @@
 <script defer src="music.js"></script>
 <script defer src="rag-index.js"></script>
 <script defer src="rag.js"></script>
+<script defer src="rag-docs.js"></script>
+<script defer src="rag-notes.js"></script>
+<script defer src="rag-pipe.js"></script>
 <script defer src="lab-views.js"></script>
 <script defer src="../../ml/playground/viewkit.js"></script>
 <script defer src="../../ml/playground/wfdock.js"></script>
@@ -235,13 +238,32 @@ print(model.wv.most_similar(positive=[<span class="s">"1"</span>, <span class="s
 <section class="stage" id="st-rag" data-stage="rag" hidden>
   <div class="ws-head"><div class="ws-t"><span class="ws-n">5</span><div><h2>RAG builder</h2><p>Build a retrieval-augmented QA system step by step: pick Wikipedia articles, cut them into chunks, embed them, store the vectors in a FAISS-style index, retrieve the best chunks for a question and let a small open model (Flan-T5, DistilBERT, SmolLM2, Qwen2.5) write the answer. Then score the whole pipeline on a real QA test set. Everything runs in your browser.</p></div></div><div class="ws-act"><a class="btn sm" href="../nlp/rag/">Learn: RAG, sparse vs dense →</a><a class="btn sm" href="../nlp/llm-adaptation/">Learn: LLM adaptation map →</a></div></div>
   <div class="rg-stat" aria-live="polite"><span id="rgStatus"></span><div class="mu-bar" hidden><i id="rgProg"></i></div></div>
+  <details class="tool rg-pipe" id="rgPipe"><summary><b>The whole RAG pipeline</b> <span class="muted small">what happens at each step, with your current settings</span></summary><div id="rgPipeBody"></div></details>
   <div class="pg2">
     <div class="tool">
       <div class="tool-h"><div class="grow"><h3>1 · Documents</h3><p id="rgDocInfo">Loading the Wikipedia sample…</p></div></div>
-      <p class="hint">48 Wikipedia articles from the SQuAD v1.1 test set, each with crowd-written questions and answers. Tick the ones to put in your knowledge base.</p>
+      <p class="hint">48 Wikipedia articles from the SQuAD v1.1 test set, each with crowd-written questions and answers. Tick the ones to put in your knowledge base, and add up to 500 more from the full Wikipedia corpus below.</p>
       <div class="row" style="gap:6px;margin:4px 0 8px;flex-wrap:wrap"><button type="button" class="btn sm" id="rgAll">All 48</button><button type="button" class="btn sm" id="rgNone">None</button></div>
       <div id="rgArts" class="rg-arts"></div>
-      <div id="rgExtra" class="mu-seeds" style="margin-top:8px"></div>
+      <details class="rg-det rg-cx"><summary>Add up to 500 articles from the full Wikipedia corpus</summary>
+        <p class="hint" style="margin-top:8px">The <b>wikimedia/wikipedia</b> dump of 1 November 2023 (20231101.en, 6.4 million English articles), fetched from the Hugging Face dataset viewer. About 1.5 MB per 100 articles, so a big load takes a little while. Corpus articles have no test questions: they act as extra knowledge, or as distractors for the SQuAD questions.</p>
+        <div class="ctl"><label><span>Pick articles by</span></label><div class="seg" id="rgCxMode"><button data-v="search" class="on">Search</button><button data-v="slice">Slice</button><button data-v="random">Random</button></div></div>
+        <div id="rgCxSearchBox" class="row" style="gap:6px;flex-wrap:wrap"><input type="search" id="rgCxQ" class="txt" style="flex:1 1 200px;min-width:0" placeholder="Keyword, for example: quantum computing" aria-label="Search the Wikipedia corpus" autocomplete="off"><button type="button" class="btn sm primary" id="rgCxGo">Search the corpus</button></div>
+        <div id="rgCxLoadBox" hidden>
+          <div class="lab-ctl2">
+            <div class="ctl" id="rgCxSliceBox"><label for="rgCxOff"><span>Start at row</span></label><input type="number" id="rgCxOff" class="txt" min="0" max="6407813" step="100" value="0"></div>
+            <div class="ctl"><label for="rgCxN"><span>Articles to load</span></label><select id="rgCxN"><option>50</option><option selected>100</option><option>200</option><option>300</option><option>500</option></select></div>
+          </div>
+          <button type="button" class="btn sm primary" id="rgCxLoad">Load a random sample</button>
+        </div>
+        <div class="ctl" style="margin-top:8px"><label for="rgCxCap"><span>Paragraphs per article</span></label><select id="rgCxCap"><option value="5">First 5 (lead section)</option><option value="10">First 10</option><option value="20" selected>First 20</option><option value="40">First 40</option><option value="0">All (slow with dense models)</option></select></div>
+        <p class="hint rg-cxmsg" id="rgCxMsg" aria-live="polite"></p>
+        <div id="rgCxHits" hidden></div>
+        <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px"><span class="small" id="rgCxCount"></span><button type="button" class="btn sm" id="rgCxClear" disabled>Remove all corpus articles</button></div>
+      </details>
+      <div class="rg-kb"><div class="rg-kbh"><b>Your knowledge base</b><span class="small muted" id="rgSelInfo"></span><input type="search" id="rgSelQ" class="txt" placeholder="Filter by title" aria-label="Filter documents by title" autocomplete="off"></div>
+        <p class="hint" style="margin:2px 0 6px">Open a document to read the exact text that goes into chunking, with a link to the original article. In step 5, “¶ n” on a retrieved chunk jumps here.</p>
+        <div id="rgSel" class="rg-sel"></div><div id="rgExtra" hidden></div></div>
       <details class="rg-det"><summary>Add a live Wikipedia article</summary>
         <div class="mu-find" style="margin-top:8px"><input type="search" id="rgWiki" class="txt" placeholder="Search Wikipedia (for example: Ada Lovelace)" autocomplete="off" aria-label="Search Wikipedia"><div id="rgWikiHits" class="mu-hits" hidden></div></div>
         <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap;align-items:center"><button type="button" class="btn sm" id="rgWikiAdd">Add this title</button><span class="hint" id="rgWikiMsg">Text from the Wikipedia API (CC BY-SA 4.0). It has no test questions: add your own below.</span></div>
@@ -317,7 +339,14 @@ print(model.wv.most_similar(positive=[<span class="s">"1"</span>, <span class="s
   <div class="tool">
     <div class="tool-h"><div class="grow"><h3>The same pipeline in Python</h3><p>Updates with your settings: Hugging Face datasets, sentence-transformers, faiss-cpu and transformers.</p></div></div>
     <pre class="code" id="rgPy"></pre>
-    <p class="hint mu-credit">Data: SQuAD v1.1 development set (Rajpurkar, Zhang, Lopyrev and Liang, “SQuAD: 100,000+ Questions for Machine Comprehension of Text”, EMNLP 2016), paragraphs from English Wikipedia, CC BY-SA 4.0; live articles from the Wikipedia API, CC BY-SA 4.0. Indexes follow FAISS (Johnson, Douze and Jégou, “Billion-scale similarity search with GPUs”, 2017; Douze et al., “The Faiss library”, 2024), HNSW (Malkov and Yashunin, 2018) and product quantisation (Jégou, Douze and Schmid, 2011); checked against faiss-cpu on the same vectors. Method: Lewis et al., “Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks”, 2020. Models via Transformers.js from the Hugging Face Hub: Flan-T5 (Google, Apache-2.0), LaMini-Flan-T5 (MBZUAI, CC BY-NC 4.0), DistilBERT-SQuAD (Hugging Face, Apache-2.0), SmolLM2 (Hugging Face, Apache-2.0), Qwen2.5 (Alibaba, Apache-2.0), all-MiniLM-L6-v2 (sentence-transformers, Apache-2.0), bge-small-en-v1.5 (BAAI, MIT), gte-small (Alibaba DAMO, MIT); word2vec Google News vectors (Mikolov et al., 2013).</p>
+    <p class="hint mu-credit">Corpus: wikimedia/wikipedia, English dump of 1 November 2023 (Wikimedia Foundation, on the Hugging Face Hub), text by Wikipedia contributors, CC BY-SA 4.0, read through the Hugging Face dataset viewer API. Data: SQuAD v1.1 development set (Rajpurkar, Zhang, Lopyrev and Liang, “SQuAD: 100,000+ Questions for Machine Comprehension of Text”, EMNLP 2016), paragraphs from English Wikipedia, CC BY-SA 4.0; live articles from the Wikipedia API, CC BY-SA 4.0. Indexes follow FAISS (Johnson, Douze and Jégou, “Billion-scale similarity search with GPUs”, 2017; Douze et al., “The Faiss library”, 2024), HNSW (Malkov and Yashunin, 2018) and product quantisation (Jégou, Douze and Schmid, 2011); checked against faiss-cpu on the same vectors. Method: Lewis et al., “Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks”, 2020. Models via Transformers.js from the Hugging Face Hub: Flan-T5 (Google, Apache-2.0), LaMini-Flan-T5 (MBZUAI, CC BY-NC 4.0), DistilBERT-SQuAD (Hugging Face, Apache-2.0), SmolLM2 (Hugging Face, Apache-2.0), Qwen2.5 (Alibaba, Apache-2.0), all-MiniLM-L6-v2 (sentence-transformers, Apache-2.0), bge-small-en-v1.5 (BAAI, MIT), gte-small (Alibaba DAMO, MIT); word2vec Google News vectors (Mikolov et al., 2013).</p>
+  </div>
+</section>
+
+<div class="tool" id="rgNotesTool">
+    <div class="tool-h"><div class="grow"><h3>My notes</h3><p id="rgNotesCount">No notes yet</p></div><div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn sm" id="rgNotesMd">Download as Markdown</button><button type="button" class="btn sm" id="rgNotesClear">Delete all notes</button></div></div>
+    <p class="hint">Every “📝 My notes” box on this page (each step, the option chosen in it, each strategy and test run) is saved in this browser only, as you type. Nothing is sent anywhere.</p>
+    <div id="rgNotesAll" class="rg-nall"></div>
   </div>
 </section>
 
