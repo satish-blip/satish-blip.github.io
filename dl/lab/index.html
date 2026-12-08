@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="../../ml/playground/pg.css">
 <link rel="stylesheet" href="lab.css">
 <link rel="stylesheet" href="../../ml/playground/act.css">
-<script>(function(){ try{ var m=localStorage.getItem('pg-theme'); var t={light:'light',dark:'dark',white:'light',black:'dark'}[m]; if(t) document.documentElement.dataset.theme=t; }catch(e){} })();</script>
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
 <script defer src="../../ml/assets/core.js"></script>
