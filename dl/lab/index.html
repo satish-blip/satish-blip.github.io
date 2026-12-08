@@ -29,6 +29,7 @@
 <script defer src="rag-notes.js"></script>
 <script defer src="rag-pipe.js"></script>
 <script defer src="rag-qgen.js"></script>
+<script defer src="rag-save.js"></script>
 <script defer src="lab-ux.js"></script>
 <script defer src="lab-views.js"></script>
 <script defer src="../../ml/playground/viewkit.js"></script>
@@ -240,6 +241,14 @@ print(model.wv.most_similar(positive=[<span class="s">"1"</span>, <span class="s
 <section class="stage" id="st-rag" data-stage="rag" hidden>
   <div class="ws-head"><div class="ws-t"><span class="ws-n">5</span><div><h2>RAG builder</h2><p>Build a retrieval-augmented QA system step by step: pick Wikipedia articles, cut them into chunks, embed them, store the vectors in a FAISS-style index, retrieve the best chunks for a question and let a small open model (Flan-T5, DistilBERT, SmolLM2, Qwen2.5) write the answer. Then score the whole pipeline on a real QA test set. Everything runs in your browser.</p></div></div><div class="ws-act"><a class="btn sm" href="../nlp/rag/">Learn: RAG, sparse vs dense →</a><a class="btn sm" href="../nlp/llm-adaptation/">Learn: LLM adaptation map →</a></div></div>
   <div class="rg-stat" aria-live="polite"><span id="rgStatus"></span><div class="mu-bar" hidden><i id="rgProg"></i></div></div>
+  <div class="rg-resume" id="rgSvResume" hidden></div>
+  <details class="tool rg-sv" id="rgSv"><summary><b>💾 Save or load a session</b> <span class="muted small">keep your articles, settings, questions, strategies and notes for later</span> <span class="muted small" id="rgSvAuto"></span></summary>
+    <div class="rg-svb">
+      <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><input type="text" id="rgSvName" class="txt" placeholder="Name this session (e.g. BM25 vs MiniLM, 500 random)" aria-label="Session name" style="flex:1 1 240px;min-width:0"><button type="button" class="btn sm primary" id="rgSvSave">Save in this browser</button><button type="button" class="btn sm" id="rgSvExp">Download as a file</button></div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><select id="rgSvList" class="txt" aria-label="Saved sessions" style="flex:1 1 240px;min-width:0"></select><button type="button" class="btn sm" id="rgSvLoad">Load</button><button type="button" class="btn sm" id="rgSvDel">Delete</button><button type="button" class="btn sm" id="rgSvImp">Open a session file</button><input type="file" id="rgSvFile" accept=".json,application/json" hidden></div>
+      <label class="small rg-chk"><input type="checkbox" id="rgSvAR"> Resume my last session automatically when I come back (it is auto-saved every 20 s while you work)</label>
+      <p class="hint" id="rgSvMsg">Saved: chosen articles (with their text), every setting, prompt, generated and own questions, strategies with their results, test runs and notes. Not saved: the built index (press “Build the index” after loading) and downloaded models (your browser keeps those). Saves stay in this browser; download a file to keep one safe or move it to another computer.</p>
+    </div></details>
   <details class="tool rg-pipe" id="rgPipe"><summary><b>The whole RAG pipeline</b> <span class="muted small">what happens at each step, with your current settings</span></summary><div id="rgPipeBody"></div></details>
   <div class="pg2 rg-stack">
     <div class="tool">
