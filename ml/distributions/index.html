@@ -47,7 +47,7 @@
 </section>
 
 <div class="tabbar"><nav class="tabs wrap" id="tabs" role="tablist">
-  <button class="tab on" data-tab="intro" role="tab"><span class="n">0</span><span>What is a distribution?<span class="sub">Poisson → Normal</span></span></button>
+  <button class="tab on" data-tab="intro" role="tab"><span class="n">0</span><span>What is a distribution?<span class="sub">From data to a formula</span></span></button>
   <button class="tab" data-tab="data" role="tab"><span class="n">1</span><span>Claims data<span class="sub">losses</span></span></button>
   <button class="tab" data-tab="fit" role="tab"><span class="n">2</span><span>Fit severity<span class="sub">MLE</span></span></button>
   <button class="tab" data-tab="layers" role="tab"><span class="n">3</span><span>Limits &amp; layers<span class="sub">ILF, LEV</span></span></button>
@@ -87,7 +87,7 @@
   <div class="help-b">
     <p class="help-lede">An actuary prices cover by describing losses with a probability distribution: how often they happen and how big they are. The stages go from the raw losses to a fitted distribution, then use it for deductibles, limits, the year’s total and the extreme tail. Every panel has a <b>&lt;/&gt; Code</b> button with the same calculation in Python (scipy), and every setting a <b>?</b> that explains it.</p>
     <ol class="help-steps" start="0">
-      <li><b>What is a distribution?</b> An 80-second motion intro for newcomers: random claim counts pile up into a histogram, the histogram becomes probability, and the Poisson law turns into the Normal bell curve. Pop-up captions (CC), plus calm narration (Voice) and a soft music pad (Music), both off until you switch them on. Then a sandbox where you set λ yourself. <button class="btn sm" data-help-go="intro">Open</button></li>
+      <li><b>What is a distribution?</b> A two-minute motion intro for newcomers: one policy shows no pattern, a thousand policies build a histogram, the Poisson formula fits it, and the mean and variance describe it. Pop-up captions (CC), plus calm narration (Voice) and a soft music pad (Music), both off until you switch them on. Then a sandbox where you set λ yourself. <button class="btn sm" data-help-go="intro">Open</button></li>
       <li><b>Claims data.</b> Real losses (Danish fire, US liability with policy limits, Secura Re large losses) or a synthetic set with known truth hidden behind deductibles and limits. Look at the log-scale histogram first. <button class="btn sm" data-help-go="data">Open</button></li>
       <li><b>Fit severity.</b> Seven families fitted by maximum likelihood, allowing for deductibles (truncation) and limits (censoring), ranked by AIC, with the curves, a Q–Q plot and (Advanced) standard errors and goodness of fit. <button class="btn sm" data-help-go="fit">Open</button></li>
       <li><b>Limits &amp; layers.</b> What a deductible saves, what a higher limit costs (increased limits factors), and how inflation leverages through a layer. <button class="btn sm" data-help-go="layers">Open</button></li>
