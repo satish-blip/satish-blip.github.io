@@ -1,0 +1,32 @@
+/*! (c) 2026 Satish Thuwal. All rights reserved. Not open source: copying, modifying or reusing this file without written permission is not allowed. See https://github.com/satish-blip/satish-blip.github.io/blob/main/LICENSE */
+.xl .ph-sec[data-n="6"]{--sc:#0891b2}
+.xl .ph-sec[data-n="7"]{--sc:#65a30d}
+.xl .ph-sec p{line-height:1.6}
+.xl-body{max-width:860px}
+.xl-ctl{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-end;background:var(--tile,var(--soft));border-radius:16px;padding:12px 16px;margin:12px 0}
+.xl-ctl label{display:flex;flex-direction:column;gap:4px;font:600 12.5px "IBM Plex Mono",monospace;color:var(--muted)}
+.xl-ctl label b{color:var(--ink);font-weight:700}
+.xl-ctl input[type=range]{width:190px;accent-color:var(--sc)}
+.xl-ctl input[type=number],.xl-ctl select{font:500 14px "Hanken Grotesk",sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);width:130px}
+.xl-ctl select{width:auto}
+.xl-plots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.xl-plot{min-height:340px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.xl-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.xl-stat{background:var(--tile,var(--soft));border-radius:14px;padding:10px 14px}
+.xl-stat span{display:block;font:600 11.5px "IBM Plex Mono",monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.xl-stat b{display:block;font-size:20px;margin-top:2px}
+.xl-stat small{color:var(--muted)}
+.xl-tbl{width:100%;border-collapse:collapse;font-size:14.5px;margin:10px 0}
+.xl-tbl th,.xl-tbl td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right}
+.xl-tbl th:first-child,.xl-tbl td:first-child{text-align:left}
+.xl-tbl thead th{font:700 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.xl-tblwrap{overflow-x:auto}
+.xl-note{background:color-mix(in srgb,var(--sc) 10%,transparent);border-left:4px solid var(--sc);border-radius:10px;padding:10px 14px;margin:12px 0;line-height:1.6}
+.xl-warn{color:#b45309;font-weight:600}
+.xl-math{overflow-x:auto;padding:4px 0}
+.xl details{margin:12px 0}
+.xl details summary{cursor:pointer;font-weight:700}
+.xl pre{background:var(--tile,var(--soft));border-radius:12px;padding:12px 14px;overflow-x:auto;font:13px/1.55 "IBM Plex Mono",monospace}
+.xl-files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.xl-files .ph-card .btn{display:inline-block;margin-top:10px;text-decoration:none}
+@media (max-width:860px){.xl-plots,.xl-files{grid-template-columns:minmax(0,1fr)}}

@@ -1,5 +1,7 @@
 # Excess Layer Pricing with Extreme Value Theory
 
+> Moved here from the former `satish-blip/Excess-layer-pricing-and-EVT` repository. The interactive version of this study is at [satish-blip.github.io/ml/excess-layer/](https://satish-blip.github.io/ml/excess-layer/); this folder keeps the original notebook, PDF and workbook.
+
 A practical, notebook-based study of how **Extreme Value Theory (EVT)** — specifically the **Generalised Pareto Distribution (GPD)** and the **Peaks-over-Threshold (POT)** method — can be used to model large-loss severity for **excess-of-loss (XoL) layer pricing**.
 
 The repository builds intuition from first principles: it explores how GPD parameters shape a tail, simulates ground-up losses from three parent distributions with very different tail behaviour, uses mean excess diagnostics to choose a threshold, and fits a GPD to the exceedances with goodness-of-fit checks.
@@ -22,9 +24,9 @@ converges to a GPD. The tail can therefore be modelled directly, with a shape pa
 
 | File | Description |
 | --- | --- |
-| `The distributions.ipynb` | Main analysis notebook (Python 3.12): GPD exploration, loss simulation, mean excess analysis, GPD fitting and diagnostics. |
-| `Generalised Pareto Distribution.pdf` | Static PDF export of the notebook (22 pages) for reading without running code. |
-| `Simulated losses.xlsx` | Excel replication of the loss simulation using inverse-transform sampling with `RAND()`. |
+| `evt-excess-layer.ipynb` | Main analysis notebook (Python 3.12): GPD exploration, loss simulation, mean excess analysis, GPD fitting and diagnostics. |
+| `generalised-pareto-distribution.pdf` | Static PDF export of the notebook (22 pages) for reading without running code. |
+| `simulated-losses.xlsx` | Excel replication of the loss simulation using inverse-transform sampling with `RAND()`. |
 
 ---
 
@@ -111,7 +113,7 @@ where $\bar F_{\text{GPD}}(y) = (1 + \xi y/\sigma)^{-1/\xi}$ and *P*(*X* > *u*) 
 
 ## Excel replication
 
-`Simulated losses.xlsx` reproduces the simulation with inverse-transform sampling:
+`simulated-losses.xlsx` reproduces the simulation with inverse-transform sampling:
 
 | Distribution | Formula |
 | --- | --- |
@@ -128,10 +130,8 @@ Parameters are held on the `parameter setup` sheet and 1,500 draws on the `1500 
 ## Getting started
 
 ```bash
-git clone https://github.com/satish-blip/Excess-layer-pricing-and-EVT.git
-cd Excess-layer-pricing-and-EVT
 pip install numpy pandas scipy matplotlib seaborn plotly scikit-learn ipywidgets jupyter
-jupyter notebook "The distributions.ipynb"
+jupyter notebook evt-excess-layer.ipynb
 ```
 
 The interactive GPD sliders require a Jupyter environment with `ipywidgets` enabled. Results will differ from those above on each run, as no random seed is set.
