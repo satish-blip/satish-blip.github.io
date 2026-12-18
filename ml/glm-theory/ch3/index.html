@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 3: the model-building process · GLM theory: a companion to CAS Monograph 5 | Satish Thuwal</title>
+<meta name="description" content="Chapter 3 of a reading companion to CAS Monograph 5: the steps of a GLM rating project, from objectives, stakeholders, data and exploratory analysis to validation, turning the model into a rating plan, and refreshing and rebuilding it, with interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/glm-theory/ch3/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../book.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../book.js"></script>
+<script defer src="fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">GLM theory</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="on pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">GLM theory · Chapter 3 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>The Model-Building Process</h1>
+<p class="lede">Fitting a GLM is one step of many. This chapter walks through a whole modelling project, from agreeing what it is for to keeping the finished model up to date, and shows what each step decides and what goes wrong when it is skipped.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 3 of <i>Generalized Linear Models for Insurance Rating</i></b>, CAS Monograph No. 5, Second Edition (2025 revision), by Mark Goldburd, Anand Khare, Dan Tevet and Dmitriy Guller, © Casualty Actuarial Society. The list of steps and the points made under each follow the monograph; the wording, the worked examples and the interactive figures are this site’s own. The original is free to read at casact.org: <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">monograph page</a>, <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF</a>.</p>
+
+<p>Chapter 2 was about the model itself: the distribution, the link, the predictors, weights and offsets. A <b>predictive modelling project</b> needs much more than that. Every project is different, but each should include these steps:</p>
+<ol>
+<li>setting objectives and goals;</li>
+<li>communicating with key stakeholders;</li>
+<li>collecting and processing the data;</li>
+<li>exploratory data analysis;</li>
+<li>specifying the form of the model;</li>
+<li>evaluating the model output;</li>
+<li>validating the model;</li>
+<li>translating the model into a product;</li>
+<li>maintaining the model;</li>
+<li>rebuilding the model.</li>
+</ol>
+<p>Figure 1.5 in Chapter 1 drew these as a cycle and showed where the work loops back. This chapter takes each step in turn. The later chapters of the book cover the technical steps in detail: data in Chapter 4, model form in Chapter 5, evaluation in Chapter 6, validation in Chapter 7 and documentation in Chapter 8.</p>
+
+<h2 id="s1"><span class="sn">3.1</span>Setting objectives and goals</h2>
+<p>Before collecting any data or fitting any model, agree on what the project is for and what it covers. Work done without that agreement is often done twice. Useful questions:</p>
+<ul>
+<li><b>What is the goal?</b> This book’s examples build a rating plan, but a project might instead produce underwriting rules, or estimate the probability that a customer renews.</li>
+<li><b>What data does the goal need?</b> Is it already in house, or will it be slow and costly to get?</li>
+<li><b>What is the time frame?</b></li>
+<li><b>What could go wrong</b>, and how can each risk be reduced?</li>
+<li><b>Who will do the work</b>, and do they have the knowledge and time to finish it?</li>
+</ul>
+<p>The goal settles more than it seems to. It fixes the <b>target variable</b> (what the model predicts), which in turn points to a distribution and a link (Chapter 2), to the right weight, and to the data that must be collected. Chapter 2 (§2.7 and §2.8) went through the distributions one by one; Figure 3.1 puts the choices together for five common goals.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 3.1</span><b>From a goal to a model specification</b></div>
+<div data-fig="spec"></div>
+<figcaption>Pick a goal. The table lists the usual starting choices for that goal: target, distribution, link, weight and offset (Chapter 2), the data to collect (Chapter 4), typical predictors and how the finished model is judged (Chapter 7). They are starting points, to be tested during the project, not rules.</figcaption></figure>
+
+<h2 id="s2"><span class="sn">3.2</span>Communicating with key stakeholders</h2>
+<p>A common reason for a project to fail or run late is that the people with a stake in it disagree about what it should deliver. A <b>stakeholder</b> is anyone whose work or decisions the project affects, or who can block it. For a rating plan the modeller is not just building a model but making a new product that will (if all goes well) be sold in the market. The key stakeholders include:</p>
+<ul>
+<li><b>Regulators.</b> A model should include every variable that is predictive and improves it. But many variables may not be used to price insurance, because of laws and regulations or because using them would harm the company’s reputation. These limits must be known before modelling starts, not discovered at the filing stage. In the United States insurance is regulated by each state, so the limits can differ from state to state.</li>
+<li><b>IT.</b> The rating plan has to be programmed into the company’s rating systems, and every system has limits: a maximum number of levels, no support for some kinds of formula, and so on. Tell the programmers the intended rating structure before and during modelling. If part of it cannot be built, it is far cheaper to learn that early and shape the model to fit. Programming changes also cost money and staff time, so budget can limit the plan too.</li>
+<li><b>Agents and underwriters.</b> Someone has to sell the product. If the people who sell it do not understand the new rating structure, sales targets will be hard to meet. Bringing agents into the discussion lets the product reflect their needs and concerns, which can lead to a better business result.</li>
+</ul>
+
+<details class="lay ac"><summary><small>Actuarial context</small>Which variables may be used, and how rate filings are reviewed</summary><div>
+<p>In the United States, rates must not be excessive, inadequate or unfairly discriminatory. “Unfairly discriminatory” is the constraint that shapes variable choice: some characteristics are prohibited outright in most or all states (race, religion and national origin, for example), and others are restricted in some states but allowed in others (examples have included gender, credit-based insurance scores, education and occupation in personal auto). The list changes over time, so the modeller checks the current position for each state where the plan will be filed. Actuarial Standard of Practice No. 12, <i>Risk Classification</i>, sets out what an actuary should consider in choosing rating variables, including that they be related to expected cost. Many regulators now review GLM-based filings in detail; the NAIC’s white paper <i>Regulatory Review of Predictive Models</i> (2020) lists the information a reviewer may ask for, such as the data, the variables considered and dropped, and the validation. Planning for that review is part of communicating with this stakeholder.</p></div></details>
+
+<h2 id="s3"><span class="sn">3.3</span>Collecting and processing data</h2>
+<p>Collecting and preparing the data is usually the step that takes longest, and modellers usually underestimate it. Most data are messy. Time goes on cleaning errors, filling in missing values (<b>imputation</b>), and merging in extra variables from other sources. The step is also iterative: a modeller may discover late in the project that a variable is wrong, and have to come back and fix it.</p>
+<p>At this stage, also split the data into at least two parts: one to build the model and one kept aside to test it on records it never saw. A model always fits the data it was built on better than it will fit new data, so only the held-out part gives an honest measure of how good it is. Plan the validation strategy now, before the modelling starts. Chapter 4 covers data preparation and splitting in detail.</p>
+
+<details class="lay uh"><summary><small>Under the hood</small>Why the training fit is always too optimistic</summary><div>
+<p>Take the simplest case, an ordinary linear model with \(p\) coefficients fitted to \(n\) records whose errors have variance \(\sigma^2\). The fitted coefficients are chosen to make the training errors as small as possible, so they partly fit the noise. On average the mean squared error on the training records is</p>
+$$\operatorname{E}\big[\text{training MSE}\big] \;=\; \sigma^2\Big(1 - \frac{p}{n}\Big),$$
+<p>below the true noise level, while for new outcomes at the same predictor values it is</p>
+$$\operatorname{E}\big[\text{new-data MSE}\big] \;=\; \sigma^2\Big(1 + \frac{p}{n}\Big).$$
+<p>The gap, \(2p\sigma^2/n\), grows with the number of coefficients. With 2,000 records and 200 coefficients (easy to reach with many categorical levels), the training error understates the error on new data by about 20% of \(\sigma^2\). GLMs behave the same way in large samples, with deviance in place of squared error. This is why model choices must be judged on data not used to fit them.</p></div></details>
+
+<h2 id="s4"><span class="sn">3.4</span>Conducting exploratory data analysis</h2>
+<p>Once the data are collected, spend time looking at them before building any model. This is <b>exploratory data analysis</b> (EDA). It shows what the data are like and how the target relates to each predictor. Two kinds of plot are especially useful:</p>
+<ul>
+<li><b>Each predictor against the target.</b> For a frequency model, group the policies into bands of the predictor and plot the claim frequency of each band (claims divided by exposure). This shows whether there is a relationship and what shape it has. For a continuous predictor the shape guides how to enter it: as it is, logged (§2.4.1) or in a more flexible form (Chapter 5).</li>
+<li><b>Continuous predictors against each other.</b> A scatter plot and the correlation coefficient show which predictors move together. As §1.6 and §2.9 explained, correlated predictors share their effect, so a GLM’s relativities can differ a lot from the one-way plots; seeing the correlations first explains why.</li>
+</ul>
+<p>Figure 3.2 is an EDA of 10,000 simulated motor policies. Each one-way plot also shows how much exposure sits in each band, because a band with little exposure gives an unreliable frequency, and a 95% bar for each frequency. For a band with \(N\) claims and exposure \(E\), the frequency is \(N/E\) and, treating \(N\) as Poisson, its standard error is \(\sqrt{N}/E\), so the bar runs from \((N - 1.96\sqrt{N})/E\) to \((N + 1.96\sqrt{N})/E\).</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 3.2</span><b>Looking at the data before modelling</b></div>
+<div data-fig="eda"></div>
+<figcaption>Simulated data: 10,000 policies with exposures between 0.25 and 1 car-year, generated with a fixed seed from a known frequency model (so the shapes are real features of the simulation). Choose a predictor and plot it against claim frequency, or against another predictor. Vehicle value and distance can be shown logged. Start with driver age, then vehicle value as it is and logged, then vehicle age against value.</figcaption></figure>
+
+<h2 id="s5"><span class="sn">3.5</span>Specifying the model form</h2>
+<p>With the data understood, decide what model to fit. The key questions:</p>
+<ul>
+<li><b>What type of model suits this project and these data?</b> This book is about GLMs, but another framework, such as a decision tree, may suit some projects better.</li>
+<li><b>What is the target variable, and which predictors go in?</b></li>
+<li><b>Should any variable be transformed</b>, the target (for example capping large losses) or a predictor (for example logging it)?</li>
+<li><b>Which distribution and which link function?</b></li>
+</ul>
+<p>Chapter 5 covers these choices for GLMs.</p>
+
+<h2 id="s6"><span class="sn">3.6</span>Evaluating the model output</h2>
+<p>Once a first model is fitted, study its output to decide what to do next. Evaluation has three parts:</p>
+<ul>
+<li>judge how well the model fits overall, and find where the fit could be improved;</li>
+<li>check whether each predictor is significant (§2.3), and remove or transform predictors accordingly;</li>
+<li>measure the <b>lift</b> of the new model over the current model or rating plan: how much better it separates low-cost from high-cost risks.</li>
+</ul>
+<p>Chapters 6 and 7 give the tools.</p>
+
+<h2 id="s7"><span class="sn">3.7</span>Validating the model</h2>
+<p>Validation tests the finished model on data that played no part in building it (§3.3). It is a very important step, and it should not be skipped or rushed: a model that only looks good on its own training data has not been tested at all. Chapter 7 covers it in detail.</p>
+
+<h2 id="s8"><span class="sn">3.8</span>Translating the model into a product</h2>
+<p>Most modelling projects end in a product. In insurance that product is often a rating plan. Two questions matter when turning a model into one:</p>
+<ul>
+<li><b>Is the product clear and understandable?</b> Every risk must fall into exactly one class with no ambiguity, and a knowledgeable person should be able to understand how the plan is built.</li>
+<li><b>Does the product include things the model did not?</b> Rating plans often contain factors that were not in the model, because there were no data on them. Then ask how such a factor relates to the variables that <em>were</em> in the model. Suppose an insurer offers a safe-driving discount for the first time. Drivers who earn it are probably more often claim-free, so part of their lower risk is already reflected in the model’s claim-history relativities. Adding the full discount on top would count that part twice. A judgemental adjustment to the plan may be needed.</li>
+</ul>
+<p>Figure 3.3 works through this example with exact numbers. The true cost has two independent effects: being claim-free multiplies cost by 0.80, and being a safe driver by 0.75. The model only sees claim history, so it charges each claim-history group the average cost of its drivers, safe or not. For the claim-free group, if a share \(a\) of them are safe drivers, that average is</p>
+$$0.8 \times \big((1 - a) \times 1 + a \times 0.75\big) \;=\; 0.8 \times (1 - 0.25\,a),$$
+<p>and for drivers with a claim, with a share \(b\) safe, it is \(1 - 0.25\,b\). The model’s claim-free relativity is the ratio of the two, which equals the true 0.80 only when \(a = b\).</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 3.3</span><b>A new discount for a variable the model never saw</b></div>
+<div data-fig="overlap"></div>
+<figcaption>Four groups of drivers; 70% of drivers are claim-free. Dashed outlines are each group’s true cost, bars what the plan charges (green when within 0.5% of the true cost, crimson otherwise). Costs are exact expected values with no noise. Start with no overlap and the discount simply stacked, then rebalance, then let safe drivers concentrate among the claim-free.</figcaption></figure>
+
+<p>The figure shows two separate problems. First, even with no overlap, simply stacking the discount on the model’s rates undercharges the whole book, because the model’s rates already average in the safe drivers’ lower cost; the rates must be rebalanced. Second, when safe drivers are concentrated among the claim-free, rebalancing is not enough: the claim-free relativity has already absorbed part of the safe-driver effect, and no single overall adjustment puts every group right.</p>
+
+<details class="lay ac"><summary><small>Actuarial context</small>Overlaps, rebalancing and putting a plan into effect</summary><div>
+<p>Rebalancing after a new factor is introduced is a form of <b>off-balance</b> correction: a change to some relativities changes the average premium unless the base rate is adjusted to compensate (Werner and Modlin, <i>Basic Ratemaking</i>, Chapter 14). The overlap itself has better fixes than a judgemental haircut when any data exist: fit the model with the new variable on whatever data are available, even a pilot, so the GLM can separate the two effects (§1.6); or use external studies of how the new variable relates to those already in the plan. Implementation adds its own constraints. Large premium changes for individual policyholders, called <b>dislocation</b>, are often capped or phased in over several renewals, and the overall rate change must stay within what the company and the regulator will accept. ASOP No. 56, <i>Modeling</i>, asks the actuary to consider how a model will be used and its limitations when relying on it.</p></div></details>
+
+<h2 id="s9"><span class="sn">3.9</span>Maintaining and rebuilding the model</h2>
+<p>A model loses predictive accuracy over time. The world changes, and the data it was built on become less relevant: claim patterns shift, new vehicles and technologies appear, the company’s mix of business moves. Plan from the start how the model will be maintained, so it does not become obsolete. There are two kinds of update:</p>
+<ul>
+<li><b>Refreshing</b>: refitting the same model (the same variables and form) on newer data. Its coefficients then reflect recent experience. It is relatively quick and is done between rebuilds.</li>
+<li><b>Rebuilding</b>: going through the whole process again, which can add new variables, drop old ones and change the form. It is a full project, so it is done periodically.</li>
+</ul>
+<p>A refresh can only follow changes in the effects of variables already in the model. Only a rebuild can bring in something new. Figure 3.4 shows the difference on a simple example where the effect of an existing variable drifts and a new variable’s effect grows over time.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 3.4</span><b>How a model ages: refreshing and rebuilding</b></div>
+<div data-fig="decay"></div>
+<figcaption>A portfolio with one existing variable (three levels, two of which drift apart each year) and a new binary variable whose effect grows from zero. Each strategy uses data that are one year old. The error is the exposure-weighted average of \(|\text{charged} \div \text{true cost} - 1|\), after the overall rate level is corrected each year. Start with a world that stands still, then drift only, a new effect only, and both; then change how often the model is rebuilt.</figcaption></figure>
+
+<h3>What to take from this chapter</h3>
+<ul>
+<li>A model is one step in a project: objectives, stakeholders, data, exploration, model form, evaluation, validation, product, maintenance and rebuilding, with loops back.</li>
+<li>The goal fixes the target, and the target points to the distribution, link, weight and data (Figure 3.1).</li>
+<li>Talk to regulators (allowed variables), IT (what can be built) and agents (what can be sold) early, not at the end.</li>
+<li>Data preparation takes the longest. Hold data out for testing from the start, because a model always looks better on its own training data.</li>
+<li>Look before you model: one-way plots with exposure show shapes and thin bands; scatter plots show correlated predictors.</li>
+<li>Factors in the plan but not in the model can overlap with factors in it; rebalance, and adjust for overlaps.</li>
+<li>Refresh to follow drifting effects; rebuild to catch new ones.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. A company wants to know which newly reported claims are likely to exceed $100,000. What target, distribution and link would you start with, and what restriction applies to the predictors?</summary><div>The target is 1 if the claim ends up above $100,000 and 0 if not; the distribution is binomial with the logit link (§2.8), so the model predicts a probability. Its predictors must be known at the time the claim is reported, since that is when the model is used. Figure 3.1, “Large claim”.</div></details>
+<details class="ck"><summary>2. In Figure 3.3, 60% of claim-free drivers and 15% of the others are safe drivers. What claim-free relativity does the model find, and why is it not 0.80?</summary><div>Claim-free average: \(0.8 \times (1 - 0.25 \times 0.6) = 0.8 \times 0.85 = 0.68\). Others: \(1 - 0.25 \times 0.15 = 0.9625\). Relativity \(0.68/0.9625 = 0.7065\), below the true 0.80, because the claim-free group contains more safe drivers and the model credits their lower cost to being claim-free. A full safe-driver discount on top counts that part twice. Use the “Overlap, rebalanced” preset.</div></details>
+<details class="ck"><summary>3. A model is refreshed every year but never rebuilt. Which kind of change in the world can it follow, and which can it not? Check with Figure 3.4.</summary><div>A refresh re-estimates the same variables on newer data, so it follows changes in the effects of variables already in the model (the “Drift only” preset: its error stays small). It cannot pick up a variable that is not in the model (the “A new effect only” preset: its error grows like the never-updated model’s). Only a rebuild, which can add variables, catches that, and only from the rebuild year on.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch2c/"><small>&larr; Previous</small><b>Chapter 2, part 3 · Distributions, logistic regression and limits</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 4 · Data Preparation and Considerations</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Goldburd, M., Khare, A., Tevet, D. and Guller, D. <i>Generalized Linear Models for Insurance Rating</i>, CAS Monograph Series No. 5, Second Edition (2025 revision). Casualty Actuarial Society. Chapter 3, §3.1–3.9: the steps of a modelling project and the considerations under each, including the stakeholders of §3.2, the EDA plots of §3.4 and the safe-driving discount example of §3.8. <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">Monograph page</a> and <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF of the 2025 revision</a> at casact.org.</li>
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition. Casualty Actuarial Society, May 2016. Background on off-balance and implementation in the Actuarial context box.</li>
+<li>Actuarial Standards Board. ASOP No. 12, <i>Risk Classification</i>, and ASOP No. 56, <i>Modeling</i>.</li>
+<li>National Association of Insurance Commissioners, Casualty Actuarial and Statistical (C) Task Force (2020). <i>Regulatory Review of Predictive Models</i> (white paper).</li>
+<li>Figures 3.1 to 3.4 and their data are this site’s own illustrations; the simulated portfolio, the discount example’s numbers and the ageing example are invented for teaching.</li>
+</ul>
+</main>
+</body>
+</html>
