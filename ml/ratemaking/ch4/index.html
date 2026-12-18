@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 4, Exposures · Ratemaking: a companion to Werner and Modlin | Satish Thuwal</title>
+<meta name="description" content="Chapter 4 of a reading companion to Basic Ratemaking (Werner and Modlin, CAS): criteria for exposure bases, composite rating, written, earned, unearned and in-force exposures by calendar and policy year, the 15th-of-the-month rule and exposure trend, with interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/ratemaking/ch4/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../../glm-theory/book.css">
+<link rel="stylesheet" href="../rm.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../../glm-theory/book.js"></script>
+<script defer src="../rm.js"></script>
+<script defer src="../ch4/fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">Ratemaking</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="on pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">Ratemaking · Chapter 4 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Exposures</h1>
+<p class="lede">The unit a premium is charged per: what makes a good exposure base, how exposures are counted as written, earned, unearned and in force, how they are added up by calendar or policy year, and how they move with inflation.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 4 of <i>Basic Ratemaking</i></b>, Fifth Edition (May 2016), by Geoff Werner and Claudine Modlin, © Casualty Actuarial Society, 2016. The order of ideas follows the original, and its six example policies and its 240-policies-a-month example (Tables 4.2 to 4.24) are used, with credit, in Figures 4.2 and 4.3; the wording and the figures are this site’s own. The original does not number its sections; the numbers here are this companion’s. It is free to read at casact.org: <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF of the Fifth Edition</a>.</p>
+
+<h2 id="s1"><span class="sn">4.1</span>What an exposure is</h2>
+<p>Insurance pays for losses covered by the policy, within the policy’s limits. An <b>exposure</b> is the basic unit that measures how much a policy is exposed to loss: one car insured for a year, one home insured for a year, $100 of payroll. Because it measures the risk, it is also the natural basis for the premium. Base rates (§2.3) are usually stated per exposure, and the premium is the base rate times the number of exposures, adjusted by the rating variables and sometimes by fees:</p>
+$$\text{premium} = \text{base rate} \times \text{number of exposures} \times \text{relativity}_1 \times \text{relativity}_2 \times \cdots \times \text{relativity}_k + \text{fees}.$$
+<p>For example, with a base rate of $400 per car-year, a policy covering two cars for a year (2 exposures) with a single relativity of 1.10 and no fee costs \(\$400 \times 2 \times 1.10 = \$880\).</p>
+
+<h2 id="s2"><span class="sn">4.2</span>Choosing an exposure base</h2>
+<p>A good exposure base meets three criteria: it is directly proportional to expected loss, it is practical, and it takes account of the exposure base the industry already uses.</p>
+<h3 id="prop">Proportional to expected loss</h3>
+<p>All else being equal, a policy with two exposures should have twice the expected loss of a similar policy with one. That does not make the exposure base the only thing losses depend on: expected loss varies with many other factors, and those become rating or underwriting variables. The exposure base should be the factor most directly proportional to the loss, which also makes it easy for the insured to understand.</p>
+<p>Take homeowners insurance. One home insured for two years has twice the expected loss of the same home insured for one year. The expected loss also depends on the amount of insurance bought, but a $200,000 home does not necessarily have twice the expected loss of a $100,000 home. So the <b>house-year</b> is the preferred exposure base, and the amount of insurance is a rating variable. (In the UK and some other countries, some homeowners insurers use the amount of insurance or the number of bedrooms as the exposure base, and adjust the rating algorithm for the fact that it is not proportional to expected loss.)</p>
+<p>An exposure base proportional to expected loss also <b>responds</b> to any change in the risk. Workers compensation uses payroll: if the employer takes on more workers, or the workers work more hours, both the payroll and the risk of injury go up, and so does the premium. If staff or hours fall, all three go down.</p>
+<details class="lay uh"><summary><small>Under the hood</small>Proportional means a multiplier with power one</summary><div>
+<p>If \(e\) is the number of exposures and \(\mu_1\) the expected loss of one exposure, proportionality says</p>
+$$\text{expected loss} = \mu_1 \times e, \qquad \ln(\text{expected loss}) = \ln \mu_1 + 1 \times \ln e.$$
+<p>The exposure enters with a power, or log-scale coefficient, fixed at exactly 1. That is why a GLM includes the log of exposure as an <b>offset</b>, a term whose coefficient is not estimated (<a href="../../glm-theory/ch2b/#s6">GLM theory, §2.6</a>). A variable that is not proportional to loss gets its own estimated relativity instead. WGIC’s amount-of-insurance table in §2.6 is an example: from $80,000 to $500,000 the amount rises \(500{,}000 / 80{,}000 = 6.25\) times, but the relativity rises only \(1.69 / 0.56 = 3.02\) times.</p></div></details>
+<h3 id="practical">Practical</h3>
+<p>The exposure base must be <b>objective</b>, and relatively easy and cheap to obtain and verify; then it is measured consistently. A well-defined, objective base also stops policyholders, agents or underwriters from misreporting it for their own benefit. Asking a car insurance customer to declare their estimated annual miles invites more dishonesty than counting car-years. The text calls this <b>moral hazard</b>.</p>
+<p>Technology can change what is practical. Onboard diagnostic devices can record driving accurately and send it to the insurer; as they spread, car insurers may consider miles driven as an exposure base, and some insurers of long-haul trucks already use it.</p>
+<p>For <b>products liability</b>, the base most nearly proportional to expected loss is the number of products in use. A manufacturer knows how many it sold in each period, but not how many are still being used during the policy period, so that base is not practical. Insurers use <b>gross sales</b> as a reasonable, practical proxy. It works better for a consumable product used briefly, such as a cup of coffee, than for a durable one used for years, such as a lawnmower. Figure 4.1 shows why.</p>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 4.1</span><b>Gross sales as a stand-in for products in use</b><span class="src">Companion</span></div>
+<div data-rfig="proxy"></div>
+<figcaption>Sales and products in use, both set to 100 in year 0, when the rate per dollar of sales is set so that premium equals expected loss. Expected loss is taken as proportional to the products in use; sales are steady before year 0. Change how long a product stays in use and how sales move. The numbers are illustrative.</figcaption></figure>
+<h3 id="precedent">Historical precedence</h3>
+<p>The industry may find a more accurate or more practical exposure base than the one in use, such as miles driven. Even when the advantages are clear, a change needs very careful thought, for three reasons:</p>
+<ol>
+<li>It can cause large premium changes for individual insureds.</li>
+<li>It changes the rating algorithm, which may mean a lot of work on rating systems, manuals and so on.</li>
+<li>Ratemaking uses several years of data, so future analyses may need large adjustments to put old data on the new base.</li>
+</ol>
+<p>Workers compensation has always used payroll. In the 1980s there was strong pressure to use hours worked for the medical coverage, to correct what was seen as overcharging of unionised employers with higher pay scales. Hours worked made intuitive sense, but the base was not changed, largely because of concerns about the transition; the rating variables and algorithm were adjusted to address the inequity instead. The debate continues to come back.</p>
+<p>Typical exposure bases today (the text’s Table 4.1). Package policies such as commercial general liability use different bases for different parts of the cover.</p>
+<div class="tw"><table class="pt"><thead><tr><th>Line of business</th><th>Typical exposure base</th></tr></thead><tbody>
+<tr><td>Personal car</td><td>Earned car-year</td></tr>
+<tr><td>Homeowners</td><td>Earned house-year</td></tr>
+<tr><td>Workers compensation</td><td>Payroll</td></tr>
+<tr><td>Commercial general liability</td><td>Sales revenue, payroll, square footage, number of units</td></tr>
+<tr><td>Commercial business property</td><td>Amount of insurance coverage</td></tr>
+<tr><td>Physicians’ professional liability</td><td>Number of physician-years</td></tr>
+<tr><td>Professional liability</td><td>Number of professionals (for example lawyers or accountants)</td></tr>
+<tr><td>Personal articles floater</td><td>Value of the item</td></tr>
+</tbody></table></div>
+
+<h2 id="s3"><span class="sn">4.3</span>Exposures for large commercial risks</h2>
+<p>Large commercial risks are hard to fit into conventional exposure bases, so they are often rated by composite rating or loss-rated composite rating.</p>
+<p><b>Composite rating</b> is used when the exposure is hard to track during the policy period. A commercial multi-peril policy may use a different exposure measure for each part of the cover: sales revenue for general liability, the amount of insurance or property value for commercial property. The premium is first calculated from estimates of each measure and each coverage’s rating algorithm, but all those estimates will change during the term. Rather than audit every one, the insurer picks one <b>proxy</b> measure to track the overall change in exposure to loss, and adjusts the whole premium by it.</p>
+<div class="rm-eg"><b>The text’s example</b>Property value is the proxy. It rises 20% during the term, so the premium of the whole policy, liability included, is adjusted up by 20%. On a policy first charged $50,000 (an illustrative figure), that is \(\$50{,}000 \times 1.20 = \$60{,}000\).</div>
+<p>In <b>loss-rated composite rating</b> the premium comes from the risk’s own past losses, without the standard rating algorithms; the implicit exposure base is the risk itself. Chapter 15 covers it.</p>
+
+<h2 id="s4"><span class="sn">4.4</span>Adding up exposures</h2>
+<p>Chapter 3 described four ways to aggregate data: calendar, accident, policy and report year. For exposures only two apply: <b>calendar year</b>, which for exposures is the same as accident year (so this chapter simply says calendar year), and <b>policy year</b>. The text’s example has six homeowners policies, each one exposure for a year:</p>
+<div class="tw"><table class="pt"><thead><tr><th>Policy</th><th>Effective</th><th>Expiration</th><th>Exposure</th></tr></thead><tbody>
+<tr><td>A</td><td>10/01/10</td><td>09/30/11</td><td>1.00</td></tr><tr><td>B</td><td>01/01/11</td><td>12/31/11</td><td>1.00</td></tr><tr><td>C</td><td>04/01/11</td><td>03/31/12</td><td>1.00</td></tr>
+<tr><td>D</td><td>07/01/11</td><td>06/30/12</td><td>1.00</td></tr><tr><td>E</td><td>10/01/11</td><td>09/30/12</td><td>1.00</td></tr><tr><td>F</td><td>01/01/12</td><td>12/31/12</td><td>1.00</td></tr>
+</tbody></table></div>
+<h3 id="diagram">The picture</h3>
+<p>Draw time along the horizontal axis and the <b>share of the policy term that has expired</b> up the vertical axis. A policy starts at 0% on its effective date and reaches 100% on its expiration date, so each policy is a diagonal line. This assumes the policy is <b>earned evenly</b> over its term, which holds for most products but not all (warranties, for example, are not earned evenly).</p>
+<p>A <b>calendar year</b> takes every transaction from its first day to its last, so it is a <b>square</b> on this picture: everything between two vertical lines. A <b>policy year</b> takes every policy written during the year, from one written on its first day to one written on its last, so it is a <b>parallelogram</b> that leans to the right. The parallelogram reaches a full term past the end of the year, which is why a policy year takes much longer to close, and why most ratemaking uses calendar year exposures.</p>
+<h3 id="four">Four ways to count</h3>
+<p>Exposures can be counted as written, earned, unearned or in force.</p>
+<dl class="rm-dl">
+<dt>Written exposures</dt><dd>The total exposures of the policies written (issued) during a period. Calendar year 2011 written exposure is the sum of the exposures of all policies with an effective date in 2011: B, C, D and E, so 4.00. A and F count in 2010 and 2012. If a policy is cancelled part-way through, the cancellation is written in the year it happens. If Policy D is cancelled on 31 March 2012, after 75% of its term, it contributes \(+1.00\) to calendar year 2011 and \(-0.25\) to calendar year 2012. By policy year, the original exposure and the cancellation both belong to policy year 2011, the year D was written.</dd>
+<dt>Earned exposures</dt><dd>The part of the written exposures for which cover has already been given at a point in time. If every policy were written on 1 January for a year, the earned exposure at 31 May would be \(5/12\) of the written exposure. Policy C is 75% earned in 2011 and 25% in 2012, so it adds 0.75 to calendar year 2011 earned exposure and 0.25 to 2012. By policy year, all of a policy’s earned exposure stays in the year it was written and grows with time; once the policy year is complete (24 months after it starts, for annual policies) its earned and written exposures are equal. One policy can be earned in two calendar years but never in two policy years.</dd>
+<dt>Unearned exposures</dt><dd>The part of the written exposures for which cover has not yet been given.</dd>
+<dt>In-force exposures</dt><dd>The number of insured units exposed to a claim at one moment: a snapshot that ignores how long the cover lasts. The in-force exposure on 15 June 2011 counts the units with an effective date on or before that day and an expiration after it.</dd>
+</dl>
+<p>For one policy, or for a policy year, at any point in time,</p>
+$$\text{written exposures} = \text{earned exposures} + \text{unearned exposures}.$$
+<p>A calendar year is different, because it starts with unearned exposure carried in from policies written earlier:</p>
+$$\text{unearned exposures at the end of the CY} = \text{CY written exposures} - \text{CY earned exposures} + \text{unearned exposures at the start of the CY}.$$
+<p>For the six policies, calendar year 2011 writes 4.00 and earns 3.25. It starts with 0.75 unearned (the rest of Policy A), so it ends with \(4.00 - 3.25 + 0.75 = 1.50\) unearned: a quarter of C, half of D and three quarters of E.</p>
+<p>What counts as one “insured unit” for in-force exposure varies between companies. Most count the items exposed to loss, so a car policy insuring three cars is three in-force exposures. Some count policies (one), and some count written exposures (three for an annual policy, 1.5 for a six-month one).</p>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 4.2</span><b>Written, earned, unearned and in-force exposure</b><span class="src">Text’s example</span></div>
+<div data-rfig="exposures"></div>
+<figcaption>Each line is one of the text’s six policies, from its effective date (0% of the term expired) to its expiration (100%). Choose what to count, how to aggregate, which year to highlight and the valuation date. At the valuation date 12/31/12 the tables reproduce the text’s Tables 4.7, 4.9, 4.11 and 4.13 (annual) and 4.18 to 4.21 (six-month); in-force mode reproduces Tables 4.15 and 4.22. The cancellation of Policy D is the text’s example in words; dates are shown on the 1st or 15th of a month.</figcaption></figure>
+<h3 id="terms">Policy terms other than a year</h3>
+<p>The counts change when the term is not a year. A <b>six-month</b> policy is half an exposure, measured in house-years. The text’s six policies with six-month terms each have 0.50 written exposure, so calendar year 2011 writes 2.00, and Policy E (written 1 October 2011) earns 0.25 in 2011 and 0.25 in 2012. In-force exposure counts homes, so each six-month policy is still one in-force exposure while it is in effect. Choose “six months” in Figure 4.2 to see every table for six-month terms.</p>
+<details class="lay ac"><summary><small>Actuarial context</small>When calendar year and accident year exposures differ, and uneven earning</summary><div>
+<p>Calendar year and accident year exposures are the same except in a few cases, mainly policies whose exposure is audited after the term ends, such as workers compensation, where the final payroll is known only after an audit; Chapter 5 deals with that under premium development. Even earning also fails for some lines: warranties, and lines with seasonal exposure such as boat owners insurance, where the risk is concentrated in the summer months. For these, actuaries use earning patterns based on historical experience instead of a straight line.</p></div></details>
+
+<h2 id="s5"><span class="sn">4.5</span>Exposures for blocks of policies</h2>
+<p>With today’s computing power, written, earned, unearned and in-force exposures can be calculated policy by policy, as above. Some companies, though, only have policy data summarised by month or quarter, and must calculate exposures for the block. The custom is to treat every policy as written at the middle of its period. For monthly data, every policy is assumed to be written on the 15th: the <b>“15th of the month” rule</b>, also called the <b>“24ths” method</b>. This is a good approximation as long as policies are written evenly within each period. For longer periods, such as quarters or years, even writing is less likely.</p>
+<p>The text’s example: a company starts writing annual policies in 2010 and writes 240 exposures each month. <b>In-force</b> exposures: under the rule, the July policies are written on 15 July, so none of them is in force on 1 July 2010, even though in reality some might be. In force on 1 July 2010 are the January to June policies, \(6 \times 240 = 1{,}440\); on 1 January 2011 all twelve months’ policies, 2,880; on 1 July 2011 the July to December policies, 1,440 (the January to June policies expired in the middle of their month in 2011).</p>
+<p><b>Earned</b> exposures: an annual policy written on the 15th earns over 13 calendar months: \(1/24\) of its exposure in the second half of its first month, \(1/12 = 2/24\) in each of the next 11 months, and the last \(1/24\) in the first half of the 13th month. So the January policies earn \(23/24\) in 2010 and \(1/24\) in 2011, the February ones \(21/24\) and \(3/24\), down to December, \(1/24\) and \(23/24\). Calendar year 2010 earns</p>
+$$240 \times \tfrac{23}{24} + 240 \times \tfrac{21}{24} + 240 \times \tfrac{19}{24} + \cdots + 240 \times \tfrac{1}{24} = 240 \times \tfrac{23 + 21 + \cdots + 1}{24} = 240 \times \tfrac{144}{24} = 1{,}440,$$
+<p>and calendar year 2011 earns the other 1,440. The same principles apply to policy year aggregation.</p>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 4.3</span><b>The “15th of the month” rule, and when it is wrong</b><span class="src">Text’s example</span></div>
+<div data-rfig="rule24"></div>
+<figcaption>The rule’s calculation (the text’s Table 4.24 for 240 a month) against the exposure the policies actually earn in 2010 when, within each month, they are written evenly, all on the 1st, or all on the last day. The quarterly version assumes every policy is written at the middle of its quarter. The growing and spring-peak writing patterns are illustrative and also total 2,880.</figcaption></figure>
+<details class="lay uh"><summary><small>Under the hood</small>Why the rule is exact when writings are even</summary><div>
+<p>An annual policy written \(\tau\) months into 2010 earns \((12 - \tau)/12\) of its exposure in 2010, a straight line in \(\tau\). The average of a straight line over the period equals its value at the period’s midpoint. So if policies are spread evenly over month \(k\) (from \(\tau = k\) to \(\tau = k + 1\), counting January as \(k = 0\)), their average earned share is</p>
+$$\frac{12 - (k + \tfrac{1}{2})}{12} = \frac{24 - 2k - 1}{24} = \frac{23 - 2k}{24},$$
+<p>exactly the rule’s 23/24, 21/24, …, 1/24. The rule fails only when writings bunch within the period: all on the 1st, the January policies really earn \(12/12\) in 2010, not \(23/24\). With quarterly data the shares are \(7/8, 5/8, 3/8, 1/8\), and they are exact only if writings are even across each whole quarter.</p></div></details>
+
+<h2 id="s6"><span class="sn">4.6</span>Exposure trend</h2>
+<p>The fundamental insurance equation (§1.4) asks that premium cover losses, loss adjustment expenses, underwriting expenses and the target profit in the period when the new rates will be in effect. Chapters 5 and 6 show how historical premium and losses are trended to the levels expected then.</p>
+<p>Some exposure bases are themselves sensitive to inflation. Payroll and sales revenue rise with wages and prices even when the business does not grow. For such lines it may be wise to measure the trend in historical exposures and project their future level. The trend can come from the insurer’s own data (workers compensation payroll, for example) or from industry indices (such as an average wage index). How exposure trend enters the overall rate level indication depends on whether the loss ratio or the pure premium method is used (Chapter 8) and on how loss trends are measured; Chapters 5 and 6 return to it.</p>
+<div class="rm-eg"><b>An illustration</b>An employer keeps the same 20 workers, but wages rise 4% a year. Its payroll, and so its workers compensation exposure, rises 4% a year with no change in the number of people at risk: from $1,000,000 to \(\$1{,}000{,}000 \times 1.04^{2} = \$1{,}081{,}600\) in two years. At an unchanged rate per $100 of payroll, the premium rises 8.16% too.</div>
+<details class="lay ac"><summary><small>Actuarial context</small>Inflation-sensitive bases cut both ways</summary><div>
+<p>An inflation-sensitive base gives the premium a built-in inflation adjustment. In workers compensation, lost-wage benefits are tied to wages, so wage inflation raises losses and payroll together, and the loss cost per $100 of payroll moves much less than losses do. Counting the same inflation twice, once in the exposure and once in a loss trend, would overstate the rate need. Chapters 5, 6 and 8 show how premium, exposure and loss trends are combined consistently.</p></div></details>
+
+<h2 id="summary"><span class="sn">4.7</span>Summary</h2>
+<ul>
+<li>An exposure is the basic unit of risk, and a rate is a price per exposure.</li>
+<li>A good exposure base is proportional to expected loss, practical (objective, cheap, verifiable) and consistent with the base already in use; changing it is costly. Gross sales stand in for products in use, best for short-lived products.</li>
+<li>Large commercial risks may be composite rated (one proxy measure adjusts the whole premium) or loss-rated composite rated (the risk is the exposure).</li>
+<li>Exposures aggregate by calendar year (a square on the picture) or policy year (a parallelogram, which takes a term longer to close).</li>
+<li>Written exposure belongs to the period the policy is written (cancellations to the period they happen, for calendar years); earned exposure to the period when cover is given; unearned is the rest; in-force exposure is a count at one moment.</li>
+<li>Written = earned + unearned for a policy or a policy year; a calendar year must add the unearned exposure it starts with.</li>
+<li>For summarised data the “15th of the month” (24ths) rule assumes mid-period writing; it is exact if writings are even within each period.</li>
+<li>Payroll and sales rise with inflation, so their trend may need to be projected (Chapters 5 and 6).</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. Calendar year 2011 writes 4.00 exposures from the six annual policies. Why does it earn only 3.25?</summary><div>B earns its full 1.00 in 2011, but C, D and E were written during 2011 and earn only 0.75, 0.50 and 0.25 of themselves in it, while A (written in 2010) adds its last 0.75: \(0.75 + 1.00 + 0.75 + 0.50 + 0.25 = 3.25\). In Figure 4.2 choose “Calendar year earned”.</div></details>
+<details class="ck"><summary>2. Policy D is cancelled on 31 March 2012. What are calendar year 2012 and policy year 2011 written exposures?</summary><div>Calendar year 2012: F’s \(1.00\) plus D’s cancellation \(-0.25\) = \(0.75\). Policy year 2011: B, C, D and E \(= 4.00\), less D’s \(0.25\) = \(3.75\); the cancellation goes back to the year D was written. In Figure 4.2 choose “D cancels, written”, then switch to Policy year and highlight 2011.</div></details>
+<details class="ck"><summary>3. Under the 15th-of-the-month rule, how much of the March 2010 writings is earned in 2010? How much really, if all 240 were written on 1 March?</summary><div>By the rule, \(240 \times 19/24 = 190\). Written on 1 March they cover 10 months of 2010: \(240 \times 10/12 = 200\). In Figure 4.3 choose “All written on the 1st”; the March row shows 190 against 200.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch3/"><small>&larr; Previous</small><b>Chapter 3 · Ratemaking Data</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 5 · Premium</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition, May 2016. Casualty Actuarial Society. Chapter 4: the order of ideas, the criteria for exposure bases and their examples, the typical exposure bases (Table 4.1), composite rating, the six example policies and their exposure tables (Tables 4.2 to 4.22), the 240-a-month example (Tables 4.23 and 4.24) and exposure trend. <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF at casact.org</a>.</li>
+<li>Figure 4.1, the interactive versions of Figures 4.2 and 4.3 (valuation dates, cancellation, writing patterns), the composite-rating premium, the payroll illustration and the Under the hood and Actuarial context notes are this site’s own.</li>
+</ul>
+</main>
+</body>
+</html>
