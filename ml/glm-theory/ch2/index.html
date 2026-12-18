@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 2, part 1: the model and its parts · GLM theory: a companion to CAS Monograph 5 | Satish Thuwal</title>
+<meta name="description" content="Chapter 2, part 1 of a reading companion to CAS Monograph 5: the random and systematic components of a GLM, link functions, exponential-family variance, standard errors, p-values and confidence intervals, with interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/glm-theory/ch2/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../book.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../book.js"></script>
+<script defer src="fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">GLM theory</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="on pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">GLM theory · Chapter 2, part 1 of 3 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Overview of Technical Foundations: the model and its parts</h1>
+<p class="lede">What a GLM assumes about the data, how its prediction is built from the predictors, why the variance can grow with the mean, and how to tell whether an estimated coefficient means anything.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 2, §2.1–2.3, of <i>Generalized Linear Models for Insurance Rating</i></b>, CAS Monograph No. 5, Second Edition (2025 revision), by Mark Goldburd, Anand Khare, Dan Tevet and Dmitriy Guller, © Casualty Actuarial Society. The order of ideas, the severity example of §2.1.3 and Table 1 follow the monograph; the wording, the extra worked numbers and the interactive figures are this site’s own. The original is free to read at casact.org: <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">monograph page</a>, <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF of the 2025 revision</a>.</p>
+
+<h2 id="s0"><span class="sn">2.0</span>What a GLM predicts, and from what</h2>
+<p>A generalized linear model links one quantity we want to predict to a set of quantities we already know. The quantity to predict is the <b>target variable</b>, written \(y\). In ratemaking it is usually one of the four ratios of Chapter 1: claim frequency (claims per exposure), claim severity (loss per claim), pure premium (loss per exposure) or loss ratio (loss per dollar of premium). For targets like these, the GLM predicts the <em>expected value</em> of the outcome, \(\mu\).</p>
+<p>Sometimes the target is whether something happens or not: whether a policyholder renews, or whether a claim is fraudulent. Then \(y\) is 1 or 0, and the GLM predicts the <em>probability</em> that it is 1. (Section 2.8, in part 3 of this chapter, covers that case.)</p>
+<p>The known quantities are the <b>predictors</b>, \(x_1, x_2, \ldots, x_p\), where \(p\) is the number of predictors. They are the policy terms and policyholder characteristics an insurer might rate on: vehicle type, driver age and marital status in motor insurance; construction type, building age and amount of insurance in home insurance.</p>
+
+<h2 id="s1"><span class="sn">2.1</span>The components of the GLM</h2>
+<p>A GLM splits every outcome into two parts. The <b>systematic component</b> is the part explained by the predictors in the model. If driver age is a predictor in a claim frequency model, the way frequency changes with age is part of the systematic component.</p>
+<p>The <b>random component</b> is everything else. Part of it is pure chance, which no model could predict. The rest could in principle be predicted, but not by the predictors we have. If driver age is left out of the model, for lack of data or any other reason, its effect does not disappear: from the model’s point of view it becomes part of the random component.</p>
+<p>So the aim of modelling is to move as much of the variation as we can out of the random component and into the systematic one, by finding predictors that explain it. A GLM makes an explicit assumption about each component. We start with the random one.</p>
+
+<h3 id="s11"><span class="sn">2.1.1</span>The random component: the exponential family</h3>
+<p>In a GLM the target \(y_i\) of risk \(i\) is treated as a random variable with a probability distribution, and that distribution must belong to the <b>exponential family</b>. This family includes the normal, Poisson, gamma and binomial distributions, and the Tweedie distribution, which is especially useful for insurance data (§2.7). Choosing the distribution is part of building the model. We write</p>
+$$y_i \;\sim\; \text{Exponential}(\mu_i,\ \phi).$$
+<p>Here “Exponential” is not one distribution; it stands for whichever member of the family is chosen. Every member has two parameters:</p>
+<ul>
+<li>\(\mu_i\), the <b>mean</b> of risk \(i\)’s distribution, which is its expected outcome. Estimating \(\mu_i\) is the whole point: it is the model’s prediction.</li>
+<li>\(\phi\) (the Greek letter phi), the <b>dispersion parameter</b>. It controls how widely outcomes scatter around the mean. It is related to the variance but is not the variance (§2.2).</li>
+</ul>
+<p>Notice the subscripts. \(\mu_i\) has one, because each risk has its own mean, set by its predictors. \(\phi\) has none: a GLM assumes the same dispersion for every record. Without any predictors, the best estimate of every \(\mu_i\) would be the same number, the overall average outcome. Predictors let the model give each risk its own estimate.</p>
+
+<h3 id="s12"><span class="sn">2.1.2</span>The systematic component</h3>
+<p>The systematic component says how the mean depends on the predictors. Written out in full,</p>
+$$g(\mu_i) \;=\; \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \cdots + \beta_p x_{ip},$$
+<p>or, in short,</p>
+$$g(\mu_i) \;=\; \beta_0 + \sum_{j=1}^{p} \beta_j x_{ij}.$$
+<p>The parts have names. \(\beta_0\) is the <b>intercept</b> and \(\beta_1, \ldots, \beta_p\) are the <b>coefficients</b>; the fitting software estimates all of them. The right-hand side is the <b>linear predictor</b>, usually written \(\eta_i\) (the Greek letter eta): it is a sum of predictors, each multiplied by its coefficient, which is where the word “linear” in the name comes from. The function \(g\), which the modeller chooses, is the <b>link function</b>: it links the mean to the linear predictor.</p>
+<p>We care about \(\mu_i\), not \(g(\mu_i)\), so after computing the linear predictor we undo the link, applying the inverse function \(g^{-1}\): \(\mu_i = g^{-1}(\eta_i)\). The link gives flexibility: the mean itself does not have to equal a sum of terms, only some transformation of it does.</p>
+<p>For rating plans one link is special: the natural logarithm, \(g(\mu) = \ln \mu\). With this <b>log link</b>,</p>
+$$\ln \mu_i \;=\; \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \cdots + \beta_p x_{ip},$$
+<p>and undoing the log means exponentiating both sides. In full,</p>
+$$\mu_i \;=\; e^{\beta_0 + \beta_1 x_{i1} + \cdots + \beta_p x_{ip}} \;=\; e^{\beta_0} \times e^{\beta_1 x_{i1}} \times e^{\beta_2 x_{i2}} \times \cdots \times e^{\beta_p x_{ip}},$$
+<p>and in short \(\mu_i = e^{\beta_0} \prod_{j=1}^{p} e^{\beta_j x_{ij}}\). The sum on the log scale has become a product of factors: a multiplicative rating plan, exactly as in §1.4. Multiplicative plans are the most common structure in insurance pricing because:</p>
+<ul>
+<li>they are simple to implement;</li>
+<li>they can never produce a negative premium, so no patches such as minimum-premium rules are needed (a plan that adds dollar amounts can: give a large enough discount to a cheap risk and the premium goes below zero);</li>
+<li>they match how risk works: a traffic violation should raise the premium by a percentage, say 10%, not by a flat $500 whether the base premium is $1,000 or $10,000.</li>
+</ul>
+<p>For these reasons the log link is almost always used in rating. The main exception is a yes-or-no target, which needs a different link (§2.8).</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 2.1</span><b>Adding dollars or multiplying by factors</b></div>
+<div data-fig="addmul"></div>
+<figcaption>The same surcharge and discount applied two ways: added as dollars (what an identity link, \(g(\mu) = \mu\), would give) or applied as percentages (the log link). Move the base premium. Illustrative numbers.</figcaption></figure>
+
+<h3 id="s13"><span class="sn">2.1.3</span>An example</h3>
+<p>Suppose we model the severity of motor claims. The data have 972 rows, one per claim, each with the loss amount and two predictors: driver age in years (\(x_1\)) and marital status (\(x_2\), coded 0 for unmarried and 1 for married). We want a multiplicative plan, so we use a log link, and we assume that, once age and marital status are accounted for, the loss amount follows a gamma distribution, a common choice for claim sizes (§2.7). The inputs to the fitting software are the data and four choices: the target (loss amount), the predictors (age and marital status), the link (log) and the distribution (gamma). Suppose it returns</p>
+<div class="bk-fig tbl"><div class="tw"><table><thead><tr><th>Parameter</th><th>Estimate</th></tr></thead><tbody>
+<tr><td>Intercept \(\beta_0\)</td><td>5.8</td></tr><tr><td>Driver age \(\beta_1\)</td><td>0.1</td></tr><tr><td>Marital status \(\beta_2\)</td><td>−0.15</td></tr><tr><td>Dispersion \(\phi\)</td><td>0.3</td></tr>
+</tbody></table></div><figcaption>The fitted model of the monograph’s §2.1.3 example.</figcaption></div>
+<p>For a 25-year-old married driver, \(x_1 = 25\) and \(x_2 = 1\). In full,</p>
+$$\begin{aligned}\ln \mu &= 5.8 + 0.1 \times 25 + (-0.15) \times 1\\ &= 5.8 + 2.5 - 0.15 = 8.15,\\[4pt] \mu &= e^{8.15} = 3{,}463.38.\end{aligned}$$
+<p>The model says this driver’s loss amount follows a gamma distribution with mean $3,463.38 and dispersion 0.3. That mean is the expected severity; multiplied by an expected frequency it gives the pure premium behind the rate.</p>
+<p>Exponentiating term by term gives the same answer as a chain of rating factors:</p>
+$$\begin{aligned}\mu &= e^{5.8} \times e^{0.1 \times 25} \times e^{-0.15 \times 1}\\ &= 330.2996 \times 12.182494 \times 0.860708\\ &= 3{,}463.38.\end{aligned}$$
+<p>Read as a rating algorithm: start from a base severity of $330.30 and apply a factor of 12.18 for age 25 and 0.861 for being married. (The monograph rounds the factors to 330.30, 12.182 and 0.861, which multiply to 3,464.42; the small difference is rounding.) For a 35-year-old unmarried driver, \(\mu = e^{5.8 + 0.1 \times 35 + (-0.15) \times 0} = e^{9.3} = 10{,}938.02\), again gamma with \(\phi = 0.3\): the dispersion is the same for every risk.</p>
+<div class="bk-note add"><span class="t">Companion note</span><p>The base severity $330.30 is the prediction when every predictor is 0, which here means a driver aged 0: no real risk looks like that, and the age factor 12.18 is correspondingly large. Measuring age from a typical value, as Chapter 1 did with mileage (\(x = \text{age} - 40\), say), would make the intercept the severity of a real base driver without changing any prediction.</p></div>
+<p>In this example the distribution, target and predictors were handed to us. In practice those choices are refined over many rounds of model building; the rest of the book is about making them well.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 2.2</span><b>The gamma severity model of §2.1.3</b></div>
+<div data-fig="gamma"></div>
+<figcaption>Choose a driver. The equations rebuild the prediction from the monograph’s coefficients; the curve is the whole gamma distribution of that driver’s loss amount, with the mean marked and a band of one standard deviation either side. The dashed curve is driver 1 (25, married) at the fitted \(\phi = 0.3\), for comparison. Move \(\phi\) to see that it changes the spread, not the mean.</figcaption></figure>
+
+<h2 id="s2"><span class="sn">2.2</span>Exponential family variance</h2>
+<p>We need only two facts about the exponential family, its mean and its variance. The mean of every member is \(\mu\). The variance has the form</p>
+$$\operatorname{Var}[y] \;=\; \phi \, V(\mu),$$
+<p>the dispersion parameter \(\phi\) times a function of the mean, \(V(\mu)\), called the <b>variance function</b>. Which function depends on the distribution:</p>
+<div class="bk-fig tbl"><div class="tw"><table><thead><tr><th>Distribution</th><th>Variance function \(V(\mu)\)</th><th>Variance \(\phi V(\mu)\)</th></tr></thead><tbody>
+<tr><td>normal</td><td>\(1\)</td><td>\(\phi\)</td></tr>
+<tr><td>Poisson</td><td>\(\mu\)</td><td>\(\phi\mu\)</td></tr>
+<tr><td>gamma</td><td>\(\mu^2\)</td><td>\(\phi\mu^2\)</td></tr>
+<tr><td>inverse Gaussian</td><td>\(\mu^3\)</td><td>\(\phi\mu^3\)</td></tr>
+<tr><td>negative binomial</td><td>\(\mu(1 + \kappa\mu)\)</td><td>\(\phi\mu(1 + \kappa\mu)\), with \(\phi = 1\)</td></tr>
+<tr><td>binomial</td><td>\(\mu(1 - \mu)\)</td><td>\(\phi\mu(1 - \mu)\)</td></tr>
+<tr><td>Tweedie</td><td>\(\mu^p\)</td><td>\(\phi\mu^p\)</td></tr>
+</tbody></table></div><figcaption>Variance functions of the exponential family, after the monograph’s Table 1. For the negative binomial \(\phi\) is fixed at 1 and \(\kappa\) (kappa) is its own parameter; \(p\) is the Tweedie power (§2.7.3).</figcaption></div>
+<p>For the normal distribution \(V(\mu) = 1\), so the variance is the same whatever the mean. For the others \(V(\mu)\) grows with \(\mu\) (the binomial is the exception: its mean is a probability and its variance peaks at 0.5). Growth is what insurance data need: riskier insureds, those with higher \(\mu\), should also have more variable outcomes. A GLM must use one \(\phi\) for every risk, but thanks to \(V(\mu)\) that does not force one variance on every risk.</p>
+<p>In the severity example, the gamma variance is \(\phi\mu^2\). For the first driver it is \(0.3 \times 3{,}463.38^2 = 3.60 \times 10^6\); for the second, \(0.3 \times 10{,}938.02^2 = 35.89 \times 10^6\), ten times larger, with the same \(\phi\). Keep the two ideas apart: \(V(\mu)\) is not the variance, and nor is \(\phi\); the variance is their product.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 2.3</span><b>How the variance grows with the mean</b></div>
+<div data-fig="varfun"></div>
+<figcaption>Pick a distribution and move \(\phi\). The thick curve is the variance \(\phi V(\mu)\) against the mean; the dashed curves are the other distributions at the same \(\phi\). The table reads off three means. Start with the normal (flat), then Poisson, gamma and inverse Gaussian.</figcaption></figure>
+
+<details class="lay uh"><summary><small>Under the hood</small>The exponential family, its variance function and canonical links</summary><div>
+<p>A distribution belongs to the (linear) exponential family if its density or probability function can be written</p>
+$$f(y;\theta,\phi) \;=\; \exp\!\left[\frac{y\theta - b(\theta)}{\phi} + c(y,\phi)\right]$$
+<p>for some functions \(b\) and \(c\). The parameter \(\theta\) is the natural (canonical) parameter. Differentiating the fact that \(f\) integrates to 1 gives \(\mathrm{E}[y] = b'(\theta) = \mu\) and \(\operatorname{Var}[y] = \phi\, b''(\theta)\); writing \(b''(\theta)\) as a function of \(\mu\) defines \(V(\mu)\). For the Poisson, \(f(y) = e^{-\mu}\mu^y/y! = \exp[y\ln\mu - \mu - \ln y!]\), so \(\theta = \ln\mu\), \(b(\theta) = e^\theta\), \(\phi = 1\) and \(V(\mu) = b''(\theta) = e^\theta = \mu\).</p>
+<p>The link with \(g(\mu) = \theta\) is the <b>canonical link</b>: log for the Poisson, logit for the binomial, identity for the normal, the reciprocal \(1/\mu\) for the gamma. Rating models use the log link for the gamma and Tweedie as well, because a multiplicative plan matters more than the small mathematical conveniences of the canonical link.</p></div></details>
+
+<h2 id="s3"><span class="sn">2.3</span>Variable significance</h2>
+<p>The software returns a coefficient for every predictor, but each one is only an <em>estimate</em>. It was computed from data whose outcomes were partly random; a different data set with the same underlying risks but different luck would give a different estimate. Two questions follow. Is the estimate close to the true coefficient? And, more basic, does the predictor have any effect at all, or is its true coefficient zero and the estimate just chance? Standard output gives three statistics for each coefficient to answer them: the standard error, the p-value and the confidence interval.</p>
+
+<h3 id="s31"><span class="sn">2.3.1</span>Standard error</h3>
+<p>Imagine repeating the whole exercise many times: collect a new data set of the same size from the same kind of risks, fit the same model, record the coefficient. The estimates would scatter. The <b>standard error</b> (SE) is the estimated standard deviation of that scatter. A coefficient with SE 0.15 would, over many repetitions, vary by about 0.15 either way. A small SE means the estimate is probably close to the truth; a large one means chance alone could have produced quite different values.</p>
+<p>Two things drive the SE. More data gives smaller SEs, because patterns stand out more clearly from the noise. A larger dispersion \(\phi\) gives larger SEs, because more noise hides the signal; in fact the SE is proportional to \(\sqrt{\phi}\).</p>
+
+<h3 id="s32"><span class="sn">2.3.2</span>p-value</h3>
+<p>The <b>p-value</b> is computed from the estimate and its SE. It answers: if the predictor truly had no effect, how likely is an estimate at least this far from zero, by chance alone? Suppose a coefficient is 1.5 with p-value 0.0012. If the true coefficient were zero, an estimate this large would turn up only 12 times in 10,000. That is unlikely enough to conclude that the effect is probably real; the variable is called <b>significant</b>.</p>
+<p>If instead the p-value were 0.52, an estimate this large would be quite likely even with no real effect, so the data give no evidence of an effect. That is not evidence of <em>no</em> effect: the effect may exist, but more data would be needed to see it.</p>
+<p>Formally we test the <b>null hypothesis</b> that the true coefficient is zero, and reject it when the p-value is small enough. A common threshold is 0.05. But 0.05 still allows a 1-in-20 chance of calling a useless variable significant, and a rating project tests many variables, so a stricter threshold is often wise to keep spurious effects out of the plan.</p>
+
+<h3 id="s33"><span class="sn">2.3.3</span>Confidence interval</h3>
+<p>Zero is only one hypothesis we could test. We could test any value, and the further the estimate is from the hypothesised value, the smaller the p-value. The <b>confidence interval</b> is the range of values that would <em>not</em> be rejected at the chosen threshold: a reasonable range for the true coefficient. With a threshold of 0.05 it is called the 95% confidence interval, and software reports it by default.</p>
+<p>Under the usual normal approximation the 95% interval is the estimate plus or minus 1.96 standard errors. For example, an estimate of 0.48 with SE 0.158 gives \(z = 0.48/0.158 = 3.04\), a p-value of 0.0024, and the interval</p>
+$$0.48 \pm 1.96 \times 0.158 \;=\; 0.48 \pm 0.31 \;=\; [0.17,\ 0.79].$$
+<p>Zero is far outside it, so the null hypothesis is rejected; and any true value from 0.17 to 0.79 is consistent with the data.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 2.4</span><b>One coefficient, many possible data sets</b></div>
+<div data-fig="sampling"></div>
+<figcaption>Two territories with the same exposure and a rural frequency of 0.10. A Poisson GLM with an intercept and one urban indicator gives \(\hat\beta = \ln(\text{urban frequency} / \text{rural frequency})\), with the SE, p-value and interval shown. Draw one data set at a time, then 500, and compare the scatter of \(\hat\beta\) with the SE; then set the relativity to 1 (no effect) and count the false alarms. Simulated data, seeded so the draws repeat.</figcaption></figure>
+
+<details class="lay uh"><summary><small>Under the hood</small>Where the standard error comes from</summary><div>
+<p>Maximum likelihood estimates are approximately normal in large samples, with covariance matrix \(\phi\,(X^{\top} W X)^{-1}\), where \(X\) is the design matrix and \(W\) holds the IRLS weights at convergence (§1.4). The SEs are the square roots of its diagonal, which is why they scale with \(\sqrt{\phi}\) and shrink roughly as \(1/\sqrt{n}\).</p>
+<p>In Figure 2.4 this has a closed form. With an intercept and one indicator, the fitted frequencies equal the observed ones, so \(\hat\beta = \ln(N_1/E) - \ln(N_0/E)\). For a Poisson count \(N\), \(\operatorname{Var}[\ln N] \approx 1/\mathrm{E}[N]\) (the delta method), so \(\operatorname{SE}(\hat\beta) \approx \sqrt{1/N_1 + 1/N_0}\): only the claim counts matter. Doubling the exposure halves each \(1/N\) and divides the SE by \(\sqrt 2\).</p>
+<p>The p-value shown is the two-sided Wald value, \(p = 2[1 - \Phi(|z|)]\) with \(z = \hat\beta/\text{SE}\) and \(\Phi\) the standard normal distribution function: the chance of an estimate at least this far from zero <em>in either direction</em>. When \(\phi\) is estimated (gamma, quasi-Poisson), software uses a t distribution instead of the normal, which matters only for small data sets. Software may also report likelihood-ratio (profile) intervals, which need not be symmetric about the estimate.</p>
+<p>A note on the monograph’s §2.3.3 example: it quotes an estimate of 0.48 with p-value 0.00056 and interval [0.17, 0.79]. Under the Wald approximation used here those three numbers cannot all hold together (the interval implies SE 0.158 and p = 0.0024), which is why the worked example above uses p = 0.0024.</p></div></details>
+
+<details class="lay ac"><summary><small>Actuarial context</small>Significance is not the only test of a rating variable</summary><div>
+<p>A small p-value says an effect is probably not chance; it does not say the effect is large enough to matter, stable over time, or acceptable to use. Actuarial practice adds other tests. Actuarial Standard of Practice No. 12, <i>Risk Classification</i>, expects a rating variable to be related to expected cost, practical to apply and not unfairly discriminatory, and many jurisdictions prohibit some variables outright. ASOP No. 56, <i>Modeling</i>, asks the actuary to understand and validate the model behind such decisions. Thinly populated levels are a credibility question as much as a significance one: a wide confidence interval is the GLM’s way of saying the data cannot pin that relativity down, and Chapter 10 returns to methods that borrow strength across levels.</p></div></details>
+
+<hr>
+<h3>What to take from this part</h3>
+<ul>
+<li>A GLM splits an outcome into a systematic part (explained by the predictors) and a random part, and makes an explicit assumption about each.</li>
+<li>The random part: \(y_i\) follows an exponential-family distribution with its own mean \(\mu_i\) (the prediction) and a dispersion \(\phi\) shared by all risks.</li>
+<li>The systematic part: \(g(\mu_i) = \beta_0 + \beta_1 x_{i1} + \cdots + \beta_p x_{ip}\). With the log link the prediction is a product of factors \(e^{\beta_j x_{ij}}\): a multiplicative rating plan, always positive.</li>
+<li>The variance is \(\phi V(\mu)\), not \(\phi\): with one shared \(\phi\), the variance function still lets riskier risks vary more.</li>
+<li>Coefficients are estimates with standard errors. The p-value measures how surprising the estimate would be if there were no effect; the 95% interval, about \(\pm 1.96\) SE, is the range of plausible true values. At a 5% threshold one useless variable in twenty looks significant.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. In Figure 2.1, with a base premium of $200, what does each plan charge a good driver, and why is one of them a problem?</summary><div>The additive plan charges $200 − $300 = −$100, a negative premium. The multiplicative plan charges $200 × 0.85 = $170. A log-link GLM can only produce positive predictions, because \(e^{\eta} &gt; 0\) for every \(\eta\).</div></details>
+<details class="ck"><summary>2. Using Figure 2.2’s model, what are the expected severity and the variance for a 30-year-old married driver?</summary><div>\(\ln\mu = 5.8 + 0.1 \times 30 - 0.15 \times 1 = 8.65\), so \(\mu = e^{8.65} = \$5{,}710.15\). The variance is \(\phi\mu^2 = 0.3 \times 5{,}710.15^2 = 9.78 \times 10^6\), and the standard deviation is \(\sqrt{0.3} \times 5{,}710.15 = \$3{,}127.58\). Set age 30 and married in the figure to check.</div></details>
+<details class="ck"><summary>3. In Figure 2.4, a data set gives 230 urban and 200 rural claims from 2,000 car-years each. What are \(\hat\beta\), its SE, and the 95% interval? Is the effect significant?</summary><div>\(\hat\beta = \ln(230/200) = \ln 1.15 = 0.1398\). \(\text{SE} = \sqrt{1/230 + 1/200} = \sqrt{0.004348 + 0.005} = 0.0967\). \(z = 0.1398/0.0967 = 1.45\), so \(p = 0.15\): not significant at 5%. The interval is \(0.1398 \pm 1.96 \times 0.0967 = [-0.0497,\ 0.3293]\), which contains 0.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch1/"><small>&larr; Previous</small><b>Chapter 1 · Introduction</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 2, part 2 · Predictors, weights and offsets</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Goldburd, M., Khare, A., Tevet, D. and Guller, D. <i>Generalized Linear Models for Insurance Rating</i>, CAS Monograph Series No. 5, Second Edition (2025 revision). Casualty Actuarial Society. Chapter 2, §2.1–2.3: the components of the GLM, the severity example of §2.1.3 (its coefficients, dispersion and predictions, used in Figure 2.2), the variance functions of Table 1 (Figure 2.3) and the account of standard errors, p-values and confidence intervals. <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">Monograph page</a> and <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF of the 2025 revision</a> at casact.org.</li>
+<li>McCullagh, P. and Nelder, J. A. (1989). <i>Generalized Linear Models</i>, 2nd edition. Chapman and Hall. The exponential-family form, variance functions and canonical links in the Under the hood boxes.</li>
+<li>Actuarial Standards Board. ASOP No. 12, <i>Risk Classification (for All Practice Areas)</i>, and ASOP No. 56, <i>Modeling</i>.</li>
+<li>Figures 2.1, 2.3 and 2.4 and their numbers are this site’s own illustrations; Figure 2.2 uses the monograph’s fitted model.</li>
+</ul>
+</main>
+</body>
+</html>
