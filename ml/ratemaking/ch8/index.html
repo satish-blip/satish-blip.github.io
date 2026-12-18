@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 8, Overall Indication · Ratemaking: a companion to Werner and Modlin | Satish Thuwal</title>
+<meta name="description" content="Chapter 8 of a reading companion to Basic Ratemaking (Werner and Modlin, CAS): the pure premium and loss ratio methods for the overall rate level indication, their derivations from the fundamental insurance equation, when to use each, why they are equivalent, and how to combine several years, with interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/ratemaking/ch8/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../../glm-theory/book.css">
+<link rel="stylesheet" href="../rm.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../../glm-theory/book.js"></script>
+<script defer src="../rm.js"></script>
+<script defer src="../ch8/fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">Ratemaking</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="on pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">Ratemaking · Chapter 8 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Overall Indication</h1>
+<p class="lede">Chapters 4 to 7 projected every term of the fundamental insurance equation to the period the new rates will be in effect. This chapter puts them together to answer one question: are the current rates, on average, right? Two methods answer it, the pure premium method and the loss ratio method, and on consistent data they give the same answer.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 8 of <i>Basic Ratemaking</i></b>, Fifth Edition (May 2016), by Geoff Werner and Claudine Modlin, © Casualty Actuarial Society, 2016. The order of ideas follows the original, and its two simple examples are used, with credit, in Figures 8.1 and 8.2; the wording, the other numbers and the figures are this site’s own. The original does not number its sections; the numbers here are this companion’s. It is free to read at casact.org: <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF of the Fifth Edition</a>.</p>
+
+<h2 id="s1"><span class="sn">8.1</span>What an overall indication is</h2>
+<p>A ratemaking analysis sets rates so that the premium charged for policies written in a future period covers their losses and expenses and leaves the target profit. That is the fundamental insurance equation of Chapter 1:</p>
+$$\text{premium} = \text{losses} + \text{LAE} + \text{UW expenses} + \text{UW profit}.$$
+<p>The earlier chapters adjusted historical data so that each term is estimated for the future period: premium at current rate level (Chapter 5), ultimate, trended losses and LAE (Chapter 6), and expenses and the profit provision (Chapter 7). An <b>overall indication</b> combines those estimates to see whether the current rates are likely to meet the profit target, and if not, by how much the <i>average</i> rate should move. It is about the book as a whole. How the change is shared between classes of insureds is the subject of Chapters 9 to 11, and turning both into final rates is Chapter 14.</p>
+<p>The symbols are the ones of Chapters 1 and 7, all for the future period:</p>
+<dl class="rm-dl">
+<dt>\(X\)</dt><dd>exposures, for example car-years.</dd>
+<dt>\(L\), \(E_L\)</dt><dd>projected ultimate losses and loss adjustment expenses (LAE), in dollars.</dd>
+<dt>\(E_F\)</dt><dd>projected fixed underwriting expenses, in dollars.</dd>
+<dt>\(V\)</dt><dd>the variable expense provision, a share of premium.</dd>
+<dt>\(Q_T\)</dt><dd>the target underwriting profit, a share of premium.</dd>
+<dt>\(P_C\)</dt><dd>projected premium <b>at current rates</b> (at current rate level, Chapter 5). \(Q_C\) is the profit share those rates would produce.</dd>
+<dt>\(P_I\)</dt><dd>the <b>indicated</b> premium, the premium that meets the target exactly.</dd>
+<dt>\(F = E_F / P_C\)</dt><dd>the fixed expense ratio, fixed expenses as a share of premium at current rates.</dd>
+</dl>
+<p>A bar over a dollar amount means “per exposure”: \(\bar P_I = P_I / X\) is the indicated average premium, and \((L + E_L)/X\) is the pure premium including LAE.</p>
+
+<h2 id="s2"><span class="sn">8.2</span>The pure premium method</h2>
+<p>The <b>pure premium method</b> is the simpler and more direct of the two. It does not ask how far the current rate is off; it computes the rate that is needed. Project the average loss and LAE per exposure and the average fixed expense per exposure, add them, and divide by the share of premium left after variable expenses and profit, the <b>variable permissible loss ratio</b> \(1 - V - Q_T\) of §7.9:</p>
+$$\text{indicated average rate} = \frac{\text{pure premium (incl. LAE)} + \text{fixed UW expense per exposure}}{1 - \text{variable expense \%} - \text{target UW profit \%}},$$
+$$\bar P_I = \frac{\dfrac{L + E_L}{X} + \dfrac{E_F}{X}}{1 - V - Q_T} = \frac{\overline{L + E_L} + \bar E_F}{1 - V - Q_T}.$$
+<p><b>Where the formula comes from.</b> Write the fundamental insurance equation for the indicated premium \(P_I\). The variable expense and the profit are shares of that premium, so they are \(V \times P_I\) and \(Q_T \times P_I\):</p>
+$$P_I = (L + E_L) + (E_F + V \times P_I) + Q_T \times P_I .$$
+<p>Move the terms in \(P_I\) to the left and factor it out:</p>
+$$P_I - V \times P_I - Q_T \times P_I = (L + E_L) + E_F \quad\Longrightarrow\quad P_I \times (1 - V - Q_T) = (L + E_L) + E_F .$$
+<p>Divide by \(1 - V - Q_T\), then divide both sides by the number of exposures \(X\), which turns every dollar total into an average per exposure:</p>
+$$P_I = \frac{(L + E_L) + E_F}{1 - V - Q_T} \quad\Longrightarrow\quad \frac{P_I}{X} = \frac{\dfrac{L + E_L}{X} + \dfrac{E_F}{X}}{1 - V - Q_T}.$$
+<p><b>The text’s example.</b> The projected pure premium including LAE is $300, the projected fixed expense is $25 per exposure, variable expenses are 25% and the target profit is 10%:</p>
+$$\bar P_I = \frac{\$300 + \$25}{1 - 0.25 - 0.10} = \frac{\$325}{0.65} = \$500 .$$
+<p>Of the $500, $300 pays losses and LAE, $25 the fixed expenses, \(25\% \times \$500 = \$125\) the variable expenses, and \(10\% \times \$500 = \$50\) is profit. The method gives a <i>rate</i>. If a change is wanted, compare it with the current average rate: with a current average premium of $480 (this site’s number), the indicated change is \(\$500 / \$480 - 1 = +4.2\%\).</p>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 8.1</span><b>The pure premium method</b><span class="src">Text’s example</span></div>
+<div data-rfig="ppInd"></div>
+<figcaption>The text’s example: pure premium $300, fixed expense $25, variable expense 25%, profit 10%, indicated average rate $500. The current average premium (dashed) is this site’s number, to show the indicated change; the method itself does not need it.</figcaption></figure>
+<p><b>A new company.</b> A company entering a line has no history of its own. The pure premium method still works: the actuary estimates the pure premium and the expenses from external data (bureau or industry statistics, Chapter 3) or by judgment, and selects a profit target.</p>
+
+<h2 id="s3"><span class="sn">8.3</span>The loss ratio method</h2>
+<p>The <b>loss ratio method</b> is the more widely used. It compares two shares of each premium dollar at current rates: the share <i>needed</i> for losses, LAE and fixed expenses, and the share <i>available</i> for them after variable expenses and profit. If the two differ, the premium must change by their ratio:</p>
+$$\text{indicated change factor} = \frac{\text{loss and LAE ratio} + \text{fixed expense ratio}}{1 - \text{variable expense \%} - \text{target UW profit \%}} = \frac{\dfrac{L + E_L}{P_C} + F}{1 - V - Q_T},$$
+$$\text{indicated change} = \text{indicated change factor} - 1 .$$
+<p>A factor above 1 means the current rates are <b>inadequate</b>: 1.05 means they should go up 5%. A factor below 1 means they are <b>excessive</b>: 0.98 means a 2% decrease.</p>
+<p><b>Where the formula comes from.</b> Write the fundamental insurance equation at <i>current</i> rates: premium \(P_C\), and the profit those rates would earn, \(Q_C \times P_C\):</p>
+$$P_C = (L + E_L) + (E_F + V \times P_C) + Q_C \times P_C .$$
+<p>Solve for the profit and divide by \(P_C\):</p>
+$$Q_C \times P_C = P_C - (L + E_L) - (E_F + V \times P_C) \quad\Longrightarrow\quad Q_C = 1 - \frac{L + E_L}{P_C} - \left(\frac{E_F}{P_C} + V\right).$$
+<p>In words, using the ratios of Chapter 1 (here the loss ratio includes LAE, and the expense ratio is the underwriting expense ratio):</p>
+$$\text{profit \% at current rates} = 1 - \text{loss and LAE ratio} - \text{UW expense ratio} = 1 - \text{combined ratio}.$$
+<p>If \(Q_C\) equals the target \(Q_T\), the current rates are right. Usually it does not, and the premium has to be multiplied by some factor. Replace \(Q_C\) by \(Q_T\), and \(P_C\) by the indicated premium \(P_I = P_C \times \text{indicated change factor}\). The fixed expenses \(E_F\) are dollars and do not change with the rate, and neither do the losses:</p>
+$$Q_T = 1 - V - \frac{(L + E_L) + E_F}{P_C \times \text{indicated change factor}} \quad\Longrightarrow\quad 1 - V - Q_T = \frac{(L + E_L) + E_F}{P_C \times \text{indicated change factor}} .$$
+<p>Cross-multiply and divide through by \(P_C\):</p>
+$$\text{indicated change factor} = \frac{\dfrac{L + E_L}{P_C} + \dfrac{E_F}{P_C}}{1 - V - Q_T} = \frac{\dfrac{L + E_L}{P_C} + F}{1 - V - Q_T} ,$$
+<p>which is the formula above.</p>
+<p><b>The text’s example.</b> The projected ultimate loss and LAE ratio is 65%, the projected fixed expense ratio 6.5%, variable expenses 25% and the target profit 10%:</p>
+$$\text{indicated change} = \frac{0.65 + 0.065}{1 - 0.25 - 0.10} - 1 = \frac{0.715}{0.65} - 1 = 1.10 - 1 = +10\% .$$
+<p>The overall rate level is inadequate and should rise 10%. Seen through the profit: at current rates the book would earn \(Q_C = 1 - 0.65 - 0.065 - 0.25 = 3.5\%\), well short of the 10% target.</p>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 8.2</span><b>The loss ratio method</b><span class="src">Text’s example</span></div>
+<div data-rfig="lrInd"></div>
+<figcaption>Each dollar of premium at current rates split into loss and LAE, fixed expense, variable expense and the profit left over. The text’s example (65%, 6.5%, 25%, 10%) indicates +10%. The other presets are this site’s: a loss ratio of 58.5% leaves exactly the 10% target, 57.2% gives the text’s 0.98, and 80% leaves an underwriting loss.</figcaption></figure>
+<details class="lay uh"><summary><small>Under the hood</small>Why fixed expenses sit in the numerator, not in the permissible loss ratio</summary><div>
+<p>It is tempting to compare the loss ratio with the permissible loss ratio of §7.9, \(\text{PLR} = 1 - F - V - Q_T\), and write the factor as \(\text{loss ratio} / \text{PLR}\). With the text’s numbers that gives \(0.65 / 0.585 = 1.1111\), not 1.10. The difference is what happens to the fixed expense ratio after the change. Fixed expenses are dollars: if the premium is multiplied by \(k\), the fixed expense ratio becomes \(F / k\). The target is met when every term of the new premium adds up to 1:</p>
+$$\frac{\text{loss ratio}}{k} + \frac{F}{k} + V + Q_T = 1 \iff \text{loss ratio} + F = k\,(1 - V - Q_T) \iff k = \frac{\text{loss ratio} + F}{1 - V - Q_T} .$$
+<p>Dividing by the PLR instead keeps the fixed ratio at \(F\) after the change, that is, it lets fixed expenses grow with the rate: the all variable treatment of §7.3. The two agree only when \(k = 1\). Here the PLR version overstates the needed increase by \(1.1111 / 1.10 - 1 = 1.0\%\).</p></div></details>
+<p><b>A new company.</b> The loss ratio method needs premium at current rates, so it can be used only for an existing company with existing rates.</p>
+
+<h2 id="s4"><span class="sn">8.4</span>Loss ratio versus pure premium</h2>
+<p>The two methods differ in two ways.</p>
+<p><b>The loss measure.</b> The loss ratio method divides projected losses and LAE by projected premium at current rate level; the pure premium method divides them by projected exposures. So the loss ratio method needs premium at current rate level, and the pure premium method needs well-defined exposures.</p>
+<ul>
+<li>The <b>pure premium method</b> is better when premium at current rate level is unavailable or hard to compute accurately. A personal auto rating algorithm with many rating variables, many of them changed during the historical period, makes restating every policy at current rates (the extension of exposures of §5.3) laborious.</li>
+<li>The <b>loss ratio method</b> is better when exposures are not available or not clearly defined. A commercial general liability policy has several sub-lines with different exposure bases (payroll, sales, area and so on), so a single consistent exposure is hard to define, while premium at current rate level is easier to obtain.</li>
+</ul>
+<p><b>The output.</b> The loss ratio method gives a <i>change</i> to the current rates; the pure premium method gives a <i>rate</i>. So the pure premium method must be used for a new line with no current rates. Some actuaries prefer to state the need as a percentage change, because it approximates the average effect on existing policyholders if the indicated rates are implemented (ignoring any change in who renews). The loss ratio method gives that directly; with the pure premium method it is one more step, the indicated rate divided by the current rate.</p>
+<div class="tw"><table class="pt"><thead><tr><th></th><th>Pure premium method</th><th>Loss ratio method</th></tr></thead><tbody>
+<tr><td>Main statistic</td><td>pure premium, \((L + E_L)/X\)</td><td>loss and LAE ratio, \((L + E_L)/P_C\)</td></tr>
+<tr><td>Needs</td><td>well-defined exposures</td><td>premium at current rate level</td></tr>
+<tr><td>Gives</td><td>an indicated average rate</td><td>an indicated change to current rates</td></tr>
+<tr><td>Best when</td><td>new line or company; current-level premium hard to compute</td><td>no clear exposure base; the % change is the key number</td></tr>
+</tbody></table></div>
+<h3 id="equiv">The two methods are one equation</h3>
+<p>Both come from the fundamental insurance equation, so they must agree. Start from the loss ratio formula and write the fixed expense ratio as \(F = E_F / P_C\):</p>
+$$\text{indicated change factor} = \frac{\dfrac{L + E_L}{P_C} + \dfrac{E_F}{P_C}}{1 - V - Q_T} .$$
+<p>The indicated change factor is the indicated premium divided by the premium at current rates, \(P_I / P_C\):</p>
+$$\frac{P_I}{P_C} = \frac{\dfrac{L + E_L}{P_C} + \dfrac{E_F}{P_C}}{1 - V - Q_T} .$$
+<p>Multiply both sides by the average premium at current rates, \(P_C / X\). On the left, \(P_C\) cancels; on the right, each \(1/P_C\) becomes \(1/X\):</p>
+$$\frac{P_I}{X} = \frac{\dfrac{L + E_L}{X} + \dfrac{E_F}{X}}{1 - V - Q_T} = \frac{\overline{L + E_L} + \bar E_F}{1 - V - Q_T},$$
+<p>the pure premium formula. The equivalence holds only if <b>both methods use the same data and assumptions</b>. If, for example, premium at current rate level comes from the parallelogram method instead of the more accurate extension of exposures (§5.3), the approximation error goes straight into the loss ratio, and the two methods part.</p>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 8.3</span><b>Equal on consistent data, different on inconsistent data</b><span class="src">Companion</span></div>
+<div data-rfig="equiv"></div>
+<figcaption>The text’s pure premium example on a book of 10,000 exposures (this site’s size), with a current average premium of this site’s choosing. When the loss ratio method’s premium at current rate level is wrong by some percentage, its indicated change, applied to the real current rates, misses the needed rate by about that percentage.</figcaption></figure>
+<details class="lay ac"><summary><small>Actuarial context</small>Why the percentage change matters in practice</summary><div>
+<p>Rate filings, management reviews and regulators usually discuss the indication as a percentage change, because it says roughly how much the average existing customer’s premium moves. Statutes in the U.S. require rates that are not excessive, not inadequate and not unfairly discriminatory; the indicated change is the first test of the first two. The selected change can differ from the indicated one for regulatory, operational and marketing reasons (Chapter 13). The indication and the selection are both explained in the filing.</p></div></details>
+
+<h2 id="s5"><span class="sn">8.5</span>Combining several years of experience</h2>
+<p>Which techniques an actuary uses depends on the product, the data available, past practice and regulation. Appendices A to D work through full indications for four products (personal auto, homeowners, medical malpractice and workers compensation). Each uses several years of experience, which raises one more question: how to combine the years into one loss ratio or pure premium.</p>
+<ul>
+<li>Many companies add the projected ultimate losses and LAE of all years and divide by the projected earned premium at current rates (or the projected exposures) of all years. That is the same as weighting each year’s loss ratio (pure premium) by its premium (exposures).</li>
+<li>Others select weights for each accident year, often giving more weight to the more recent years.</li>
+</ul>
+<details class="lay uh"><summary><small>Under the hood</small>Why the total ratio is the premium-weighted average</summary><div>
+<p>With yearly losses \(L_y\), premiums \(P_y\) and ratios \(r_y = L_y / P_y\),</p>
+$$\frac{L_1 + L_2 + L_3}{P_1 + P_2 + P_3} = \frac{P_1 r_1 + P_2 r_2 + P_3 r_3}{P_1 + P_2 + P_3} = \sum_{y} w_y\, r_y, \qquad w_y = \frac{P_y}{P_1 + P_2 + P_3}.$$</div></details>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 8.4</span><b>Weighting the years</b><span class="src">Companion</span></div>
+<div data-rfig="combine"></div>
+<figcaption>Three accident years with this site’s premium and loss figures, combined with the text’s loss ratio example assumptions (fixed expense 6.5%, variable expense 25%, profit 10%). The bars are shaded by each year’s weight. A loss ratio of 58.5% would need no change.</figcaption></figure>
+
+<h2 id="summary"><span class="sn">8.6</span>Summary</h2>
+<ul>
+<li>An overall indication combines the projected premium, losses, LAE, expenses and profit target to find whether the current rates are adequate on average.</li>
+<li>Pure premium method: \(\bar P_I = (\overline{L + E_L} + \bar E_F)/(1 - V - Q_T)\). Its statistic is the pure premium, it needs exposures and gives an indicated average rate; it suits new lines and cases where premium at current rate level is hard to compute. Text’s example: \((\$300 + \$25)/0.65 = \$500\).</li>
+<li>Loss ratio method: indicated change \(= (\text{loss and LAE ratio} + F)/(1 - V - Q_T) - 1\). Its statistic is the loss ratio, it needs premium at current rate level and gives a change to the current rates; it suits lines without clear exposures and cases where the % change is the key figure. Text’s example: \((65\% + 6.5\%)/65\% - 1 = +10\%\).</li>
+<li>Profit at current rates is one minus the combined ratio; the loss ratio method moves the premium until that profit equals the target.</li>
+<li>Fixed expenses go in the numerator with the losses, not into a permissible loss ratio, because they do not change with the rate.</li>
+<li>On consistent data and assumptions the two methods are mathematically equivalent; inconsistent inputs (such as an approximate premium at current rate level) make them differ.</li>
+<li>Several years are combined by summing (premium- or exposure-weighting) or by selected weights.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. Pure premium $420 including LAE, fixed expense $30 per exposure, variable expenses 20%, target profit 5%. What is the indicated average rate, and the change from a current average premium of $580?</summary><div>\(\bar P_I = (\$420 + \$30)/(1 - 0.20 - 0.05) = \$450 / 0.75 = \$600\). The change is \(\$600 / \$580 - 1 = +3.4\%\). Set the sliders of Figure 8.1.</div></details>
+<details class="ck"><summary>2. Loss and LAE ratio 60%, fixed expense ratio 5%, variable expenses 25%, target profit 10%. What profit do the current rates earn, and what is the indicated change?</summary><div>\(Q_C = 1 - 0.60 - 0.05 - 0.25 = 10\%\), equal to the target, so the indicated change is \((0.60 + 0.05)/0.65 - 1 = 0\). Set the sliders of Figure 8.2.</div></details>
+<details class="ck"><summary>3. In Figure 8.3, the loss ratio method’s premium at current rate level is 3% too high. Does it indicate too much or too little, and by about how much?</summary><div>Too little. Its loss and fixed expense ratios are divided by a premium 3% too large, so its factor is \(1.0417 / 1.03 = 1.0113\) instead of \(1.0417\); applied to the real $480 it gives $485.44 instead of $500, 2.9% short. Use the “Premium overstated 3%” preset.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch7/"><small>&larr; Previous</small><b>Chapter 7 · Other Expenses and Profit</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 9 · Traditional Risk Classification</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition, May 2016. Casualty Actuarial Society. Chapter 8: the order of ideas, the derivations of the two indication formulas, the two simple examples, the comparison of the methods and the proof of their equivalence. <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF at casact.org</a>.</li>
+<li>The interactive figures, the current average premium, book size and yearly figures in Figures 8.1, 8.3 and 8.4, the Under the hood notes and the Actuarial context note are this site’s own.</li>
+</ul>
+
+</main>
+</body>
+</html>
