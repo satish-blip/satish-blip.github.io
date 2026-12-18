@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 7, Other Expenses and Profit · Ratemaking: a companion to Werner and Modlin | Satish Thuwal</title>
+<meta name="description" content="Chapter 7 of a reading companion to Basic Ratemaking (Werner and Modlin, CAS): underwriting expense categories, fixed and variable expenses, the all variable, premium-based and exposure/policy-based projection methods, expense trend, reinsurance costs, underwriting profit and permissible loss ratios, with interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/ratemaking/ch7/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../../glm-theory/book.css">
+<link rel="stylesheet" href="../rm.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../../glm-theory/book.js"></script>
+<script defer src="../rm.js"></script>
+<script defer src="../ch7/fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">Ratemaking</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="on pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">Ratemaking · Chapter 7 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Other Expenses and Profit</h1>
+<p class="lede">The last two terms of the fundamental insurance equation: the expenses of acquiring and servicing policies, split into fixed and variable, three ways to project them, how to trend them, the cost of reinsurance, and the profit the rates should allow for.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 7 of <i>Basic Ratemaking</i></b>, Fifth Edition (May 2016), by Geoff Werner and Claudine Modlin, © Casualty Actuarial Society, 2016. The order of ideas follows the original, and its examples (the simple example and the expense data of Tables 7.1 to 7.6) are used, with credit, in Figures 7.1 to 7.5; the wording and the figures are this site’s own. The original does not number its sections; the numbers here are this companion’s. It is free to read at casact.org: <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF of the Fifth Edition</a>.</p>
+
+<h2 id="s1"><span class="sn">7.1</span>Expenses and profit in the premium</h2>
+<p>Chapters 5 and 6 estimated the premium, losses and LAE for the period the new rates will be in effect. This chapter estimates the rest of the fundamental insurance equation: the underwriting expenses, the cost of reinsurance and the underwriting profit. The text’s simple example shows how they enter the rate:</p>
+<ul>
+<li>expected loss and LAE per policy, \(L + E_L = \$180\);</li>
+<li>a <b>fixed expense</b> of \(E_F = \$20\) every time a policy is written (printing, data entry and so on);</li>
+<li>a <b>variable expense</b> of \(V = 15\%\) of each premium dollar, for costs that move with the premium, such as premium taxes;</li>
+<li>a <b>target profit provision</b> of \(Q_T = 5\%\) of premium, set by management.</li>
+</ul>
+<p>If the rate is right, premium equals losses + LAE + underwriting expenses (fixed and variable) + target profit. The variable expense and the profit are shares of the premium \(P\) itself, so they appear as \(V \times P\) and \(Q_T \times P\):</p>
+$$P = L + E_L + (E_F + V \times P) + Q_T \times P .$$
+<p>Collect the terms in \(P\) on the left:</p>
+$$P - V \times P - Q_T \times P = L + E_L + E_F \quad\Longrightarrow\quad P \times (1 - V - Q_T) = L + E_L + E_F ,$$
+$$P = \frac{L + E_L + E_F}{1 - V - Q_T} = \frac{\$180 + \$20}{1 - 0.15 - 0.05} = \frac{\$200}{0.80} = \$250 .$$
+<p>The $250 is made of $180 of loss and LAE, $20 of fixed expense, \(15\% \times \$250 = \$37.50\) of variable expense and \(5\% \times \$250 = \$12.50\) of profit. The rest of the chapter is about where the $20, the 15% and the 5% come from.</p>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 7.1</span><b>Building the premium</b><span class="src">Text’s example</span></div>
+<div data-rfig="expBuild"></div>
+<figcaption>The text’s simple example as a bar: each segment is one part of the premium. Fixed amounts add to the numerator; percentages of premium shrink the denominator. The two permissible loss ratios of §7.9 are in the table.</figcaption></figure>
+
+<h2 id="s2"><span class="sn">7.2</span>Underwriting expense categories</h2>
+<p>The costs of acquiring and servicing policies are <b>underwriting expenses</b> (also called operational and administrative expenses). Companies usually report them in four categories:</p>
+<dl class="rm-dl">
+<dt>Commissions and brokerage</dt><dd>Paid to agents or brokers for bringing in business, usually a percentage of written premium. Rates may differ between new and renewal business. <b>Contingent commissions</b> depend on the quality of the business (for example its loss ratio) or its volume (reaching set targets).</dd>
+<dt>Other acquisition</dt><dd>All other costs of getting business: advertising, mailings to prospects, salaries of salespeople not paid by commission.</dd>
+<dt>Taxes, licenses and fees</dt><dd>All taxes and fees the insurer owes except federal income tax, such as premium taxes and licence fees.</dd>
+<dt>General</dt><dd>Everything else in running the insurance operation: home office overhead such as building maintenance, salaries of some staff (actuaries, for example). Expenses of earning investment income are excluded; they are normally netted against investment income.</dd>
+</dl>
+<p>For ratemaking, expenses are also split another way. <b>Fixed expenses</b> are assumed to be the same dollar amount for every risk or policy, whatever its premium; home office overhead is the usual example. <b>Variable expenses</b> are a constant percentage of premium; premium taxes and commissions are examples. (Some “fixed” costs do vary with the risk, especially at extremes; activity-based cost studies can show the true relationship.) Actuaries once treated all expenses alike; methods that treat the two separately are newer and matter where both are material.</p>
+<p>Expenses differ a lot by line and by company. Commissions are much higher where the policy needs a thorough inspection at the start (large commercial property) than where it does not (personal auto). In one line, a national direct writer may spend heavily on advertising (other acquisition), while an agency company relies on agents to find business: lower acquisition costs, at least partly offset by higher commissions. Three methods for the expense provision follow.</p>
+
+<h2 id="s3"><span class="sn">7.3</span>The all variable expense method</h2>
+<p>The older <b>all variable expense method</b> treats every expense as variable and assumes the future expense ratios (expenses ÷ premium) will match the historical ones. It is still used where variable expenses dominate, as in many commercial lines. The text’s example derives the other acquisition provision of a commercial general liability insurer:</p>
+<div class="tw"><table class="pt"><thead><tr><th></th><th>2013</th><th>2014</th><th>2015</th><th>3-year average</th><th>Selected</th></tr></thead><tbody>
+<tr><td>Countrywide expenses</td><td>$72,009</td><td>$104,707</td><td>$142,072</td><td></td><td></td></tr>
+<tr><td>Countrywide written premium</td><td>$1,532,091</td><td>$1,981,109</td><td>$2,801,416</td><td></td><td></td></tr>
+<tr class="rm-hl"><td>Variable expense %</td><td>4.7%</td><td>5.3%</td><td>5.1%</td><td>5.0%</td><td>5.0%</td></tr>
+</tbody></table></div>
+<p>Calendar year expenses are divided by calendar year <b>written</b> premium when they are incurred at the start of the policy (commissions, acquisition costs), and by <b>earned</b> premium when they are incurred through the policy term (building maintenance), because earned premium accrues the way those expenses do. In a stable book the two premiums are about equal and the choice matters little. In a growing book, written premium runs ahead of earned premium, and so do acquisition costs; matching the premium measure to the timing of the expense keeps the ratio right. Other acquisition costs are incurred at the start, so the example uses written premium.</p>
+<p>U.S. insurers file an <b>Annual Statement</b> and an <b>Insurance Expense Exhibit (IEE)</b> each year, with historical expenses and premium. They may not be detailed enough: the homeowners figures, for instance, include renters and mobile homes. Ideally the actuary has the source data for each product, weighing the cost of getting it against the accuracy gained. Whether to use countrywide or state data depends on the expense:</p>
+<div class="tw"><table class="pt"><thead><tr><th>Expense</th><th>Data used</th><th>Divided by</th></tr></thead><tbody>
+<tr><td>General</td><td>Countrywide</td><td>Earned premium</td></tr><tr><td>Other acquisition</td><td>Countrywide</td><td>Written premium</td></tr>
+<tr><td>Commissions and brokerage</td><td>Countrywide or state (by whether commission plans vary by place)</td><td>Written premium</td></tr><tr><td>Taxes, licenses and fees</td><td>State (they vary by state, even by territory)</td><td>Written premium</td></tr>
+</tbody></table></div>
+<p>For each category the actuary computes the ratio for each year and usually a multi-year average (straight or weighted), then selects a ratio from the latest year or an average, balanced with management input, prior loads and judgment. The selection should look forward: use the new commission percentage if commissions are changing; use post-reduction expenses if productivity gains cut staff in the latest period; and remember that a growing book usually lowers expense ratios, but a new call centre for planned growth raises fixed costs until the growth arrives. <b>Non-recurring</b> items need thought. If similar one-off projects recur at a similar cost, no adjustment is needed. An extraordinary one, such as a major project to automate policy issuance, may be reflected in the rates and, if the system will last, spread over several years; if it is left out, existing surplus pays for it. A few states restrict which expenses rates may include (some exclude charitable contributions or lobbying); such expenses come out of the ratios for that state, and if they recur, they reduce future income. In the example there were no extraordinary items, and the three-year average is selected. The selections for all categories add up to the total expense provision used in Chapter 8.</p>
+<h3 id="distort">Where it goes wrong</h3>
+<p>Treating a fixed cost as a percentage makes the expense loading grow with the premium. It therefore <b>undercharges small premiums and overcharges large ones</b>. In the simple example, the $20 fixed expense is \(\$20 / \$250 = 8\%\) of the average premium, so the all variable method charges</p>
+$$P = \frac{L + E_L}{1 - (V + E_F / \bar P) - Q_T} = \frac{\$180}{1 - (0.15 + 0.08) - 0.05} = \frac{\$180}{0.72} = \$250,$$
+<p>right for the average risk only. A risk with $135 of loss and LAE should pay \((\$135 + \$20) / 0.80 = \$193.75\) but is charged \(\$135 / 0.72 = \$187.50\) (−3.2%); one with $225 should pay \(\$306.25\) but is charged \(\$312.50\) (+2.0%).</p>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 7.2</span><b>The all variable expense method misprices small and large risks</b><span class="src">Text’s example</span></div>
+<div data-rfig="allVariable"></div>
+<figcaption>The text’s Table 7.3 (variable expense 15%, profit 5%, average risk $180 of loss and LAE). The two lines cross at the average risk; the gap is the error for any other size of risk.</figcaption></figure>
+<details class="lay uh"><summary><small>Under the hood</small>Why the lines cross exactly at the average risk</summary><div>
+<p>Write \(f = E_F / \bar P\) for the fixed expense as a share of the average premium \(\bar P = (\bar L + E_F)/(1 - V - Q_T)\), where \(\bar L\) is the average loss and LAE. The all variable premium for a risk with loss and LAE \(L\) equals the correct premium when</p>
+$$\frac{L}{1 - V - Q_T - f} = \frac{L + E_F}{1 - V - Q_T} \iff L\,(1 - V - Q_T) = (L + E_F)(1 - V - Q_T) - (L + E_F)\,f \iff (L + E_F)\,\frac{E_F}{\bar P} = E_F (1 - V - Q_T),$$
+<p>that is, when \(L + E_F = \bar P (1 - V - Q_T) = \bar L + E_F\), so \(L = \bar L\). Both premiums are straight lines in \(L\); the all variable line is steeper (slope \(1/(1 - V - Q_T - f)\) against \(1/(1 - V - Q_T)\)), so it is below the correct line for smaller risks and above it for larger ones.</p></div></details>
+<details class="lay ac"><summary><small>Actuarial context</small>Premium discounts and expense constants</summary><div>
+<p>Insurers that use this method often soften its inequity with a <b>premium discount</b> that reduces the expense loading as the policy premium grows, common in workers compensation (Chapter 11), or with an <b>expense constant</b>, a flat charge on every policy for issuance, audit and handling costs. The next two methods treat fixed expenses directly.</p></div></details>
+
+<h2 id="s4"><span class="sn">7.4</span>The premium-based projection method</h2>
+<p>Where both fixed and variable expenses are material, it makes sense to treat them separately. The <b>premium-based projection method</b> (Schofield, 1998) still assumes the future expense ratios equal the historical ones, but splits each ratio into a fixed and a variable part, so the indication formulas of Chapter 8 can treat each properly. The text’s general expense example:</p>
+<div class="tw"><table class="pt"><thead><tr><th></th><th>2013</th><th>2014</th><th>2015</th><th>3-year average</th><th>Selected</th></tr></thead><tbody>
+<tr><td>Countrywide expenses</td><td>$26,531,974</td><td>$28,702,771</td><td>$31,195,169</td><td></td><td></td></tr>
+<tr><td>Countrywide earned premium</td><td>$450,000,000</td><td>$490,950,000</td><td>$530,000,000</td><td></td><td></td></tr>
+<tr><td>Ratio</td><td>5.9%</td><td>5.8%</td><td>5.9%</td><td>5.9%</td><td>5.9%</td></tr>
+<tr><td>Share assumed fixed</td><td colspan="4"></td><td>75.0%</td></tr>
+<tr class="rm-hl"><td>Fixed expense % = 5.9% × 75%</td><td colspan="4"></td><td>4.4%</td></tr>
+<tr class="rm-hl"><td>Variable expense % = 5.9% × 25%</td><td colspan="4"></td><td>1.5%</td></tr>
+</tbody></table></div>
+<p>General expenses are incurred throughout the policy, so they are divided by earned premium. The ratios are stable, so the three-year average is selected (with a clear trend, the latest year might be). The split into fixed and variable is best made from detailed expense data or activity-based cost studies; without them, the actuary consults others in the company. Fixed and variable provisions are then summed across categories. If the pure premium method of Chapter 8 needs a fixed expense per exposure rather than a ratio,</p>
+$$\text{fixed expense per exposure} = \text{fixed expense ratio} \times \text{projected average premium}.$$
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 7.3</span><b>Splitting general expenses into fixed and variable</b><span class="src">Text’s example</span></div>
+<div data-rfig="expSplit"></div>
+<figcaption>The text’s Tables 7.4 and 7.5, with ratios rounded to a tenth of a percent as the text shows them. The text gives 2015 earned premium as $530,000,000 in Table 7.4 and $545,250,000 in Table 7.5; each method here uses its own table’s figure. The selected variable provision rounds to 1.5% either way.</figcaption></figure>
+<h3 id="pbdistort">Where it goes wrong</h3>
+<p>Variable expenses move with premium, so their historical ratio is usually fine. Fixed expenses do not, so a historical <i>fixed</i> ratio is wrong whenever the historical and future average premiums differ. Three things cause that:</p>
+<ol>
+<li><b>Rate changes</b> during or after the historical period. An increase not reflected in the historical premium overstates the projected fixed expense; a decrease understates it. Three-year averages make this more likely. The fix is to restate historical premium at current rate level (§5.3).</li>
+<li><b>Shifts in the mix</b> that change the average premium but not the expenses, such as moves to higher amounts of insurance (premium up, fixed ratio overstated) or to higher deductibles (premium down, understated). Sometimes the shift moves both: inspecting homes at renewal costs more and may raise amounts of insurance. Longer averages again make it worse. The fix is to trend historical premium to the future level (§5.5–5.6).</li>
+<li><b>Countrywide ratios applied to state premium</b> allocate fixed expenses to states in proportion to premium. States with high average premiums (coastal homeowners, or high amounts of insurance) get too much fixed expense, and low-premium states too little, unless fixed expense ratios are kept by state. (Commissions and taxes usually use state data anyway.)</li>
+</ol>
+<p>In the simple example, if the fixed ratio was measured when the average premium was $200, it is \(\$20 / \$200 = 10\%\) instead of 8%. Applied to today’s $250 it projects $25 of fixed expense, and the indicated premium is overstated:</p>
+$$P = \frac{L + E_L + E_F}{1 - V - Q_T} = \frac{\$180 + \$25}{1 - 0.15 - 0.05} = \$256.25 .$$
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 7.4</span><b>A fixed expense ratio measured at another premium level</b><span class="src">Text’s example</span></div>
+<div data-rfig="fixedDistort"></div>
+<figcaption>The text’s $20 fixed expense measured when the average premium was different from today’s $250. The premium-based method carries the old ratio forward; restating the old premium at today’s level, or dividing by exposures instead, removes the error.</figcaption></figure>
+
+<h2 id="s5"><span class="sn">7.5</span>The exposure/policy-based projection method</h2>
+<p>Instead of making those adjustments, the actuary can divide historical fixed expenses by <b>exposures</b> (if fixed expenses are constant per exposure) or by <b>number of policies</b> (if constant per policy). Variable expenses are handled as before. This follows Childs and Currie (1980). The text’s example, with the same 75% fixed:</p>
+<div class="tw"><table class="pt"><thead><tr><th></th><th>2013</th><th>2014</th><th>2015</th><th>3-year average</th><th>Selected</th></tr></thead><tbody>
+<tr><td>Countrywide expenses</td><td>$26,531,974</td><td>$28,702,771</td><td>$31,195,169</td><td></td><td></td></tr>
+<tr><td>Fixed expense = 75%</td><td>$19,898,981</td><td>$21,527,078</td><td>$23,396,377</td><td></td><td></td></tr>
+<tr><td>Countrywide earned exposures</td><td>4,378,500</td><td>4,665,500</td><td>4,872,000</td><td></td><td></td></tr>
+<tr class="rm-hl"><td>Fixed expense per exposure</td><td>$4.54</td><td>$4.61</td><td>$4.80</td><td>$4.65</td><td>$4.65</td></tr>
+<tr><td>Variable expense = 25%</td><td>$6,632,994</td><td>$7,175,693</td><td>$7,798,792</td><td></td><td></td></tr>
+<tr><td>Countrywide earned premium</td><td>$450,000,000</td><td>$490,950,000</td><td>$545,250,000</td><td></td><td></td></tr>
+<tr class="rm-hl"><td>Variable expense %</td><td>1.5%</td><td>1.5%</td><td>1.4%</td><td>1.5%</td><td>1.5%</td></tr>
+</tbody></table></div>
+<p>General expenses are incurred through the policy, so the fixed part is divided by <i>earned</i> exposures. (If premium and expenses grow at different rates, the fixed share of expenses drifts over time, though usually not materially.) For the other categories the fixed part is divided by written exposures, and the variable part by written premium, as in the all variable method. If the loss ratio method of Chapter 8 needs a ratio,</p>
+$$\text{projected fixed expense ratio} = \frac{\text{average projected fixed expense per exposure}}{\text{projected average premium}}.$$
+<p>A stable amount per exposure means expenses grow in step with exposures. That may not hold for all fixed expenses, because of <b>economies of scale</b>: in a growing book, a steadily falling amount per exposure suggests expenses grow more slowly than exposures, and if the actuary believes that, the selection should reflect expected growth. (If the expense trend comes from the company’s own history of expense per exposure, past economies of scale are already in it, and if they continue, no further adjustment is needed.) Non-recurring items and expected changes are handled as before.</p>
+<details class="lay ac"><summary><small>Actuarial context</small>What the exposure-based method still misses</summary><div>
+<ul>
+<li>The fixed/variable split is still largely judgment; activity-based cost studies may improve it. Sensitivity tests show moderate changes in the split do not move the overall indication much.</li>
+<li>It allocates countrywide fixed expenses to states by exposures or policies, but fixed costs can differ by place (advertising costs more in some markets). A carrier that finds this material should collect finer data, weighing cost against accuracy.</li>
+<li>Some “fixed” expenses differ by type of risk, for example new versus renewal business. That changes the overall indication only if the mix is changing or differs by state, but an unreflected cost difference makes rates inequitable between the groups. Feldblum’s asset share pricing (1996) reflects such differences together with persistency.</li>
+<li>Economies of scale in a changing book move the average fixed expense; until better methods exist, internal expense trends and judgment handle them.</li>
+</ul></div></details>
+
+<h2 id="s6"><span class="sn">7.6</span>Trending expenses</h2>
+<p>Expenses change over time with inflation and other forces. <b>Variable</b> expenses need no trend: as a fixed percentage of the future premium, they rise and fall with it. <b>Fixed</b> expenses are dollar amounts and are expected to rise with inflation.</p>
+<ul>
+<li>In the <b>premium-based</b> method the fixed provision is a ratio to premium. If average fixed expense and average premium change at the same rate, the ratio is stable and needs no trend; some companies trend it anyway, implying the two change at different rates. This text does not trend it.</li>
+<li>In the <b>exposure/policy-based</b> method the provision is an amount per exposure or policy. With an inflation-sensitive exposure base (payroll per $100), no trend is needed if expenses and the base grow alike. With a base that does not inflate (car-years, house-years) or with policy counts, the amount will grow, and it should be trended.</li>
+</ul>
+<p>The trend can come from the company’s own history of average expense, like premium and loss trend, but internal data are volatile, so many companies use government indices such as the Consumer Price Index or Employment Cost Index, with knowledge of planned changes in company practice (Appendix B shows one approach). The trend runs from the average date the expenses were incurred in the historical period to the average date they will be incurred under the new rates, so it depends on <i>when</i> the expense is incurred:</p>
+<ul>
+<li>expenses incurred when a policy is written are trended from the average <b>written</b> date of the historical period to the average written date of the future policies;</li>
+<li>expenses incurred evenly through the policy are trended from the average <b>earned</b> date to the average earned date.</li>
+</ul>
+<p>For a calendar year experience period the average written and earned dates are the same, mid-year. For annual policies written over one year under the new rates, the average earned date is six months after the average written date, so expenses spread over the policy are trended six months longer. Actuaries may simplify by treating all expenses one way; whether that matters depends on the size of the trend and of the fixed expense share. In practice many trend from a single date: the middle of the three years if a three-year average ratio is selected (about the same as trending each year and averaging), or the middle of the latest year if the latest year is selected. The trended amount or ratio is the <b>projected fixed expense provision</b>.</p>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 7.5</span><b>The expense trend period</b><span class="src">Text’s figures</span></div>
+<div data-rfig="expTrend"></div>
+<figcaption>After the text’s Figures 7.7 and 7.8: a steady book of annual policies, a calendar year (or three-year) historical period, and new rates in effect for one year. The trend rate is this site’s illustration; the text gives none.</figcaption></figure>
+
+<h2 id="s7"><span class="sn">7.7</span>Reinsurance costs</h2>
+<p>As §6.6 explained, some analyses are now done net of reinsurance, because programmes are more extensive and their cost has risen. Proportional reinsurance cedes the same share of premium and losses and may need no explicit treatment. For non-proportional reinsurance (catastrophe or per risk excess of loss), the projected losses are usually reduced by the expected recoveries and the premium by the amount ceded; alternatively the <b>net cost</b>, the reinsurance premium minus expected recoveries, is included as an expense in the indication.</p>
+
+<h2 id="s8"><span class="sn">7.8</span>The underwriting profit provision</h2>
+<p>Writing insurance means taking on risk, and risk must be backed by capital. Capital has a cost, so insurers are entitled to a reasonable profit provision in their rates. An insurer’s total profit has two sources:</p>
+$$\text{total profit} = \text{investment income} + \text{underwriting profit}.$$
+<p><b>Investment income</b> comes from two kinds of funds. The first is the owners’ <b>capital</b> (equity on the balance sheet, also called policyholder surplus, though it may come from investors). Whether the income on it belongs in ratemaking is much disputed. The second is <b>policyholder-supplied funds</b>: premium is usually paid at the start while cover is given over the term, so the insurer invests the <b>unearned premium</b> until it is earned; and it invests the <b>loss reserves</b> held for claims that have happened but are not yet settled. The opportunity varies by line. In short-tailed lines (personal auto collision, homeowners) claims are settled soon after the premium is paid, and investment income is small. In long-tailed lines (personal auto bodily injury, workers compensation) years can pass before the last claim is paid, and investment income can be large. Projecting it is an advanced topic beyond this book.</p>
+<p><b>Underwriting profit</b> is the profit from the policies themselves, like profit in other industries:</p>
+$$\text{UW profit} = \text{premium} - \text{losses} - \text{LAE} - \text{UW expenses}.$$
+<p>It is not known when the policy is sold, because the losses and the costs of settling and servicing it are not yet known. Typically the actuary sets the underwriting profit provision so that, together with expected investment income, the company expects to earn its target total return. In some long-tailed lines investment income is large enough that an underwriting loss is acceptable; in short-tailed lines the underwriting profit must carry more of the return. (Figure 7.1’s “Accept a UW loss” preset shows a negative provision.)</p>
+
+<h2 id="s9"><span class="sn">7.9</span>Permissible loss ratios</h2>
+<p>The expense and profit provisions combine into two ratios used directly in Chapter 8, assuming LAE is included with losses. The <b>variable permissible loss ratio</b> is the share of each premium dollar left for loss and LAE and fixed expenses, after variable expenses and profit:</p>
+$$\text{VPLR} = 1 - \text{variable expense \%} - \text{target profit \%} = 1 - V - Q_T .$$
+<p>The <b>permissible loss ratio</b> is the share left for loss and LAE alone, after all expenses and profit:</p>
+$$\text{PLR} = 1 - \text{total expense \%} - \text{target profit \%} = 1 - F - V - Q_T ,$$
+<p>where \(F\) is the fixed expense as a share of premium. In the simple example, \(\text{VPLR} = 1 - 0.15 - 0.05 = 80\%\) and, with \(F = \$20 / \$250 = 8\%\), \(\text{PLR} = 1 - 0.08 - 0.15 - 0.05 = 72\% = \$180 / \$250\). If all expenses are treated as variable, the two are equal. If LAE is not included with losses (it may be in the expenses instead), the definitions change; Appendix C has an example.</p>
+
+<h2 id="summary"><span class="sn">7.10</span>Summary</h2>
+<ul>
+<li>Rates must cover underwriting expenses: commissions and brokerage, other acquisition, taxes, licenses and fees, and general expenses. Variable expenses are a percentage of premium; fixed expenses are the same amount per exposure or policy.</li>
+<li>Fixed amounts add to the numerator of the premium formula, percentages reduce the denominator: \(P = (L + E_L + E_F)/(1 - V - Q_T)\).</li>
+<li>The all variable method treats all expenses as a percentage of premium, which undercharges small risks and overcharges large ones.</li>
+<li>The premium-based projection method splits expense ratios into fixed and variable parts, but its fixed ratio is distorted by rate changes, mix shifts and state differences in average premium.</li>
+<li>The exposure/policy-based method divides fixed expenses by exposures or policies, avoiding those distortions; economies of scale and the fixed/variable split still need judgment.</li>
+<li>Variable expenses need no trend. Fixed amounts per exposure or policy are trended, from average written date to average written date for expenses at the start of the policy and from average earned date to average earned date for expenses spread over it.</li>
+<li>Reinsurance enters through recoveries and ceded premium, or as a net cost. Total profit is investment income plus underwriting profit; the underwriting profit provision is set to reach the target total return.</li>
+<li>VPLR \(= 1 - V - Q_T\) and PLR \(= 1 - F - V - Q_T\).</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. With expected loss and LAE of $200 and the simple example’s $20, 15% and 5%, what is the premium, and what are the VPLR and PLR?</summary><div>\(P = (\$200 + \$20) / 0.80 = \$275\). VPLR \(= 1 - 0.15 - 0.05 = 80\%\), and PLR \(= \$200 / \$275 = 72.7\%\) (the fixed expense is \(\$20 / \$275 = 7.3\%\) of this premium). Set the sliders of Figure 7.1.</div></details>
+<details class="ck"><summary>2. Under the all variable method, what does a risk with $300 of loss and LAE pay, and what should it pay?</summary><div>It should pay \((\$300 + \$20) / 0.80 = \$400\). The all variable method charges \(\$300 / 0.72 = \$416.67\), 4.2% too much. Move the risk slider in Figure 7.2 to $300.</div></details>
+<details class="ck"><summary>3. If the fixed expense ratio had been measured when the average premium was $320, what premium would the premium-based method indicate?</summary><div>The ratio is \(\$20 / \$320 = 6.25\%\), so it projects \(6.25\% \times \$250 = \$15.63\) of fixed expense, and \(P = (\$180 + \$15.63) / 0.80 = \$244.53\), 2.2% too low. Use the “Premium was higher” preset in Figure 7.4.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch6/"><small>&larr; Previous</small><b>Chapter 6 · Losses and LAE</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 8 · Overall Indication</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition, May 2016. Casualty Actuarial Society. Chapter 7: the order of ideas, the simple example, the all variable expense example and its distortion (Tables 7.1 to 7.3), the premium-based and exposure-based examples (Tables 7.4 to 7.6), the $256.25 distortion example, the expense trend figures (7.7 and 7.8) and the permissible loss ratios. <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF at casact.org</a>.</li>
+<li>Schofield, D. “Going from a Pure Premium to a Rate”, 1998; Childs, D. and Currie, R. “Expense Allocation in Insurance Ratemaking”, 1980; Feldblum, S. “Personal Automobile Premiums: An Asset Share Pricing Approach for Property/Casualty Insurers”, 1996; all cited by the text.</li>
+<li>The interactive figures, the trend rate in Figure 7.5, the algebra in the Under the hood note and the Actuarial context notes are this site’s own.</li>
+</ul>
+</main>
+</body>
+</html>
