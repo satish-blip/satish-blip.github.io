@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 7: model validation and selection · GLM theory: a companion to CAS Monograph 5 | Satish Thuwal</title>
+<meta name="description" content="Chapter 7 of a reading companion to CAS Monograph 5: actual vs predicted plots, quantile plots, double lift and loss ratio charts, the Gini index, confusion matrices, ROC curves and AUROC, with interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/glm-theory/ch7/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../book.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../book.js"></script>
+<script defer src="fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">GLM theory</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="on pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav>
+<main class="bk" id="main">
+<p class="kicker">GLM theory · Chapter 7 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Model Validation and Selection</h1>
+<p class="lede">How to choose between finished models, including ones built by someone else or not built as GLMs at all: plots of actual against predicted, quantile plots, double lift charts, loss ratio charts and the Gini index, and for yes/no models the confusion matrix, the ROC curve and its area.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 7 of <i>Generalized Linear Models for Insurance Rating</i></b>, CAS Monograph No. 5, Second Edition (2025 revision), by Mark Goldburd, Anand Khare, Dan Tevet and Dmitriy Guller, © Casualty Actuarial Society. The validation tools, the criteria for reading quantile plots, the double lift and loss ratio charts, the Gini index (its Figures 21 to 25), and the fraud model’s confusion matrices, ROC curve and AUROC (its Table 13, Figure 26 and footnote 17) follow the monograph; the wording, the simulated data and the interactive figures are this site’s own. The original is free to read at casact.org: <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">monograph page</a>, <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF</a>.</p>
+
+<p>Every step of model refinement in Chapter 6 compared two candidate models, so refinement is already a kind of model selection. But sometimes the choice is between finished alternatives: two modellers working independently never produce identical models, and someone has to pick one. The tools of this chapter suit that decision, and the tools of Chapter 6 do not, for two reasons.</p>
+<ul>
+<li><b>An alternative may be proprietary.</b> Every rating plan is a model, and rating plans come from many places: subsidiaries, consultants, competitors’ filings, rating bureaus. Their data and detailed form are usually not available, and they need not be GLMs at all, so deviance, F-tests and AIC cannot be computed for them. The tools below need only a database of historical outcomes with each competing model’s prediction attached to every record. Attaching predictions to records is called <b>scoring</b>.</li>
+<li><b>The choice is often a business decision.</b> The people making it may know nothing about predictive modelling, or even about actuarial science. The tools below show the comparison in a way they can follow.</li>
+</ul>
+<p>Some of these tools can also help refinement, when they show something that can be acted on. Throughout this chapter the figures use one simulated portfolio of 60,000 policies with a known true risk. Two plans are compared: the <b>current plan</b>, an older tariff that uses only two of the four rating variables that matter, and a <b>GLM</b> (Tweedie, log link, exposure as the weight; §2.7.3 and §2.5) fitted to the first 30,000 policies. Everything is measured on the other 30,000, the <b>holdout</b> data (§4.3).</p>
+
+<h2 id="s1"><span class="sn">7.1</span>Assessing fit with plots of actual vs. predicted</h2>
+<p>The simplest check of a model, and one easy to explain, is a plot of the actual target (y-axis) against the predicted target (x-axis). If the model fits well, the two follow each other closely and the points lie near the diagonal. Comparing two models’ plots shows which agrees better with what happened. Three cautions:</p>
+<ul>
+<li><b>Use holdout data.</b> On the training data the plot can look excellent simply because of overfitting, and lead to a model with little predictive power on new data.</li>
+<li><b>Aggregate first.</b> With many records the raw plot is unreadable. A common approach: sort the records by predicted value, group them into 100 buckets with equal total weight (for example equal exposure), and plot each bucket’s average actual against its average predicted.</li>
+<li><b>Use log scales.</b> Without them, a few very large values stretch the axes and the plot shows little.</li>
+</ul>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 7.1</span><b>Actual against predicted, by bucket</b></div>
+<div data-fig="avp"></div>
+<figcaption>The simulated portfolio’s holdout policies, sorted by each plan’s predicted loss per year and grouped into buckets of equal exposure; each point is a bucket’s average predicted and actual loss per year. Compare the GLM with the current plan, then change the number of buckets, switch off the log scales and look at the training data.</figcaption></figure>
+
+<h2 id="s2"><span class="sn">7.2</span>Measuring lift</h2>
+<p>Broadly, a model’s <b>lift</b> is its economic value. That does not mean the profit an insurer will make from using it, but its ability to protect against <b>adverse selection</b>: the process in which an insurer that charges some risks too much and others too little loses the overcharged good risks to competitors and keeps, and attracts, the undercharged bad ones. The lift measures below show or quantify how well a model charges each insured an actuarially fair rate. Lift is relative: it makes sense to talk about the lift of one model over another, not of one model alone. And it should always be measured on holdout data.</p>
+
+<h3 id="s21"><span class="sn">7.2.1</span>Simple quantile plots</h3>
+<p>A <b>quantile plot</b> shows how well a model tells the best risks from the worst. For two models, A and B, each predicting the expected loss cost of every policy:</p>
+<ol>
+<li>Sort the data by Model A’s predicted loss cost, smallest first.</li>
+<li>Group the records into quantiles with equal exposure: quintiles (5 groups), deciles (10) or vigintiles (20) are common.</li>
+<li>In each group, compute the average predicted pure premium (predicted loss per unit of exposure) under Model A and the average actual pure premium.</li>
+<li>Plot both for every quantile.</li>
+<li>Repeat steps 1 to 4 with Model B’s predictions.</li>
+<li>Compare the two plots.</li>
+</ol>
+<p>Three criteria decide the winner:</p>
+<ol>
+<li><b>Predictive accuracy</b>: how closely each model’s prediction matches the actual pure premium in each quantile.</li>
+<li><b>Monotonicity</b>: the predicted pure premium rises with the quantile by construction, and the actual should rise too; small reversals are acceptable.</li>
+<li><b>Vertical distance between the first and last quantiles</b>: the first quantile holds the risks the model thinks best, the last those it thinks worst. A large difference between their actual pure premiums (this difference is also called the “lift”) means the model separates the best and worst risks well.</li>
+</ol>
+<p>In the monograph’s example, both plots are divided by the average predicted loss cost to make them easier to read. The current plan’s actuals range only from 0.55 to 1.30 times average (best risks 45% below average, worst only 30% above) with a reversal in the sixth decile; the new model’s range from 0.40 to 1.60, with predictions closer to the actuals and no significant reversals. The new model wins on all three criteria.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 7.2</span><b>Quantile plots for the current plan and the GLM</b></div>
+<div data-fig="quantile"></div>
+<figcaption>Holdout data, sorted by each plan’s own prediction and grouped into quantiles of equal exposure; predicted and actual pure premiums are divided by the plan’s average predicted pure premium. The table scores the three criteria. Try quintiles, deciles and vigintiles.</figcaption></figure>
+
+<h3 id="s22"><span class="sn">7.2.2</span>Double lift charts</h3>
+<p>A <b>double lift chart</b> compares two models directly:</p>
+<ol>
+<li>For each record compute the <b>sort ratio</b> = (Model A predicted loss cost) ÷ (Model B predicted loss cost).</li>
+<li>Sort the data by the sort ratio, smallest first.</li>
+<li>Group into quantiles, such as quintiles or deciles.</li>
+<li>In each quantile, compute Model A’s average predicted pure premium, Model B’s, and the actual; divide each by its overall average.</li>
+<li>Plot the three for each quantile.</li>
+</ol>
+<p>In a simple quantile plot, the first quantile holds the risks Model A thinks best. In a double lift chart it holds the risks Model A thinks best <em>relative to Model B</em>: the first and last quantiles are where the two models disagree most, in percentage terms. The winner is the model that matches the actual more closely in each quantile. In the monograph’s example, a proposed model is compared with the current plan, sorted by model ÷ current plan: in the first decile, risks the model thinks are cheaper than the current plan says, the model is right, and likewise in the tenth. An alternative form plots each model’s <b>percent error</b>, (predicted loss cost) ÷ (actual loss cost) − 1, by quantile; the winner has the flatter line centred on 0.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 7.3</span><b>Double lift: where the two plans disagree</b></div>
+<div data-fig="dlift"></div>
+<figcaption>Holdout data sorted by the GLM’s prediction divided by the current plan’s, in quantiles of equal exposure. Each line is divided by its own overall average. Switch between relative loss costs and percent error.</figcaption></figure>
+
+<h3 id="s23"><span class="sn">7.2.3</span>Loss ratio charts</h3>
+<p>A <b>loss ratio chart</b> plots the loss ratio (losses ÷ premium) of each bucket instead of the pure premium:</p>
+<ol>
+<li>Sort the data by the predicted loss ratio, (predicted loss cost) ÷ (current premium).</li>
+<li>Group into quantiles with equal exposure.</li>
+<li>In each quantile compute the actual loss ratio.</li>
+</ol>
+<p>If the current rating plan were perfect, every risk would have the same expected loss ratio and every bar would be the same height. A model that sorts the data into clearly lower and higher loss ratios has found where the current plan charges too much and too little, a strong sign that it beats the current plan. The great advantage of this chart is that it is easy to understand and explain: loss ratios are the most common measure of insurance profitability, so every stakeholder can read it.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 7.4</span><b>A loss ratio chart</b></div>
+<div data-fig="lrchart"></div>
+<figcaption>Holdout policies priced by the current plan at a 65% target loss ratio, sorted into deciles of equal exposure by the GLM’s predicted loss ratio (GLM prediction ÷ premium). For comparison, sort by the true expected loss ratio, which a real insurer cannot know, and in random order.</figcaption></figure>
+
+<h3 id="s24"><span class="sn">7.2.4</span>The Gini index</h3>
+<p>The <b>Gini index</b>, named after the statistician and sociologist Corrado Gini, is best known as a measure of income inequality. To compute it for a country’s incomes:</p>
+<ol>
+<li>Sort the population by earnings, lowest first.</li>
+<li>On the x-axis plot the cumulative percentage of earners.</li>
+<li>On the y-axis plot the cumulative percentage of earnings.</li>
+</ol>
+<p>The resulting curve is the <b>Lorenz curve</b>. If everyone earned the same, it would be the 45-degree <b>line of equality</b>: with 100 people, each 1% of the population would earn 1% of the income. Incomes differ, so the curve bows below the line; in the monograph’s United States 2014 household income example the poorest 60% of households earn about 25% of the total. The Gini index is twice the area between the Lorenz curve and the line of equality (48.0% for those incomes).</p>
+<p>The same construction measures a rating plan’s ability to separate the best and worst risks:</p>
+<ol>
+<li>Sort the data by the model’s predicted loss cost, so that the first records are the risks the model thinks best and the last those it thinks worst.</li>
+<li>On the x-axis plot the cumulative percentage of exposure.</li>
+<li>On the y-axis plot the cumulative percentage of losses.</li>
+</ol>
+<p>The Gini index is again twice the area between this Lorenz curve and the line of equality. In the monograph’s example, a pure premium model identifies 60% of the exposure that produces only 20% of the losses, with a Gini index of 56.1%. A Gini index does not measure how profitable a rating plan is, but how well it separates the best risks from the worst; an insurer with flexibility in pricing or underwriting can turn that into profit.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 7.5</span><b>Lorenz curves and the Gini index</b></div>
+<div data-fig="gini"></div>
+<figcaption>Holdout policies sorted, best first, by different orderings: random, the current plan, the GLM, the true expected loss (known only in a simulation) and the actual loss (hindsight). The shaded area is half the Gini index; the table also gives the share of losses from the best 60% of exposure. Start with random order, then the current plan, then the GLM.</figcaption></figure>
+
+<details class="lay uh"><summary><small>Under the hood</small>Computing the Gini index, and what AUROC means</summary><div>
+<p>With the records sorted, let \((x_k, y_k)\) be the cumulative exposure and loss shares after record \(k\), starting from \((x_0, y_0) = (0, 0)\). The area under the Lorenz curve, by trapezoids, is \(A = \sum_{k} (x_k - x_{k-1})\,\frac{y_{k-1} + y_k}{2}\). The area under the line of equality is \(1/2\), so the Gini index is \(2(1/2 - A) = 1 - 2A\). For a curve through \((0, 0)\), \((0.6, 0.2)\) and \((1, 1)\): \(A = 0.6 \times 0.1 + 0.4 \times 0.6 = 0.30\), so Gini \(= 1 - 0.60 = 0.40\).</p>
+<p>The area under the ROC curve (§7.3.1) has a neat meaning: it is the probability that a randomly chosen positive record (a fraud) gets a higher predicted probability than a randomly chosen negative one (an honest claim), ties counting one half. That is why a random model has AUROC 0.5 and a perfect one 1. The monograph’s footnote 17 links it to the Gini index: AUROC \(= 0.5 \times \text{normalized Gini} + 0.5\), the normalized Gini being the model’s Gini divided by the Gini of the “perfect” model that predicts each record’s actual value. So the two are not separate measures: improving one improves the other. Figure 7.6 checks the identity on its own numbers.</p></div></details>
+
+<details class="lay ac"><summary><small>Actuarial context</small>Lift, adverse selection and the decision to change rates</summary><div>
+<p>Lift charts appear in rate filings and in management presentations because they answer the business question directly: if we do not adopt the new plan and a competitor does, which of our risks will leave? The double lift chart’s extreme quantiles are exactly those risks. A loss ratio chart on the current premium shows the same thing in the language of the income statement. Before a new plan is adopted, actuaries also look at dislocation, how much individual premiums would change, and usually cap or phase in large changes; the selected rating factors are then off-balanced so the overall rate level is unchanged unless a rate change is intended (Werner and Modlin, Chapter 14). Validation statistics guide that choice; they do not replace it.</p></div></details>
+
+<h2 id="s3"><span class="sn">7.3</span>Validation of logistic regression models</h2>
+<p>A logistic model (§2.8) predicts the probability that an event happens. Many of the tools above still apply. A quantile plot groups the holdout records by predicted probability and plots the actual proportion of events in each group against the average predicted probability; a good model shows accuracy, monotonicity and a wide spread between the first and last groups, as in §7.2.1. A Lorenz curve sorts by predicted probability and plots the cumulative share of records against the cumulative share of events, and its Gini index is computed as before. One more diagnostic is especially common for such models, because it matches how they are used: the ROC curve.</p>
+
+<h3 id="s31"><span class="sn">7.3.1</span>Receiver operating characteristic (ROC) curves</h3>
+<p>A logistic model gives a probability, but in practice it often has to become a yes-or-no decision. Take a claims fraud model: for each new claim it predicts the probability that the claim is fraudulent, and someone must decide whether to send an investigator. One way is to choose a probability, the <b>discrimination threshold</b>, say 50%, above which the claim is investigated and below which it is not. That turns the model into a yes/no “prediction”, and each claim has one of four outcomes:</p>
+<ol>
+<li><b>True positive</b>: the model predicts fraud (\(\mu_i &gt; 0.50\)) and the claim is fraudulent.</li>
+<li><b>False positive</b>: the model predicts fraud, but the claim is honest.</li>
+<li><b>False negative</b>: the model predicts no fraud (\(\mu_i &lt; 0.50\)), but the claim is fraudulent.</li>
+<li><b>True negative</b>: the model predicts no fraud, and the claim is honest.</li>
+</ol>
+<p>True positives are the model’s clear successes: fraud caught, money saved. True negatives are quieter successes: no wild-goose chase. The other two are failures with costs. A false negative lets a fraudulent claim be paid. A false positive spends investigation resources and may harm the insurer’s relationship with an honest customer. A perfect model, predicting 100% for every fraud and 0% for every honest claim, would produce only true positives and true negatives at any threshold. Real models make both kinds of error, and the threshold trades one against the other: a lower threshold gives more true positives and fewer false negatives, but more false positives and fewer true negatives.</p>
+<p>On a test set, score every record, apply the threshold, and count the records in each of the four groups. The result is a 2×2 table called a <b>confusion matrix</b>. The monograph’s fraud model, tested on 813 claims of which 109 are fraudulent, gives at a 50% threshold:</p>
+<div class="tw"><table style="max-width:560px"><thead><tr><th>Threshold 50%</th><th>Predicted fraud</th><th>Predicted no fraud</th><th>Total</th></tr></thead><tbody>
+<tr><th style="text-align:left">Fraud</th><td>true pos. 39</td><td>false neg. 70</td><td>109</td></tr>
+<tr><th style="text-align:left">No fraud</th><td>false pos. 31</td><td>true neg. 673</td><td>704</td></tr>
+<tr><th style="text-align:left">Total</th><td>70</td><td>743</td><td>813</td></tr></tbody></table></div>
+<ul>
+<li><b>Sensitivity</b>, also called the <b>true positive rate</b> or <b>hit rate</b>: true positives ÷ all actual positives \(= 39/109 = 0.358\). At this threshold, 35.8% of all fraud is caught.</li>
+<li><b>Specificity</b>: true negatives ÷ all actual negatives \(= 673/704 = 0.956\). Its complement, the <b>false positive rate</b>, is \(1 - 0.956 = 0.044\): the 35.8% hit rate costs investigating 4.4% of all honest claims.</li>
+</ul>
+<p>Lowering the threshold to 25% gives 75 true positives, 34 false negatives, 103 false positives and 601 true negatives: the hit rate rises to \(75/109 = 68.8\%\), but the false positive rate rises to \(103/704 = 14.6\%\).</p>
+<p>The <b>ROC curve</b> shows all thresholds at once: the false positive rate on the x-axis against the true positive rate on the y-axis, as the threshold runs from 1 down to 0. The point \((0, 0)\) is a threshold of 100%: no fraud caught, no honest claim investigated. Moving right, lowering the threshold first brings large gains in the hit rate for few false positives, and then the gains shrink. The curve lets the insurer choose a threshold after weighing the benefit of true positives against the cost of false positives; different thresholds may suit different claims, for example a lower one for large claims, where undetected fraud costs more. Choosing it is usually a business decision outside the modelling. The model’s accuracy sets how hard the trade-off is. A model no better than random flags frauds and honest claims in the same proportions at every threshold, so its ROC curve is the line of equality. A model with predictive power catches true positives faster than false positives, and its curve lies above that line; the better the model, the further above.</p>
+<p>The <b>AUROC</b>, the area under the ROC curve, summarises it in one number: 0.5 for a model with no predictive power, 1 for the perfect model (whose curve rises straight to the top), and 0.857 for the monograph’s fraud model. But the AUROC and the Gini index are directly related, AUROC \(= 0.5 \times \text{normalized Gini} + 0.5\), so they should not be counted as two separate pieces of evidence: improving one improves the other.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 7.6</span><b>Confusion matrix and ROC curve for a fraud model</b></div>
+<div data-fig="roc"></div>
+<figcaption>Simulated: 813 claims, 109 fraudulent, scored by a logistic model whose strength you choose. The table is the confusion matrix at the chosen threshold, and the orange point its place on the ROC curve. Start at 50%, lower the threshold to 25%, then look at a random and a perfect model.</figcaption></figure>
+
+<h3>What to take from this chapter</h3>
+<ul>
+<li>To choose between finished models, possibly proprietary or not GLMs, score a holdout data set with each and compare predictions with actual outcomes.</li>
+<li>Actual vs. predicted plots: on holdout data, aggregated into buckets of equal weight, on log scales.</li>
+<li>Lift is a model’s ability to charge fair rates and so avoid adverse selection; it is relative to another model. Quantile plots are judged on accuracy, monotonicity and the spread between first and last quantiles; double lift charts on who is right where the models disagree; loss ratio charts on how much the loss ratio varies across buckets.</li>
+<li>The Gini index is twice the area between the Lorenz curve and the line of equality; it measures separation, not profit.</li>
+<li>For yes/no decisions: the confusion matrix at a threshold, sensitivity and specificity, the ROC curve across thresholds, and AUROC \(= 0.5 \times \text{normalized Gini} + 0.5\).</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. From the monograph’s 25% confusion matrix (75, 34, 103, 601), compute the sensitivity, specificity and false positive rate. What did the extra catches cost?</summary><div>Sensitivity \(= 75/(75 + 34) = 75/109 = 0.688\); specificity \(= 601/(103 + 601) = 601/704 = 0.854\); false positive rate \(= 103/704 = 0.146\). Compared with the 50% threshold, 36 more frauds are caught (75 against 39) at the cost of 72 more honest claims investigated (103 against 31). Set the threshold to 25% in Figure 7.6 to see the same trade on simulated data.</div></details>
+<details class="ck"><summary>2. A Lorenz curve is a straight line from (0, 0) to (60%, 20%) and then to (100%, 100%). What is the Gini index?</summary><div>Area under the curve: \(0.6 \times (0 + 0.2)/2 + 0.4 \times (0.2 + 1)/2 = 0.06 + 0.24 = 0.30\). Gini \(= 1 - 2 \times 0.30 = 0.40\), or 40%. The monograph’s example also passes through (60%, 20%) but bends smoothly, which encloses more area (56.1%).</div></details>
+<details class="ck"><summary>3. The monograph’s fraud model has AUROC 0.857. What is its normalized Gini?</summary><div>From AUROC \(= 0.5 \times \text{normalized Gini} + 0.5\): normalized Gini \(= 2 \times (0.857 - 0.5) = 0.714\). It says nothing new: a better Gini always means a better AUROC.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch6b/"><small>&larr; Previous</small><b>Chapter 6, part 2 · Residuals and stability</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 8 · Model documentation</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Goldburd, M., Khare, A., Tevet, D. and Guller, D. <i>Generalized Linear Models for Insurance Rating</i>, CAS Monograph Series No. 5, Second Edition (2025 revision). Casualty Actuarial Society. Chapter 7: actual vs. predicted plots (Figure 21), simple quantile plots and their three criteria (Figure 22), double lift charts (Figure 23), loss ratio charts (Figure 24), the Gini index (Figure 25), and the fraud model’s confusion matrices, ROC curve and AUROC (Table 13, Figure 26, footnote 17). <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">Monograph page</a> and <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF of the 2025 revision</a> at casact.org.</li>
+<li>The income example of the monograph’s Figure 25 uses United States Census Bureau historical household income data for 2014.</li>
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Casualty Actuarial Society, Chapter 14 (implementation), for the actuarial context box.</li>
+<li>Figures 7.1 to 7.6 use this site’s own simulated portfolio and fraud data; their numbers differ from the monograph’s.</li>
+</ul>
+</main>
+</body>
+</html>
