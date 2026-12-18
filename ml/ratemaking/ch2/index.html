@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 2, Rating Manuals · Ratemaking: a companion to Werner and Modlin | Satish Thuwal</title>
+<meta name="description" content="Chapter 2 of a reading companion to Basic Ratemaking (Werner and Modlin, CAS): rules, rate pages, rating algorithms and underwriting guidelines, with worked homeowners, medical malpractice and workers compensation premium calculators.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/ratemaking/ch2/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../../glm-theory/book.css">
+<link rel="stylesheet" href="../rm.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../../glm-theory/book.js"></script>
+<script defer src="../rm.js"></script>
+<script defer src="fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">Ratemaking</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="on pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">Ratemaking · Chapter 2 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Rating Manuals</h1>
+<p class="lede">What a rating manual contains, how its rules, rate pages, rating algorithm and underwriting guidelines work together, and three complete premium calculations you can change step by step.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 2 of <i>Basic Ratemaking</i></b>, Fifth Edition (May 2016), by Geoff Werner and Claudine Modlin, © Casualty Actuarial Society, 2016. The order of ideas follows the original, and the rating tables and worked premiums of its fictional Wicked Good Insurance Company are used, with credit, in Figures 2.2 to 2.4; the wording and the figures are this site’s own. The original does not number its sections; the numbers here are this companion’s. It is free to read at casact.org: <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF of the Fifth Edition</a>.</p>
+
+<h2 id="s1"><span class="sn">2.1</span>What a rating manual is for</h2>
+<p>Chapter 1 described the <b>rating manual</b> as the insurer’s record of how to classify each risk and calculate its premium, and said that ratemaking ends in changes to it. Today almost every premium is calculated by a computer system, so why keep a written manual at all? Because people other than the computer need to understand the calculation: agents and brokers who explain a quote to a customer, and insurance regulators, who may require the manual as part of approving the insurer’s rates.</p>
+<p>Recall from §1.2 that a premium is built from a rate per unit of exposure, and that the rate differs between risks with different characteristics. To calculate the premium of a given risk you need four things:</p>
+<ol>
+<li><b>Rules</b>: the words that say what is covered and how to classify the risk (§2.2).</li>
+<li><b>Rate pages</b>: the numbers, meaning base rates, rating tables and fees (§2.3).</li>
+<li><b>A rating algorithm</b>: the exact recipe that combines the numbers (§2.4).</li>
+<li><b>Underwriting guidelines</b>: the insurer’s own criteria for accepting and placing risks (§2.5).</li>
+</ol>
+<p>The first three are normally in the rating manual. The underwriting guidelines are usually kept in a separate underwriting manual that the insurer treats as confidential. Sections 2.6 to 2.8 then put all four to work in three complete examples.</p>
+
+<h2 id="s2"><span class="sn">2.2</span>Rules</h2>
+<p>The rules hold the <i>qualitative</i> information needed to understand and apply the numbers later in the manual. They are an aid to calculating premium, not a copy of the insurance contract, so they summarise rather than repeat its legal detail. Rules typically cover:</p>
+<ul>
+<li><b>Definitions</b> of the risk being insured. A homeowners manual may define what counts as a primary residence.</li>
+<li><b>Policy forms and coverage</b>: the forms on offer (if there is more than one), what each covers (for example which kinds of damage or liability), and when cover is limited or excluded.</li>
+<li><b>Premium determination</b>: for example a minimum premium, down payments, and refunds if a policy is cancelled.</li>
+<li><b>Classification</b>, often the longest part. Classification ratemaking (Chapters 9 to 11) groups risks with similar characteristics and charges each group its own rate. The characteristics are <b>rating variables</b>, each with categories the insurer defines in advance. Some categories need no explanation (the liability limit the customer chose); others do. A homeowners manual may have to say whether an old house that was recently renovated qualifies for the new-home discount; a workers compensation manual lists how to assign a business to its classification codes (outside salespeople, bank staff, janitorial services and so on). Without clear criteria the calculation is ambiguous, and premiums come out wrong.</li>
+<li><b>Optional coverages</b>, also called <b>endorsements</b> or <b>riders</b>: what each adds, any restrictions, how to classify it, and sometimes its own rating algorithm.</li>
+</ul>
+<p>Underwriting guidelines that set extra conditions for accepting a risk (for example, not writing a driver with two or more convictions for driving under the influence) can be part of the rules, but more often they sit in the separate underwriting manual (§2.5).</p>
+
+<h2 id="s3"><span class="sn">2.3</span>Rate pages</h2>
+<p>The <b>rate pages</b> hold the numbers needed to calculate the premium: base rates, rating tables and fees.</p>
+<h3 id="base">The base risk and the base rate</h3>
+<p>The <b>base risk</b> is one particular risk profile that the insurer chooses in advance, and the <b>base rate</b> is the rate for that profile. Every other risk’s rate is the base rate changed by the rating tables. The base risk is often the most common profile, but it can also be chosen for marketing reasons.</p>
+<p>Take car collision cover. Suppose most customers choose a $250 deductible (the part of each loss the insured pays), but the insurer would like new customers to choose $500 or more. If the base risk has the $500 deductible, an agent’s first quote will usually show $500; a customer who asks for a $250 comparison sees a <i>higher</i> premium, which may put them off. A second example: a homeowners insurer gives a discount to customers who also insure their car with it. Even if most of its homeowners customers qualify, it may keep the base risk as a customer <i>without</i> the second policy, so that it can advertise the saving as a discount. If the base were customers who qualify, everyone else would see a surcharge instead. The premiums are the same either way, but a discount sounds better than an increase.</p>
+<p>Two consequences follow. The base rate is <b>not usually the average rate</b>: it belongs to one chosen profile, not to the average customer. And when a product has several coverages priced separately, as car insurance does, each coverage usually has its own base risk, base rate and rating tables.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 2.1</span><b>Moving the base changes the table, not the price</b><span class="src">Companion</span></div>
+<div data-rfig="rebase"></div>
+<figcaption>Pick which deductible is the base, and whether customers with a second policy are the base for the multi-policy discount. The base rate and the relativities change; the premium of every policy does not. The deductible relativities, the $500 base rate and the 7% multi-policy discount are the homeowners example’s (§2.6, where the base deductible is $250); the mix of deductibles is illustrative, and only the base rate, deductible and multi-policy factors are shown.</figcaption></figure>
+
+<details class="lay uh"><summary><small>Under the hood</small>Rebasing a multiplicative plan</summary><div>
+<p>In a multiplicative plan the premium of a risk is the base rate \(B\) times one relativity for each rating variable: \(P = B \times r_1 \times r_2 \times \cdots \times r_k\). Suppose a variable’s levels have relativities \(r_{(1)}, r_{(2)}, \ldots\), and we make level \(m\) the new base. Divide that variable’s relativities by \(r_{(m)}\) and multiply the base rate by \(r_{(m)}\):</p>
+$$B' = B \times r_{(m)}, \qquad r'_{(j)} = \frac{r_{(j)}}{r_{(m)}}, \qquad B' \times r'_{(j)} = B \times r_{(j)}.$$
+<p>The new base level gets relativity 1, and every premium is unchanged. For the deductibles, moving the base from $250 to $500 gives \(B' = \$500 \times 0.95 = \$475\) and a $1,000 relativity of \(0.85/0.95 = 0.8947\); the $1,000 premium stays \(\$475 \times 0.8947 = \$425\). The same algebra applies to any relativity table, which is why a model’s choice of base level (GLM theory, §2.4) never changes its predictions.</p></div></details>
+
+<h3 id="tables">Rating variables and rating tables</h3>
+<p>Every risk other than the base risk has a rate that differs from the base rate. The differences come from the risk’s <b>rating variables</b>, and the amounts are listed in <b>rating tables</b>. The rating algorithm (§2.4) says how to apply them: as multipliers, as amounts added or subtracted, or through some other formula. Several names are used for the entries. Applied by multiplication they are <b>relativities</b>, <b>factors</b> or <b>multipliers</b>; added or subtracted they are <b>addends</b>. Some rating variables are described as <b>discounts</b> and <b>surcharges</b>, or <b>credits</b> and <b>debits</b>.</p>
+<p>Which rating variables are used varies a great deal by line of business and by insurer. Typical examples:</p>
+<ul>
+<li>Personal car insurance: driver age and gender, model year, accident history.</li>
+<li>Homeowners: amount of insurance, age of home, construction type.</li>
+<li>Workers compensation: occupation class code.</li>
+<li>Commercial general liability: classification, territory, limit of liability.</li>
+<li>Medical malpractice: specialty, territory, limit of liability.</li>
+<li>Commercial car insurance: driver class, territory, limit of liability.</li>
+</ul>
+<p>Before computers were used for quoting, insurers worked out the rates for the most common combinations of characteristics and gave agents pre-printed rate tables, so that agents had little arithmetic to do. As rating algorithms grew more complex and computers more common, that practice faded. Today’s rate pages hold the building blocks of a rate rather than finished rates.</p>
+<h3 id="fees">Expenses in the rate pages</h3>
+<p>The premium must also pay for the cost of selling and servicing policies (§1.3). Some of these expenses vary with the premium, such as a commission paid as a percentage of it; others are the same for every policy, such as the cost of issuing one. An insurer can load them in two ways. It can add an explicit <b>expense fee</b> per policy for the fixed expenses and put a provision for the variable expenses into the base rate; or it can put a provision for all expenses into the base rate. Without a fee, a <b>minimum premium</b> can make sure that even the smallest policy pays enough to cover its expenses and perhaps a small amount of expected loss. Chapter 7 shows how both loads are calculated.</p>
+
+<h2 id="s4"><span class="sn">2.4</span>Rating algorithms</h2>
+<p>The <b>rating algorithm</b> describes exactly how to combine the rules and rate pages to calculate the premium of any risk. It is very specific. It states:</p>
+<ul>
+<li>the order in which the rating variables are applied;</li>
+<li>how each one changes the premium: multiplied, added, or through some other formula;</li>
+<li>any maximum or minimum premium, or any maximum discount or surcharge;</li>
+<li>how and when amounts are rounded.</li>
+</ul>
+<p>A product with several coverages may have a separate algorithm for each. Algorithms differ a great deal between insurers and products; the three in §2.6 to §2.8 are simplified examples.</p>
+<details class="lay uh"><summary><small>Under the hood</small>Adding discounts or multiplying them</summary><div>
+<p>Whether two credits are added inside one bracket or applied as separate multipliers changes the premium. With credits \(a\) and \(b\),</p>
+$$(1 - a)(1 - b) \;=\; 1 - a - b + ab \;>\; 1 - a - b \quad \text{when } a, b > 0.$$
+<p>So multiplied credits give a slightly smaller total discount than added ones. For a 20% and a 10% credit, \(1 - 0.20 - 0.10 = 0.70\) (a 30% discount) but \(0.80 \times 0.90 = 0.72\) (a 28% discount). The homeowners algorithm in §2.6 adds its new-home and claims-free credits and multiplies by the multi-policy credit separately; the algorithm, not the size of the credits, decides which happens. Rounding works the same way: rounding to the penny after every step can give a total a cent or two different from rounding only at the end, which is why the algorithm states where rounding happens.</p></div></details>
+
+<h2 id="s5"><span class="sn">2.5</span>Underwriting guidelines</h2>
+<p><b>Underwriting guidelines</b> are an insurer’s own criteria for decisions made before a rate is calculated (such as whether to accept the risk at all), or for changes to the premium calculation. They may specify:</p>
+<ul>
+<li><b>Whether to accept, decline or refer a risk.</b> For example, a household with two or more losses in the past 12 months may not be eligible, or its application may have to go to a senior underwriter.</li>
+<li><b>Company placement.</b> Some insurance groups sell similar products at different prices through separate companies: one company for preferred, low-risk drivers and another for non-standard, high-risk drivers. The guidelines say which company a risk belongs in. Groups do this either for regulatory reasons (one company could not get approval for the whole range of rates the group wants) or because of different distribution systems (one company sells through agents, another directly to customers).</li>
+<li><b>Tier placement.</b> Where regulation allows, one company can charge different rates to risks with different underwriting characteristics by placing them in rating <b>tiers</b>. The guidelines assign the tier; the rating algorithm and rate pages say how the tier changes the premium.</li>
+<li><b>Schedule rating credits and debits.</b> Commercial lines products often adjust the <b>manual rate</b>, the rate calculated directly from the manual’s tables, by <b>schedule rating</b>: credits and debits for the presence or absence of certain characteristics. Some schedules are fully objective; others leave the choice of credit or debit to the underwriter’s judgment.</li>
+</ul>
+<p>Underwriting criteria used to be subjective judgments, made by an underwriter who looked at the risk, in contrast with objective rating variables. Over time, especially in personal lines, insurers have started to treat new explanatory variables as underwriting criteria and use them to place risks in tiers or companies, so the line between rating and underwriting variables has blurred. Because underwriting guidelines are usually not part of the rating manual, they are not public unless a law requires it, and insurers keep them confidential where they can. Using new variables as underwriting criteria has therefore given some insurers a competitive edge, by making their rating less transparent. Typical underwriting characteristics include:</p>
+<ul>
+<li>Personal car insurance: insurance credit score, homeownership, prior bodily injury limits.</li>
+<li>Homeowners: insurance credit score, prior loss information, age of home.</li>
+<li>Workers compensation: safety programs, number of employees, prior loss information.</li>
+<li>Commercial general liability: insurance credit score, years in business, number of employees.</li>
+<li>Medical malpractice: patient complaint history, years since residency, number of patients a week.</li>
+<li>Commercial car insurance: driver tenure, average driver age, earnings stability.</li>
+</ul>
+<details class="lay ac"><summary><small>Actuarial context</small>Why regulators see the manual</summary><div>
+<p>In the US, insurers file their rates and rating rules with each state’s insurance regulator, and in many states and lines the filing must be approved before it is used. The rating manual is the core of that filing, which is one reason a written manual survives even though premiums are calculated by computer. Whether underwriting guidelines must be filed, and whether a given characteristic may be used at all, depends on the state and the line; Chapter 13 discusses these regulatory constraints.</p></div></details>
+
+<h2 id="s6"><span class="sn">2.6</span>A homeowners rating manual</h2>
+<p>The text illustrates the four components with a fictional insurer, the <b>Wicked Good Insurance Company (WGIC)</b>, starting with homeowners insurance. A homeowners policy covers damage to the house, its contents and other structures, the cost of living elsewhere while it is repaired (loss of use), liability and medical payments; the contract lists the perils covered and the amounts. WGIC writes one home per policy, and the exposure base is one home insured for one year. Its manual has these parts:</p>
+<ul>
+<li><b>Base rate</b>: $500 for all perils combined.</li>
+<li><b>Amount of insurance (AOI)</b>, the cover bought for the house itself and the most WGIC expects to pay to repair or replace it, is a key rating variable. The table runs from $80,000 (relativity 0.56) to $500,000 (1.69) in steps of $15,000, with 0.03 added for each further $15,000; the base is $200,000 (relativity 1.00). Values between table entries are found by straight-line interpolation.</li>
+<li><b>Territory</b>: zip codes are grouped into five territories, with relativities 0.80, 0.90, 1.00 (territory 3, the base), 1.10 and 1.15.</li>
+<li><b>Protection class and construction type</b>, a two-way table. The protection class ranks the local fire protection and water supply from 1 (best) to 10 (worst). Frame (wooden) houses are more exposed than masonry ones to losses such as fire and hail, so their relativities are higher in every class. The base is protection class 1–4, frame.</li>
+<li><b>Underwriting tier</b>: WGIC places each policy in tier A, B, C or D using underwriting characteristics not shown in the manual; relativities 0.80, 0.95, 1.00 and 1.45.</li>
+<li><b>Deductible</b>: $250 (1.00, the base), $500 (0.95), $1,000 (0.85), $5,000 (0.70).</li>
+<li><b>Miscellaneous credits</b>: 20% for a new home, 10% for five claims-free years, 7% for also holding a car or excess liability policy with WGIC. WGIC sets no maximum on the combined discount, though insurers with many discounts often do.</li>
+<li><b>Optional coverages</b>. The basic policy includes $100,000 of liability and $500 of medical cover, written as the <b>split limit</b> $100,000 / $500, and an <b>inside limit</b> of $2,500 for jewelry within the contents cover; each limit applies per event. Higher limits cost extra: jewelry to $5,000 for $35 or $10,000 for $60; liability and medical to $300,000 / $1,000 for $25 or $500,000 / $2,500 for $45.</li>
+<li><b>Expense fee</b>: $50 per policy, for fixed expenses.</li>
+</ul>
+<p>The rating algorithm combines them in a fixed order, rounding to the penny after each step and to the dollar at the end. In full,</p>
+$$\begin{aligned}\text{premium} \;=\;& \text{base rate} \times \text{AOI relativity} \times \text{territory relativity}\\ &\times \text{protection class and construction relativity} \times \text{tier relativity} \times \text{deductible relativity}\\ &\times (1 - \text{new-home discount} - \text{claims-free discount}) \times (1 - \text{multi-policy discount})\\ &+ \text{jewelry charge} + \text{liability and medical charge} + \text{policy fee}.\end{aligned}$$
+<div class="rm-eg"><b>The text’s example</b>A renewing customer has $215,000 of cover (relativity 1.04), lives in territory 4 (1.10), has a frame house in protection class 7 (1.15), is in tier C (1.00) and chose a $1,000 deductible (0.85). The house is new and the customer has been claims-free for five years, but has no second policy with WGIC; they raise jewelry cover to $5,000 ($35) and liability and medical to $300,000 / $1,000 ($25). Then \(\$500 \times 1.04 \times 1.10 \times 1.15 \times 1.00 \times 0.85 \times (1 - 0.20 - 0.10) \times (1 - 0) = \$391.39\), and \(\$391.39 + \$35 + \$25 + \$50 = \$501.39\), so the premium is <b>$501</b>.</div>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 2.2</span><b>WGIC homeowners: the rating algorithm step by step</b><span class="src">Text’s tables</span></div>
+<div data-rfig="hoRate"></div>
+<figcaption>Change any characteristic and follow the running premium down the table. The rate tables are the text’s (its Tables 2.3 to 2.12) and “The text’s example” reproduces its $501. An interpolated amount-of-insurance relativity is rounded to four decimals here; above $500,000 it adds 0.03 for each $15,000, pro rata in between, which is this companion’s reading of the table’s last row.</figcaption></figure>
+
+<details class="lay ac"><summary><small>Actuarial context</small>Per-peril rating and split limits</summary><div>
+<p>WGIC’s plan uses one base rate for all perils, and every relativity applies to it. Many homeowners insurers now use a separate base rate for each major peril (fire, wind, theft, water and so on), with each relativity applied only to the perils it affects: a burglar alarm discount, for example, applies to the theft base rate only. The words “split limit” also mean different things in different lines: a per-person (per-claimant) limit and a per-occurrence limit, or a per-occurrence and an aggregate limit.</p></div></details>
+
+<h2 id="s7"><span class="sn">2.7</span>A medical malpractice rating manual</h2>
+<p>Commercial lines algorithms vary just as much. <b>Medical malpractice</b> insurance is a professional liability policy that protects health-care professionals against malpractice claims. WGIC’s Nurses Professional Liability program has these rating elements; the exposure base is one professional insured for one year.</p>
+<ul>
+<li><b>Base rates</b>: $2,500 a year for an employed nurse and $3,000 for a self-employed one.</li>
+<li><b>Specialty</b>: a lower-risk specialty is cheaper because losses are both less likely and smaller. Psychiatric 0.80, family practice 1.00 (base), pediatrics 1.10, obstetrics 1.30 (the highest exposure), all other specialties 1.05.</li>
+<li><b>Part-time status</b>: by rule, a professional working 20 hours a week or less is part-time and pays 50% of the rate.</li>
+<li><b>Territory</b>: 0.80, 1.00 (base), 1.25 and 1.50 for territories 1 to 4.</li>
+<li><b>Claims-free discount</b>: 15%, for an insured who has been a WGIC policyholder for at least the three consecutive years just before the policy starts, with no more than $5,000 of reported losses in that time.</li>
+<li><b>Schedule rating</b>, applied to the manual rate: a credit of up to 25% for at least 15 hours of approved continuing education in the past 12 months; a debit of up to 25% for licences or scope of practice in high-risk areas such as invasive surgery or pediatric care; a debit of up to 25% for high-risk workplaces such as surgical centres and nursing homes. The total credit or debit is capped at 25%.</li>
+<li><b>Limits</b>, written as per-claim / annual aggregate. The <b>per-claim limit</b> is the most WGIC pays for one claim; the <b>annual aggregate limit</b> is the most it pays for all claims in the policy year. $100K/$300K 0.60, $500K/$1M 0.80, $1M/$3M 1.00 (base), $2M/$4M 1.15. Defense costs can be large in malpractice, so policies say whether ALAE counts towards the limit; WGIC pays them on top of the limit.</li>
+<li><b>Deductible</b> per claim: none, $1,000 (5% credit) or $5,000 (8% credit).</li>
+<li><b>Claims-made factor.</b> WGIC writes <b>claims-made</b> policies, which cover claims by the date they are <i>reported</i> rather than the date the event happened (an <b>occurrence</b> policy). A first claims-made policy covers only claims from events after it starts that are also reported during the year; each renewal covers events back to the original start date. So the first years cost less, by <b>maturity (step) factors</b>: 0.200, 0.400, 0.800, 0.900, 0.950 and 0.975 for years 1 to 6, then 1.000 when mature. <b>Extended reporting coverage</b>, bought for example by a nurse who retires, covers later-reported claims from the covered period; its price is the mature premium times a factor that depends on the years of prior claims-made cover (0.940 for 12 months up to 2.400 for 60). Chapter 16 explains claims-made pricing.</li>
+<li><b>Group credit</b> for practices insuring several nurses on one policy: 0% for one nurse, 5% for 2 to 14, 10% for 15 or more. The premium is calculated nurse by nurse, including the credit, and added up.</li>
+<li><b>Minimum premium</b>: $100 per nurse after all discounts.</li>
+</ul>
+<p>The algorithm multiplies the factors in order, rounding to the penny after each step and to the dollar at the end, and charges the higher of the result and the minimum:</p>
+$$\begin{aligned}\text{premium per nurse} = \max\big(&\text{base rate} \times \text{specialty} \times \text{part-time} \times \text{territory} \times (1 - \text{claims-free discount})\\ &\times (1 \pm \text{schedule rating}) \times \text{limit} \times (1 - \text{deductible credit}) \times \text{claims-made factor}\\ &\times (1 - \text{group credit}),\; \$100\big).\end{aligned}$$
+<div class="rm-eg"><b>The text’s example</b>A practice of five nurses has a quote of $6,500 and adds a psychiatric nurse who is employed, works 15 hours a week (part-time), practises in territory 3, moves from an occurrence policy (so this is a first-year claims-made policy, factor 0.20), and is not yet eligible for the claims-free discount. Five hours of continuing education is too few for a credit; the underwriter applies the 25% procedure debit and the 25% workplace debit, capped at 25% in total. With $1M/$3M limits, a $1,000 deductible and six nurses (5% group credit), \(\$2{,}500 \times 0.80 \times 0.50 \times 1.25 \times 1.25 \times 1.00 \times 0.95 \times 0.20 \times 0.95 = \$282\). That is above the $100 minimum, and the policy premium becomes \(\$6{,}500 + \$282 = \$6{,}782\).</div>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 2.3</span><b>WGIC medical malpractice: one nurse, then the policy</b><span class="src">Text’s tables</span></div>
+<div data-rfig="mmRate"></div>
+<figcaption>Set the nurse’s characteristics and the underwriter’s schedule items; the table follows the algorithm in order. The tables are the text’s (Tables 2.14 to 2.22) and “The text’s example” reproduces its $282 and $6,782. Only the continuing-education credit can be a credit; a nurse needs at least 15 hours to earn it. If adding a nurse moves the policy to another group-credit band, the figure warns that the other nurses’ premiums would change too.</figcaption></figure>
+
+<h2 id="s8"><span class="sn">2.8</span>A US workers compensation rating manual</h2>
+<p><b>Workers compensation</b> insurance pays for employees injured at work, and most US employers must buy it. Because employees’ welfare is at stake, it is heavily regulated in every state, and insurers must report detailed statistics on its losses and premium. The <b>National Council on Compensation Insurance (NCCI)</b> collects these data from insurers and combines them for ratemaking. It is the licensed rating and statistical organisation in most states; some states have their own bureaus or a monopolistic state fund. NCCI gives insurers <b>loss costs</b>: the part of the rate that covers expected future losses and loss adjustment expenses. Each insurer turns them into its own rates by adjusting for its underwriting expenses and for any difference it sees in its own loss potential.</p>
+<p>The result is a rate manual giving each risk’s <b>manual premium</b>. The premium actually collected, the <b>net premium</b>, also reflects premium discounts, individual risk rating such as schedule and experience rating, and expense constants. WGIC writes workers compensation for small employers with 50 employees or fewer, relying on NCCI for loss costs and many rating tables but setting its own expense provision. Its manual has:</p>
+<ul>
+<li><b>Class rates</b>. NCCI recognises over 400 classes, each grouping employers whose employees do similar work and so carry similar risk. For a retirement living centre WGIC’s rates per $100 of payroll are: 8810 clerical 0.49, 8825 food service 2.77, 8824 health care 3.99, 8826 all other employees 3.79. The insurer estimates each class’s payroll for the policy period; each class’s premium is its payroll in hundreds of dollars times its rate, and the sum over classes is the manual premium.</li>
+<li><b>Experience rating</b>. Manual rates are averages for each class, but each employer in a class differs somewhat. Experience rating compares an employer’s own past losses with the losses expected for its classes and moves the premium up or down by an <b>experience modification</b>. It applies only above a minimum premium that NCCI sets, because larger risks have more stable experience, and regulators require it for every eligible employer. WGIC’s small employers are below the threshold. Chapter 15 covers it.</li>
+<li><b>Schedule rating</b>, chosen by the underwriter within ranges: premises ±10%, classification peculiarities ±10%, medical facilities ±5%, safety devices −5% to 0%, employee selection, training and supervision ±10%, management safety organisation ±5%. The total is capped at ±25%, and only policies with at least $1,000 of annual manual premium qualify.</li>
+<li><b>Premium credits</b>, not subject to any maximum: 5% for pre-employment drug screening, 10% for an employee assistance program, 5% for a return-to-work program.</li>
+<li><b>Expense constant</b>: a fixed $150 per policy for expenses common to all policies and not in the manual rate.</li>
+<li><b>Premium discount</b>. Some expenses do not grow in step with premium (a $200,000 payroll does not cost twice as much to administer as a $100,000 one), so insurers give large policies a premium discount. WGIC writes only small policies and gives none.</li>
+<li><b>Minimum premium</b>: $1,500 per policy.</li>
+</ul>
+<p>The algorithm, rounding to the penny after each step and to the dollar at the end, is: the higher of the minimum premium and</p>
+$$\begin{aligned}&\Big(\tfrac{\text{rate}_1 \times \text{payroll}_1}{100} + \tfrac{\text{rate}_2 \times \text{payroll}_2}{100} + \cdots + \tfrac{\text{rate}_N \times \text{payroll}_N}{100}\Big) \times (1 + \text{schedule rating factor})\\ &\times (1 - \text{drug screening credit}) \times (1 - \text{employee assistance credit}) \times (1 - \text{return-to-work credit}) + \text{expense constant},\end{aligned}$$
+<p>where \(N\) is the number of classes; in short, the first bracket is \(\sum_{i=1}^{N} \text{rate}_i \times \text{payroll}_i / 100\).</p>
+<div class="rm-eg"><b>The text’s example</b>A retirement living centre has payrolls of $35,000 clerical, $75,000 food service, $100,000 health care and $25,000 other. Manual premium: \(350 \times 0.49 + 750 \times 2.77 + 1{,}000 \times 3.99 + 250 \times 3.79 = \$171.50 + \$2{,}077.50 + \$3{,}990.00 + \$947.50 = \$7{,}186.50\). The staff are trained in first aid and equipment is on hand, and the premises are clean: the underwriter gives −10% for premises, −2.5% for safety devices and −5% for employees, a 17.5% credit, within the 25% cap, so the factor is \(1 - 0.175 = 0.825\). All employees are drug-tested before hiring (5%). Premium: \(\$7{,}186.50 \times 0.825 \times 0.95 + \$150 = \$5{,}782\), above the $1,500 minimum.</div>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 2.4</span><b>WGIC workers compensation: payroll to premium</b><span class="src">Text’s tables</span></div>
+<div data-rfig="wcRate"></div>
+<figcaption>Set each class’s payroll, the underwriter’s schedule modifications (negative is a credit) and the program credits. The rates, ranges, caps, expense constant and minimum premium are the text’s (Tables 2.23 to 2.29), and “The text’s example” reproduces its $5,782. “A clerical office” shows the minimum premium at work.</figcaption></figure>
+
+<h2 id="summary"><span class="sn">2.9</span>Summary</h2>
+<ul>
+<li>A rating manual helps anyone who needs to understand how a premium is calculated, including agents and regulators. It holds the rules, the rate pages and the rating algorithm; the underwriting guidelines are usually kept separately.</li>
+<li>Rules define the risk and the coverage, explain how to classify a risk, and describe optional coverages (endorsements).</li>
+<li>Rate pages hold the base rates, rating tables and fees. The base rate belongs to a chosen base risk, often the most common or the one marketing prefers, and is not the average rate; moving the base changes the tables but not the premiums.</li>
+<li>The rating algorithm is the exact recipe: the order of the variables, whether each multiplies or adds, maximums and minimums, and rounding.</li>
+<li>Underwriting guidelines decide acceptance, company and tier placement, and schedule credits and debits; they are usually confidential, and the line between rating and underwriting variables has blurred.</li>
+<li>Worked examples: homeowners ($501), medical malpractice ($282 for one nurse, $6,782 for the practice) and US workers compensation ($5,782).</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. In the homeowners example, what would the premium be if the customer also held a car policy with WGIC?</summary><div>The multi-policy credit is a separate multiplier: \(\$391.39 \times (1 - 0.07) = \$363.99\) to the penny, then \(\$363.99 + \$35 + \$25 + \$50 = \$473.99\), so <b>$474</b>. In Figure 2.2, choose “The text’s example” and tick Multi-policy.</div></details>
+<details class="ck"><summary>2. WGIC moves its base deductible from $250 to $500. What are the new base rate and the $1,000 relativity, and what happens to the premium of a $1,000-deductible policy?</summary><div>The new base rate is \(\$500 \times 0.95 = \$475\) and the $1,000 relativity is \(0.85 / 0.95 = 0.8947\). The premium is unchanged: \(\$475 \times 0.8947 = \$425 = \$500 \times 0.85\). Only the presentation changes: a quote now starts at the $500 deductible, and $250 shows as a surcharge of \(1/0.95 - 1 = 5.26\%\). See Figure 2.1.</div></details>
+<details class="ck"><summary>3. In the workers compensation example, the centre also starts an employee assistance program. What is its new premium?</summary><div>Each program credit is a separate multiplier: \(\$7{,}186.50 \times 0.825 = \$5{,}928.86\); \(\times\, 0.95 = \$5{,}632.42\); \(\times\, 0.90 = \$5{,}069.18\); plus the $150 constant gives $5,219.18, so <b>$5,219</b>. In Figure 2.4, choose “The text’s example” and tick Employee assistance.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch1/"><small>&larr; Previous</small><b>Chapter 1 · Introduction</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 3 · Ratemaking Data</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition, May 2016. Casualty Actuarial Society. Chapter 2: the order of ideas, the lists of typical rating variables and underwriting characteristics, and the Wicked Good Insurance Company rating manuals, rating algorithms and worked premiums (Tables 2.1 to 2.29). <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF at casact.org</a>.</li>
+<li>Figure 2.1 (its mix of deductibles), the figures’ step tables and the Under the hood and Actuarial context notes are this site’s own.</li>
+</ul>
+</main>
+</body>
+</html>
