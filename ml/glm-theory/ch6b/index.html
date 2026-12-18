@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 6, part 2: residuals and stability · GLM theory: a companion to CAS Monograph 5 | Satish Thuwal</title>
+<meta name="description" content="Chapter 6, part 2 of a reading companion to CAS Monograph 5: deviance residuals, normal Q-Q plots, randomized quantile residuals, binned working residuals, Cook’s distance, cross validation and the bootstrap, with interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/glm-theory/ch6b/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../book.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../book.js"></script>
+<script defer src="fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">GLM theory</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="on pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav>
+<main class="bk" id="main">
+<p class="kicker">GLM theory · Chapter 6, part 2 of 2 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Model Refinement: residuals and stability</h1>
+<p class="lede">How to check a GLM by looking at what it fails to explain, using deviance residuals, randomized quantile residuals and binned working residuals, and how to tell whether its results would survive small changes in the data: influential records, Cook’s distance, cross validation and the bootstrap.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 6, §6.3–6.4 and the Appendix, of <i>Generalized Linear Models for Insurance Rating</i></b>, CAS Monograph No. 5, Second Edition (2025 revision), by Mark Goldburd, Anand Khare, Dan Tevet and Dmitriy Guller, © Casualty Actuarial Society. Deviance residuals and their normal checks (its Figures 16 and 17), randomized quantile residuals, working residuals with working weights and binning (its Figures 18 to 20 and the Appendix derivation), and the stability checks follow the monograph; the wording, the simulated data and the interactive figures are this site’s own. The original is free to read at casact.org: <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">monograph page</a>, <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF</a>.</p>
+
+<h2 id="s3"><span class="sn">6.3</span>Residual analysis</h2>
+<p>A <b>residual</b> measures how far a record’s actual outcome is from the model’s prediction: how much the model “missed” by. In a GLM, the miss is meant to be the random component of the model (§2.1.1), the part of the outcome driven by things other than the predictors, which the model describes through its assumed distribution. So looking at the residuals is a natural way to check whether the model really captures that randomness, and whether it has left anything predictable behind.</p>
+<p>The simplest is the <b>raw residual</b>, \(y_i - \mu_i\), actual minus predicted. For GLMs two other kinds are much more useful: the <b>deviance residual</b> and the <b>working residual</b>.</p>
+
+<h3 id="s31"><span class="sn">6.3.1</span>Deviance residuals</h3>
+<p>The <b>deviance residual</b> of a record is the square root of its contribution to the unscaled deviance (§6.1.2), given the sign of actual minus predicted:</p>
+$$r_i \;=\; \operatorname{sign}(y_i - \mu_i)\,\sqrt{d_i}, \qquad \text{where } D = d_1 + d_2 + \cdots + d_n = \sum_{i=1}^{n} d_i .$$
+<p>So \(r_i\) is negative where the actual is below the prediction and positive where it is above, and the squares of all the residuals add up to the unscaled deviance. For a gamma model, \(d_i = 2[-\ln(y_i/\mu_i) + (y_i - \mu_i)/\mu_i]\). For example, with a prediction of 10, an actual of 20 gives \(d = 2(-\ln 2 + 1) = 0.6137\) and \(r = +0.7834\), while an actual of 5 gives \(d = 2(\ln 2 - 0.5) = 0.3863\) and \(r = -0.6215\). Doubling and halving are not treated alike, because a gamma variable is right-skewed: large outcomes are more expected than small ones. Intuitively, the deviance residual is the residual adjusted for the shape of the assumed distribution, so that it is approximately <b>normal</b> if that distribution is correct. In a well-fitted model, deviance residuals should:</p>
+<ul>
+<li><b>Follow no predictable pattern.</b> Residuals are meant to be the unpredictable part of the data. If some way to predict them can be found, the model has left predictive power on the table and can probably be improved.</li>
+<li><b>Be normally distributed, with constant variance.</b> Raw residuals are not expected to be normal (unless the distribution is normal), and their variance depends on the predicted mean through \(\operatorname{Var}(y) = \phi V(\mu)\) (§2.2). Deviance residuals have been adjusted for the distribution’s shape, so they should be normal with the same variance everywhere, a property called <b>homoscedasticity</b>. Clear departures from normality or homoscedasticity suggest the distribution is wrong.</li>
+</ul>
+<p>Two plots check normality. A <b>histogram</b> of the deviance residuals with the best-fitting normal curve on top should match it. A <b>normal Q-Q plot</b> (quantile-quantile plot) puts, for each point, the theoretical normal quantile on the x-axis and the matching quantile of the residuals on the y-axis; if the residuals are normal, the points lie on a straight line, drawn through the 25th and 75th percentiles for reference. In the monograph’s severity example, a gamma model’s residuals are right-skewed against the normal curve, and in the Q-Q plot the points at both ends lie above the line, the right-most ones far above it: many more large residuals than a normal distribution has. The data are more skewed than a gamma allows. Refitting with the inverse Gaussian, which assumes more skewness (§2.7.1), brings the histogram close to the curve and the Q-Q points close to the line. Figure 6.4 repeats the experiment on simulated data, where the true distribution is known.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 6.4</span><b>Do the deviance residuals look normal?</b></div>
+<div data-fig="devres"></div>
+<figcaption>Simulated claim sizes with one rating variable, drawn either from a gamma distribution or from a more skewed inverse Gaussian one with the same mean and the same coefficient of variation at the mean. Each preset fits a gamma or inverse Gaussian GLM with a log link in your browser and plots its deviance residuals: a histogram with the best normal curve, and a normal Q-Q plot. Start with the right model, then fit a gamma to the more skewed data, then the inverse Gaussian, then the inverse Gaussian to gamma data.</figcaption></figure>
+
+<p><b>Discrete distributions.</b> For a discrete distribution, such as the Poisson or negative binomial, or one with a point mass, such as the Tweedie with its mass at zero, deviance residuals will usually not look normal even when the model is right. They allow for the distribution’s shape but not for its discreteness: the many records with the same outcome (no claims, say) get almost the same residual, so the residuals clump into tight groups. That makes deviance residuals of little use for judging such distributions. Two remedies:</p>
+<ul>
+<li><b>Randomized quantile residuals</b> (Dunn and Smyth, 1996). Each record’s outcome occupies a range of cumulative probability under the model: for a claim count \(y\), from \(F(y - 1)\) to \(F(y)\), where \(F\) is the model’s cumulative distribution function. Draw a value \(u_i\) at random within that range, and turn it into a normal quantile, \(r_i = \Phi^{-1}(u_i)\), where \(\Phi\) is the standard normal cumulative distribution. If the model is right, these residuals are exactly normal. (In R they come from the <code>qresiduals()</code> function of the statmod package. They need a fully specified distribution, so they work for a true Poisson, with \(\phi = 1\), but not for the overdispersed Poisson, which limits their use with insurance data.)</li>
+<li><b>Binned working residuals</b>, the subject of the next section.</li>
+</ul>
+<p>Where discrete data are highly <b>aggregated</b>, for example each record holding the claims of many risks, the target takes many different values, the distribution loses most of its discreteness and behaves almost like a continuous one, and deviance residuals become useful again.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 6.5</span><b>Residuals for claim counts</b></div>
+<div data-fig="discrete"></div>
+<figcaption>Simulated claim counts from a Poisson distribution with two rating variables, fitted with the correct Poisson GLM. Compare the deviance residuals of single-policy records, randomized quantile residuals of the same records, and deviance residuals when each record sums 200 policies. The model is right in every case; only the residuals change.</figcaption></figure>
+
+<h3 id="s32"><span class="sn">6.3.2</span>Working residuals</h3>
+<p>Most GLM software fits the model with <b>iteratively reweighted least squares</b> (IRLS): a sequence of weighted least-squares fits, each using weights and an adjusted target computed from the previous step’s predictions, repeated until the coefficients stop changing. The <b>working residuals</b> are quantities used in that process. They are defined as</p>
+$$wr_i \;=\; (y_i - \mu_i)\,g'(\mu_i),$$
+<p>where \(g'\) is the derivative of the link function (§5.4.1 used the same quantity inside the partial residual). For a log link, \(g'(\mu) = 1/\mu\), so</p>
+$$wr_i \;=\; \frac{y_i - \mu_i}{\mu_i},$$
+<p>the miss as a proportion of the prediction. For a logistic model (§2.8), \(g(\mu) = \ln\frac{\mu}{1 - \mu}\) has derivative \(\frac{1}{\mu(1 - \mu)}\), so</p>
+$$wr_i \;=\; \frac{y_i - \mu_i}{\mu_i\,(1 - \mu_i)}.$$
+<p>Their main advantage is for <b>graphical</b> checks. A predictable pattern in the residuals means the model can be improved, and plots are a good way to find one. But insurance models have thousands or millions of records and a highly skewed target, and patterns are hard to see in a dense cloud of skewed individual residuals, even when the model is badly wrong. So the residuals must be <b>binned</b> first: grouped by similar values of the plot’s x-axis, with both the x-values and the residuals averaged within each group. Binning averages away the volume and the skewness and leaves the signal. Working residuals can be averaged in a way that keeps the properties residuals should have: for a well-fitted model they are <b>unbiased</b> (no pattern in the mean) and <b>homoscedastic</b> (no pattern in the variance).</p>
+<p>To do that, the bins are formed so that each has (roughly) the same total of <b>working weights</b>, defined as</p>
+$$ww_i \;=\; \frac{w_i}{V(\mu_i)\,\bigl[g'(\mu_i)\bigr]^2},$$
+<p>where \(w_i\) is the record’s weight (§2.5) and \(V\) the variance function (§2.2). For common model forms this simplifies:</p>
+<div class="tw"><table style="max-width:520px"><thead><tr><th>Distribution</th><th>Link</th><th>Working weight</th></tr></thead><tbody>
+<tr><td style="text-align:left">Poisson</td><td style="text-align:left">log</td><td>\(w_i\,\mu_i\)</td></tr>
+<tr><td style="text-align:left">gamma</td><td style="text-align:left">log</td><td>\(w_i\)</td></tr>
+<tr><td style="text-align:left">Tweedie (power \(p\))</td><td style="text-align:left">log</td><td>\(w_i\,\mu_i^{\,2-p}\)</td></tr>
+<tr><td style="text-align:left">binomial</td><td style="text-align:left">logit</td><td>\(w_i\,\mu_i(1 - \mu_i)\)</td></tr>
+</tbody></table></div>
+<p>For the Poisson, for example, \(V(\mu) = \mu\) and \(g'(\mu) = 1/\mu\), so \(ww = w/(\mu \times 1/\mu^2) = w\mu\). The <b>binned working residual</b> of bin \(b\) is the working-weighted average of the working residuals in it:</p>
+$$br_b \;=\; \frac{wr_{1}\,ww_{1} + wr_{2}\,ww_{2} + \cdots}{ww_{1} + ww_{2} + \cdots} \;=\; \frac{\sum_{i \in b} wr_i\,ww_i}{\sum_{i \in b} ww_i},$$
+<p>the sums running over the records in the bin. If the binned residuals can be sorted in some way, along some dimension of the data, so that they look predictably biased or “fan out”, the model has a flaw. Three useful plots:</p>
+<ul>
+<li><b>Over the linear predictor.</b> This can reveal <b>miscalibration</b>: parts of the range of predictions where the model systematically over- or under-predicts. In the monograph’s two examples, with 100 bins each, the good model gives a patternless cloud; the other is below zero at the left (over-predicting), above zero in part of the middle and below zero again at the right, perhaps a missed non-linear effect that plots over the predictors would locate.</li>
+<li><b>Over a predictor.</b> Partial residual plots (§5.4.1) are the main tool while building, but residuals over each predictor can still show a non-linear effect that was missed or badly handled. The monograph’s example shows a clear bend over a “Variable X”, which disappears once a hinge function is added.</li>
+<li><b>Over the weight</b> (or over a variable that might be a good weight). In the monograph’s example of residuals over exposure, a model without a weight shows a fan: low-exposure records vary much more than high-exposure ones, as §2.5 explains they should. With exposure as the weight, the model already expects that, and the cloud is homoscedastic.</li>
+</ul>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 6.6</span><b>Binned working residuals</b></div>
+<div data-fig="working"></div>
+<figcaption>Simulated Poisson claim frequencies. For the first two plots, 200,000 policies whose true effect of variable X rises to X = 2 and then falls; the models enter X as a straight line or with a hinge at 2. For the third, 5,000 records with exposures from 1 to 6,000 car-years (shown on a log scale), the target being claim frequency, fitted without a weight or with exposure as the weight. The bins have equal total working weight; the shaded band is ±2 standard deviations of a bin’s residual if the model is right, from the formula shown. Start with the straight line over the linear predictor, then over X, then switch to the hinge; then look at exposure.</figcaption></figure>
+
+<details class="lay uh"><summary><small>Under the hood</small>Why binned working residuals have mean 0 and constant variance</summary><div>
+<p>This is the monograph’s Appendix. For a correctly specified model, \(E(y_i) = \mu_i\) and \(\operatorname{Var}(y_i) = \phi V(\mu_i)/w_i\). Put the records into \(m\) bins with equal sums of working weights, \(\sum_{i \in b} ww_i = k\) for every bin, so that the total is \(\sum_{i=1}^{n} ww_i = \text{SWW} = mk\), and \(k = \text{SWW}/m\).</p>
+<p><b>Mean.</b> Each product \(wr_i\,ww_i = (y_i - \mu_i)\,g'(\mu_i) \times \frac{w_i}{V(\mu_i)[g'(\mu_i)]^2} = \frac{w_i (y_i - \mu_i)}{V(\mu_i)\,g'(\mu_i)}\) has expected value 0, because \(E(y_i - \mu_i) = 0\). So \(E(br_b) = \frac{1}{k}\sum_{i \in b} E(wr_i\,ww_i) = 0\).</p>
+<p><b>Variance.</b> Assuming independent records, \(\operatorname{Var}(br_b) = \frac{1}{k^2}\sum_{i \in b}\operatorname{Var}(wr_i\,ww_i)\), and</p>
+$$\operatorname{Var}(wr_i\,ww_i) = \frac{w_i^2}{V(\mu_i)^2[g'(\mu_i)]^2}\operatorname{Var}(y_i) = \frac{w_i^2}{V(\mu_i)^2[g'(\mu_i)]^2}\cdot\frac{\phi V(\mu_i)}{w_i} = \phi\,\frac{w_i}{V(\mu_i)[g'(\mu_i)]^2} = \phi\,ww_i .$$
+<p>So \(\operatorname{Var}(br_b) = \frac{\phi}{k^2}\sum_{i \in b} ww_i = \frac{\phi k}{k^2} = \frac{\phi}{k} = \frac{\phi\,m}{\text{SWW}}\), the same for every bin. A good rule of thumb is to choose the number of bins \(m\) so that \(\operatorname{Var}(br_b) \le 0.01\), a standard deviation of at most 0.1. Figure 6.6’s band uses this formula with the model’s estimate of \(\phi\). The derivation also shows why the bins must have equal working weight: bins with unequal totals would have unequal variances, and a fan would appear even for a good model.</p></div></details>
+
+<h2 id="s4"><span class="sn">6.4</span>Assessing model stability</h2>
+<p>Model <b>stability</b> is how sensitive the model is to changes in the data it was built on. We rely on past experience predicting the future, so small changes in the past should not cause large changes in what we predict. The classic failure is one unusually large loss in a class with few members. A model on all the data may say, with high confidence, that the class is very risky; drop that one loss and the model may say, with the same confidence, that the class is very safe. The model is not stable for that class, and its indication there may not deserve full weight.</p>
+<p>Such a loss is an <b>influential record</b>: removing it changes the results substantially. Influential records tend to be heavily weighted outliers. Measuring their effect is a direct way to assess stability, and the usual measure, available in most statistical packages, is <b>Cook’s distance</b>. Sort the records by Cook’s distance, largest first, to find those with the most influence. If refitting without a few of the most influential records changes some coefficients a lot, consider whether those records, or the estimates they drive, deserve full weight.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 6.7</span><b>One large loss in a thin class</b></div>
+<div data-fig="influence"></div>
+<figcaption>Simulated claim sizes (gamma, dispersion 1.5) in three classes: A with 1,500 claims (the base), B with 1,000 and true relativity 1.2, and C with only 30 and true relativity 1.0, plus optionally one loss of 400 (thousand), about 40 times a typical claim, in class C. The table lists the most influential records by Cook’s distance; the chart gives the relativities with 95% intervals before and after removing the chosen number of them. Start without the large loss, add it, then remove the most influential record.</figcaption></figure>
+
+<details class="lay uh"><summary><small>Under the hood</small>Cook’s distance for a GLM</summary><div>
+<p>For record \(i\), Cook’s distance is</p>
+$$D_i \;=\; \frac{r_{P,i}^2}{p\,\hat\phi}\cdot\frac{h_i}{(1 - h_i)^2},$$
+<p>where \(p\) is the number of parameters, \(r_{P,i} = \sqrt{w_i}\,(y_i - \mu_i)/\sqrt{V(\mu_i)}\) is the <b>Pearson residual</b>, and \(h_i\) is the record’s <b>leverage</b>, the \(i\)-th diagonal element of the hat matrix \(W^{1/2}X(X^{\mathsf T}WX)^{-1}X^{\mathsf T}W^{1/2}\), \(W\) being the diagonal matrix of working weights. Leverage measures how much the record’s own outcome pulls on its own fitted value; it is large for records with unusual predictor values or, with categorical predictors, in thin levels. For a gamma model with a log link (working weights all 1) and one categorical variable, \(h_i = 1/n_c\), one over the number of records in the record’s class. So a big miss in a class of 31 claims has leverage \(1/31 = 0.032\), against \(1/1{,}500\) in class A: the same miss is roughly fifty times as influential there. \(D_i\) approximates how far all the fitted values would move, in standardized units, if record \(i\) were deleted. Figure 6.7 uses this formula.</p></div></details>
+
+<p>A second check is <b>cross validation</b> (§4.3.4). There it was a way to measure performance out of sample; but the coefficients estimated on each fold also show stability. A stable model gives similar results on the different subsets of the data.</p>
+<p>A third is the <b>bootstrap</b>. Draw a new data set of the same size by sampling records from the original <em>with replacement</em>, so some records appear twice or more and others not at all, and refit the model. Repeating this many times shows how much each coefficient varies, and gives empirical statistics for it: mean, variance, confidence intervals. Many modellers prefer bootstrapped confidence intervals to the ones GLM software computes, because the bootstrap does not rely on the assumed distribution being exactly right.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 6.8</span><b>The bootstrap, with and without the large loss</b></div>
+<div data-fig="bootstrap"></div>
+<figcaption>The data of Figure 6.7. Each bootstrap sample draws the same number of records with replacement, and the model is refitted; the histogram shows the log of class C’s relativity across the samples. The table compares the GLM’s 95% interval, from its standard error, with the bootstrap’s percentile interval (the 2.5th to the 97.5th percentile of the samples). Start without the large loss, then add it.</figcaption></figure>
+
+<details class="lay ac"><summary><small>Actuarial context</small>Large losses, thin classes and credibility</summary><div>
+<p>In ratemaking a single large loss in a thin class is usually dealt with before it reaches the model: losses are capped at a large-loss threshold and the excess spread over all risks (§5.1.3), and catastrophe losses are removed and loaded separately. A stability check catches what remains. When an estimate rests on little data, actuaries traditionally blend it with a more stable complement, such as the current factor or a neighbouring class, through credibility weighting (§2.10 and Chapter 10 discuss how GLMs relate to credibility). Bootstrapped intervals are also a convenient way to show stakeholders how uncertain a proposed factor is, without asking them to accept the model’s distributional assumptions.</p></div></details>
+
+<h3>What to take from this part</h3>
+<ul>
+<li>Deviance residuals, \(\operatorname{sign}(y - \mu)\sqrt{d_i}\), should be patternless, normal and homoscedastic. Histograms and normal Q-Q plots check normality; skew in them points to the wrong distribution.</li>
+<li>For discrete outcomes deviance residuals clump even under the right model. Use randomized quantile residuals (true Poisson only), binned working residuals, or aggregated data.</li>
+<li>Working residuals \((y - \mu)g'(\mu)\), binned into groups of equal working weight \(w/(V(\mu)[g'(\mu)]^2)\), have mean 0 and variance \(\phi m/\text{SWW}\) in a good model. Plot them over the linear predictor, each predictor and the weight; a bend or a fan is a flaw.</li>
+<li>Stability: find influential records with Cook’s distance and refit without them; compare coefficients across cross-validation folds; bootstrap to see how much each estimate varies.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. Show that the working weight of a Poisson model with a log link is \(w\mu\), and of a gamma model with a log link is \(w\).</summary><div>\(ww = w/(V(\mu)[g'(\mu)]^2)\) with \(g'(\mu) = 1/\mu\). Poisson: \(V(\mu) = \mu\), so \(ww = w/(\mu \cdot \mu^{-2}) = w\mu\). Gamma: \(V(\mu) = \mu^2\), so \(ww = w/(\mu^2 \cdot \mu^{-2}) = w\). That is why the gamma bins in Figure 5.6 simply had equal numbers of claims, while Poisson bins have equal expected claim counts.</div></details>
+<details class="ck"><summary>2. A model has \(\hat\phi = 1.2\) and a total working weight of 50,000. With 100 bins, what is the variance of a binned working residual, and how many bins does the rule of thumb allow?</summary><div>\(\operatorname{Var}(br_b) = \phi m/\text{SWW} = 1.2 \times 100/50{,}000 = 0.0024\), a standard deviation of 0.049. The rule \(\phi m/\text{SWW} \le 0.01\) allows up to \(m = 0.01 \times 50{,}000/1.2 = 416\) bins.</div></details>
+<details class="ck"><summary>3. In Figure 6.7, why does the large loss have so much more influence than an equally large miss would have in class A?</summary><div>Cook’s distance multiplies the squared Pearson residual by \(h/(1 - h)^2\). In class C, \(h = 1/31\); in class A, \(h = 1/1{,}500\), so \(h/(1 - h)^2\) is about 50 times larger in C. The same loss also moves C’s average far more, because it is 1 of 31 claims instead of 1 of 1,500. A thin class cannot absorb an outlier, which is why the bootstrap in Figure 6.8 becomes lumpy.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch6/"><small>&larr; Previous</small><b>Chapter 6, part 1 · Measuring fit and comparing models</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 7 · Model validation and selection</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Goldburd, M., Khare, A., Tevet, D. and Guller, D. <i>Generalized Linear Models for Insurance Rating</i>, CAS Monograph Series No. 5, Second Edition (2025 revision). Casualty Actuarial Society. Chapter 6, §6.3–6.4 and the Appendix: deviance residuals and their histogram and Q-Q checks (Figures 16 and 17), discrete distributions and randomized quantile residuals (footnote 13), working residuals, working weights and binning (Figures 18 to 20), the mean and variance of binned working residuals (Appendix), influential records, Cook’s distance, cross validation and bootstrapping. <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">Monograph page</a> and <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF of the 2025 revision</a> at casact.org.</li>
+<li>Dunn, P. K. and Smyth, G. K. (1996). Randomized quantile residuals. <i>Journal of Computational and Graphical Statistics</i> 5(3), 236–244. Cited by the monograph.</li>
+<li>Klinker, F. (2011). GLM invariants. <i>Casualty Actuarial Society E-Forum</i>, Summer 2011. Cited by the monograph’s Appendix: the weighted working residuals sum to zero over the training data and over any level of a categorical variable.</li>
+<li>Cook, R. D. (1977). Detection of influential observation in linear regression. <i>Technometrics</i> 19(1), 15–18.</li>
+<li>Figures 6.4 to 6.8 use this site’s own simulated data; the monograph’s plots come from its own data sets, which are not published.</li>
+</ul>
+</main>
+</body>
+</html>
