@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 2, part 3: distributions, logistic regression and limits · GLM theory: a companion to CAS Monograph 5 | Satish Thuwal</title>
+<meta name="description" content="Chapter 2, part 3 of a reading companion to CAS Monograph 5: gamma, inverse Gaussian, Poisson, negative binomial and Tweedie distributions, logistic regression, correlation and aliasing, and the limits of GLMs, with interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/glm-theory/ch2c/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../book.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../book.js"></script>
+<script defer src="fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">GLM theory</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="on pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">GLM theory · Chapter 2, part 3 of 3 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Overview of Technical Foundations: distributions, logistic regression and limits</h1>
+<p class="lede">Which distribution to choose for severity, frequency and pure premium; how a GLM predicts a yes-or-no outcome; what goes wrong when predictors are strongly related; and two limits of every GLM that a rating actuary has to work around.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 2, §2.7–2.10, of <i>Generalized Linear Models for Insurance Rating</i></b>, CAS Monograph No. 5, Second Edition (2025 revision), by Mark Goldburd, Anand Khare, Dan Tevet and Dmitriy Guller, © Casualty Actuarial Society. The order of ideas, the gamma and inverse Gaussian comparison of its Figures 3 and 4, the Tweedie relations of its Equations 5 to 9 and Figure 5, the logit of Figure 6 and the territory example of §2.10 follow the monograph; the wording, the extra worked numbers and the interactive figures are this site’s own. The original is free to read at casact.org: <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">monograph page</a>, <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF</a>.</p>
+
+<h2 id="s7"><span class="sn">2.7</span>An inventory of distributions</h2>
+<p>Part 1 (§2.2) showed that every distribution in the exponential family has mean \(\mu\) and variance \(\phi V(\mu)\): a dispersion parameter \(\phi\), the same for every record, times a variance function \(V(\mu)\) that sets how the spread grows with the mean. Choosing the distribution is mostly choosing \(V(\mu)\), and the right choice depends on what we are predicting. This section goes through the usual choices for the three classic insurance targets: <b>severity</b> (the average cost of a claim), <b>frequency</b> (claims per unit of exposure) and <b>pure premium</b> (losses per unit of exposure, frequency and severity together).</p>
+
+<h3 id="s71"><span class="sn">2.7.1</span>Distributions for severity</h3>
+<p>Claim sizes have three features: they are never negative, most are small to moderate, and a few are very large. A histogram of claim sizes therefore has a hump near the low end and a long tail to the right. A distribution with that shape is called <b>right-skewed</b>.</p>
+<p><b>Gamma.</b> The gamma distribution is right-skewed, bounded below by zero, with a peak and a long right tail. It is the most widely used distribution for severity models. Its variance function is</p>
+$$V(\mu) \;=\; \mu^2, \qquad \operatorname{Var}[y] \;=\; \phi\,\mu^2,$$
+<p>so the variance is proportional to the <em>square</em> of the mean. Take the standard deviation, the square root of the variance: \(\sqrt{\phi\mu^2} = \sqrt{\phi} \times \mu\). It grows in proportion to the mean, so the ratio of standard deviation to mean, the <b>coefficient of variation</b> (CV), is \(\sqrt{\phi}\) for every claim. For example, with \(\phi = 0.25\) the CV is \(\sqrt{0.25} = 0.5\): a claim type expected to cost $2,000 has standard deviation $1,000, and one expected to cost $20,000 has standard deviation $10,000. That is what we expect of severity: claims that cost more on average also vary more in dollars. And it is how a GLM, which must use one \(\phi\) for every record, still gives each record its own variance.</p>
+<p>This is why \(\phi\) alone does not tell you the spread. A gamma with \(\mu = 1, \phi = 0.25\) has variance \(0.25 \times 1^2 = 0.25\); a gamma with \(\mu = 5\) and the same \(\phi\) has variance \(0.25 \times 5^2 = 6.25\), twenty-five times larger.</p>
+<p><b>Inverse Gaussian.</b> The inverse Gaussian is also right-skewed with a lower bound of zero, but compared with a gamma of the same mean and variance it has a sharper peak and a fatter tail. It suits lines where claim sizes are expected to be more extremely skewed. Its variance function rises faster:</p>
+$$V(\mu) \;=\; \mu^3, \qquad \operatorname{Var}[y] \;=\; \phi\,\mu^3.$$
+<p>Because \(\mu^3\) is so much larger than \(\mu^2\) for large means, an inverse Gaussian fitted to the same data will have a much smaller \(\phi\). To give the same variance as a gamma with dispersion \(\phi_{\text{gamma}}\), we need \(\phi_{\text{IG}}\,\mu^3 = \phi_{\text{gamma}}\,\mu^2\), that is</p>
+$$\phi_{\text{IG}} \;=\; \frac{\phi_{\text{gamma}}}{\mu}.$$
+<p>At \(\mu = 5\) and \(\phi_{\text{gamma}} = 0.25\) this gives \(\phi_{\text{IG}} = 0.25/5 = 0.05\), and both variances are \(0.25 \times 5^2 = 0.05 \times 5^3 = 6.25\): the pair of curves the monograph compares in its Figure 4. Figure 2.9 lets you compare any pair. Chapter 5 (§5.2) returns to choosing between them on real data.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 2.9</span><b>Gamma and inverse Gaussian with the same mean and variance</b></div>
+<div data-fig="severity"></div>
+<figcaption>The green curve is the inverse Gaussian, the dashed slate curve a gamma with the same mean \(\mu\) and the same variance \(\phi_{\text{gamma}}\mu^2\) (so \(\phi_{\text{IG}} = \phi_{\text{gamma}}/\mu\)). The table gives each one’s \(\phi\), variance, peak height and the probability of a claim more than four times the mean. Start with \(\mu = 1, \phi = 1\) (the gamma is then an exponential curve, highest at zero), then the monograph’s \(\mu = 5, \phi = 0.25\).</figcaption></figure>
+
+<h3 id="s72"><span class="sn">2.7.2</span>Distributions for frequency</h3>
+<p><b>Poisson.</b> The Poisson distribution describes the number of events in a fixed period when events happen independently at a steady rate, and it is the standard distribution for claim counts. A true Poisson can only take whole values 0, 1, 2, …, but inside a GLM it is allowed to take fractional values too. That matters because claim frequency is a count divided by exposure (for instance 1 claim ÷ 0.5 car-years = 2.0, or 1 ÷ 0.8 = 1.25), which is rarely a whole number. When the target is a frequency, the weight is usually set to the denominator, the exposure (§2.5 and §2.6).</p>
+<p>Its variance function is \(V(\mu) = \mu\): the variance rises in a straight line with the mean. For a true Poisson \(\phi = 1\), so the variance <em>equals</em> the mean:</p>
+$$\operatorname{Var}[y] \;=\; \phi\,\mu \;=\; 1 \times \mu \;=\; \mu.$$
+<p><b>Overdispersion.</b> Real claim counts usually have a variance <em>larger</em> than the mean. This is called <b>overdispersion</b>, and it comes from two sources of randomness stacked together. The first is the Poisson randomness of claims for a driver whose true rate is known. The second is that the true rates themselves differ between drivers in ways the model does not capture: two drivers who look identical to the model, same age, same car, same territory, are not equally risky. Finding those differences is the whole point of the model, but no model finds all of them, so some variation in \(\mu\) between risks is always left over, and it adds to the variance.</p>
+<p><b>Overdispersed Poisson (ODP).</b> The simplest fix keeps \(V(\mu) = \mu\) but lets \(\phi\) take any positive value instead of being fixed at 1: \(\operatorname{Var}[y] = \phi\mu\) with, say, \(\phi = 1.6\). The ODP and the Poisson give exactly the same coefficients and so the same predictions; only the standard errors and p-values change, each standard error being multiplied by \(\sqrt{\phi}\). Using the plain Poisson on overdispersed data understates the variance and makes predictors look more significant than they are, so for frequency models the ODP is the recommended form.</p>
+<p><b>Negative binomial.</b> A second fix models the varying risk level directly. Treat each risk’s Poisson mean as itself random, drawn from a gamma distribution:</p>
+$$y \sim \text{Poisson}(\text{mean} = \theta), \qquad \theta \sim \text{gamma}.$$
+<p>In words: given its true rate \(\theta\), a risk’s claim count is Poisson; and \(\theta\) varies from risk to risk following a gamma distribution. (This \(\theta\) is a random rate, not the gamma scale parameter met in §2.7.3.) The claim count of a risk chosen at random then follows a <b>negative binomial</b> distribution. Its \(\phi\) is fixed at 1, but it has an extra parameter \(\kappa\) (kappa), the <b>overdispersion parameter</b>, which measures how much the true rates vary. Its variance function is</p>
+$$V(\mu) \;=\; \mu\,(1 + \kappa\mu) \;=\; \mu + \kappa\mu^2.$$
+<p>Because \(\phi = 1\), this is the whole variance. The first term \(\mu\) is the Poisson part; the second, \(\kappa\mu^2\), is the extra from the varying rates. For example, with \(\mu = 1.5\) and \(\kappa = 0.5\) the variance is \(1.5 \times (1 + 0.5 \times 1.5) = 1.5 \times 1.75 = 2.625\), which is 1.75 times the mean. As \(\kappa\) goes to zero the extra term vanishes and the negative binomial becomes the Poisson. Note the difference from the ODP: the ODP inflates the variance by the same ratio \(\phi\) for every risk, while the negative binomial’s ratio of variance to mean, \(1 + \kappa\mu\), is larger for risks with higher expected frequency.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 2.10</span><b>Poisson and negative binomial claim counts with the same mean</b></div>
+<div data-fig="overdisp"></div>
+<figcaption>Bars give the probability of 0, 1, 2, … claims under a Poisson (slate) and a negative binomial (green) with the same mean \(\mu\). Start with \(\kappa = 0\), where the two are identical; then raise \(\kappa\) and watch probability move to zero claims and to many claims while the mean stays fixed.</figcaption></figure>
+
+<details class="lay uh"><summary><small>Under the hood</small>Where the negative binomial variance comes from</summary><div>
+<p>Let the rate \(\theta\) have mean \(\mu\) and variance \(\kappa\mu^2\) (a gamma distribution with shape \(1/\kappa\) and scale \(\kappa\mu\)). Two standard rules give the mean and variance of \(y\) by first fixing \(\theta\) and then averaging over it. The mean: \(\operatorname{E}[y] = \operatorname{E}\big[\operatorname{E}[y \mid \theta]\big] = \operatorname{E}[\theta] = \mu\). The variance (the law of total variance) is the average of the variance given \(\theta\), plus the variance of the mean given \(\theta\):</p>
+$$\operatorname{Var}[y] \;=\; \operatorname{E}\big[\operatorname{Var}[y\mid\theta]\big] + \operatorname{Var}\big[\operatorname{E}[y\mid\theta]\big] \;=\; \operatorname{E}[\theta] + \operatorname{Var}[\theta] \;=\; \mu + \kappa\mu^2,$$
+<p>using that a Poisson’s variance equals its mean, \(\operatorname{Var}[y \mid \theta] = \theta\). The first term is pure Poisson noise; the second is the spread of the true rates. With \(\kappa\) known, the negative binomial is a member of the exponential family and fits in a GLM like the others; in practice \(\kappa\) is estimated alongside the coefficients.</p></div></details>
+
+<details class="lay ac"><summary><small>Actuarial context</small>Overdispersion in practice</summary><div>
+<p>Overdispersion is the normal state of insurance count data, and its main cause, risk differences the rating plan does not capture, is the same idea that underlies experience rating and bonus–malus systems: past claims tell you something about a risk’s true rate beyond its rating variables. The gamma mixing behind the negative binomial is the classic model of that heterogeneity. The overdispersed Poisson also appears in reserving: a cross-classified ODP model for incremental paid losses by accident year and development year gives the same reserve estimates as the chain-ladder method (Renshaw and Verrall, 1998), which is why it is widely used for stochastic reserving.</p></div></details>
+
+<h3 id="s73"><span class="sn">2.7.3</span>A distribution for pure premium: the Tweedie</h3>
+<p>Modelling pure premium or loss ratio record by record is hard because the outcome has two features at once. Most policies have no loss at all, so the outcome is exactly zero most of the time. The policies that do have a loss have amounts that are highly skewed. A distribution for this needs a lump of probability sitting exactly at zero (a <b>point mass</b>) plus a right-skewed spread over positive values. Neither the Poisson nor the gamma does both. The <b>Tweedie</b> distribution does.</p>
+<p>Besides \(\mu\) and \(\phi\) the Tweedie has a third parameter \(p\), the <b>power parameter</b>, and its variance function is</p>
+$$V(\mu) \;=\; \mu^{p}.$$
+<p>\(p\) can be any real number except those strictly between 0 and 1 (0 and 1 themselves are allowed). Several familiar distributions are Tweedies with particular powers:</p>
+<ul>
+<li>\(p = 0\): \(V(\mu) = \mu^0 = 1\), the normal distribution;</li>
+<li>\(p = 1\): \(V(\mu) = \mu\), the Poisson;</li>
+<li>\(p = 2\): \(V(\mu) = \mu^2\), the gamma;</li>
+<li>\(p = 3\): \(V(\mu) = \mu^3\), the inverse Gaussian.</li>
+</ul>
+<p>So the Tweedie also gives severity models a continuum between the gamma and the inverse Gaussian, with \(p\) between 2 and 3. But the range that matters most is \(1 &lt; p &lt; 2\), between the Poisson (frequency) and the gamma (severity). There the Tweedie combines the two, which is just what pure premium needs. From here on, “Tweedie” means a Tweedie with \(p\) in that range.</p>
+<p><b>A Poisson sum of gammas.</b> Suppose a policy’s number of claims is Poisson, and each claim’s size is gamma, independently of the others. The policy’s total loss is the sum of a random number of random amounts: zero if there are no claims, one gamma amount if there is one claim, the sum of two if there are two, and so on. That total follows a Tweedie distribution. This is called a <b>compound Poisson–gamma</b> distribution.</p>
+<p>The Tweedie’s parameters are tied to those of its two parts. Write the Poisson mean as \(\lambda\) (lambda), the expected number of claims. Write the gamma in its traditional form, with a <b>shape</b> \(\alpha\) (alpha) and a <b>scale</b> \(\theta\) (theta); the symbol \(\mu\) is kept for the Tweedie mean. The gamma’s mean, the expected size of one claim, and its coefficient of variation are</p>
+$$\operatorname{E}[\text{claim size}] \;=\; \alpha\,\theta, \qquad \text{CV} \;=\; \frac{1}{\sqrt{\alpha}}.$$
+<p>The Tweedie mean is the expected number of claims times the expected size of a claim, frequency times severity:</p>
+$$\mu \;=\; \lambda \times \alpha\,\theta.$$
+<p>The power depends only on the gamma shape:</p>
+$$p \;=\; \frac{\alpha + 2}{\alpha + 1},$$
+<p>and the dispersion parameter is</p>
+$$\phi \;=\; \frac{\lambda^{\,1-p}\,(\alpha\theta)^{\,2-p}}{2 - p}.$$
+<p>These three equations can be turned round (see the Under the hood box below) to give the Poisson and gamma parameters from the Tweedie’s:</p>
+$$\alpha \;=\; \frac{2-p}{p-1}, \qquad \lambda \;=\; \frac{\mu^{\,2-p}}{\phi\,(2-p)}, \qquad \theta \;=\; \phi\,(p-1)\,\mu^{\,p-1}.$$
+<p>A worked example with \(\mu = 20\), \(\phi = 10\) and \(p = 1.67\):</p>
+<ul>
+<li>shape \(\alpha = (2 - 1.67)/(1.67 - 1) = 0.33/0.67 = 0.4925\), so each claim’s size has CV \(1/\sqrt{0.4925} = 1.4249\);</li>
+<li>expected claims \(\lambda = 20^{0.33}/(10 \times 0.33) = 2.6874/3.3 = 0.8144\), so the chance of no claim at all is \(e^{-0.8144} = 0.4429\);</li>
+<li>scale \(\theta = 10 \times 0.67 \times 20^{0.67} = 6.7 \times 7.4420 = 49.8614\), so the expected claim size is \(\alpha\theta = 0.4925 \times 49.8614 = 24.5586\);</li>
+<li>check: \(\lambda \times \alpha\theta = 0.8144 \times 24.5586 = 20.000 = \mu\).</li>
+</ul>
+<p>Two consequences follow from \(p = (\alpha+2)/(\alpha+1)\). As the claim-size CV shrinks towards zero (\(\alpha\) very large), \(p\) approaches 1 and the Tweedie looks like a Poisson: claims all have nearly the same size, so the total sits near whole multiples of it. As the CV grows without limit (\(\alpha\) near zero), \(p\) approaches 2. Values used in insurance are typically between 1.5 and 1.8. Figure 2.11 simulates both cases, as the monograph’s Figure 5 draws them.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 2.11</span><b>The Tweedie as a Poisson number of gamma claims</b></div>
+<div data-fig="tweedie"></div>
+<figcaption>For a chosen \(\mu, \phi\) and \(p\) the equations give the Poisson and gamma parts; 20,000 policies are then simulated (seeded, so the picture repeats). The orange band marks the share of policies with no loss, a point mass at zero; the green bars are the density of the positive totals. Start with \(p = 1.02\), where the spikes at whole numbers of claims are visible, then \(p = 1.67\); then double \(\mu\).</figcaption></figure>
+
+<p><b>Frequency and severity move together.</b> In a Tweedie GLM, \(\mu\) changes from record to record through the linear predictor, while \(\phi\) and \(p\) are the same for every record. Look at the equations above: with \(\phi\) and \(p\) fixed, \(\lambda\) is proportional to \(\mu^{2-p}\) and the claim size \(\alpha\theta\) to \(\mu^{p-1}\), and both powers are positive. So whenever a predictor raises the expected pure premium, the model assumes it raises <em>both</em> frequency and severity. With \(p = 1.67\), doubling \(\mu\) multiplies the expected claim count by \(2^{0.33} = 1.2570\) and the claim size by \(2^{0.67} = 1.5911\), and \(1.2570 \times 1.5911 = 2\). Real predictors do not always behave like this: some raise frequency but lower severity. Tweedie GLMs are fairly robust to that and often still give strong models, but where it matters, separate frequency and severity models (Chapter 5, §5.1.1) can capture it.</p>
+<p><b>Choosing \(p\).</b> There are three common routes:</p>
+<ul>
+<li>let the software estimate \(p\) along with the coefficients, which can make fitting much slower on large data sets;</li>
+<li>fit the model for several candidate values and keep the one that does best on a statistical measure, such as the log-likelihood (Chapter 6) or a cross-validation score (Chapter 4);</li>
+<li>pick a sensible value by judgement, often 1.6, 1.67 or 1.7. This is often the most practical choice, because fine-tuning \(p\) rarely moves the estimates much.</li>
+</ul>
+
+<details class="lay uh"><summary><small>Under the hood</small>Turning the Tweedie equations round</summary><div>
+<p>From \(p = (\alpha+2)/(\alpha+1)\): multiply out, \(p\alpha + p = \alpha + 2\), so \(\alpha(p-1) = 2-p\) and \(\alpha = (2-p)/(p-1)\). This also gives \(2 - p = 2 - \frac{\alpha+2}{\alpha+1} = \frac{\alpha}{\alpha+1}\), used below.</p>
+<p>For \(\lambda\): the mean equation gives the claim size \(\alpha\theta = \mu/\lambda\). Put that into the \(\phi\) equation:</p>
+$$\phi\,(2-p) \;=\; \lambda^{1-p}\Big(\frac{\mu}{\lambda}\Big)^{2-p} \;=\; \lambda^{1-p}\,\mu^{2-p}\,\lambda^{p-2} \;=\; \frac{\mu^{2-p}}{\lambda}, \qquad\text{so}\qquad \lambda \;=\; \frac{\mu^{2-p}}{\phi\,(2-p)}.$$
+<p>For \(\theta\): \(\alpha\theta = \mu/\lambda = \phi(2-p)\,\mu^{p-1}\), and dividing by \(\alpha = (2-p)/(p-1)\) gives \(\theta = \phi(p-1)\,\mu^{p-1}\).</p>
+<p>Check that the variance agrees. For a compound Poisson sum, \(\operatorname{Var} = \lambda\,\operatorname{E}[\text{claim}^2] = \lambda\,(\alpha\theta^2 + \alpha^2\theta^2) = \lambda\,\alpha(\alpha+1)\,\theta^2\). The Tweedie formula gives \(\phi\mu^p = \frac{\lambda^{1-p}(\alpha\theta)^{2-p}}{2-p}\,\lambda^p(\alpha\theta)^p = \frac{\lambda\,(\alpha\theta)^2}{2-p} = \lambda(\alpha\theta)^2\,\frac{\alpha+1}{\alpha} = \lambda\,\alpha(\alpha+1)\,\theta^2\). The same.</p></div></details>
+
+<h2 id="s8"><span class="sn">2.8</span>Logistic regression</h2>
+<p>Some targets are not amounts but events: something happens or it does not. A variable with only two possible values is called <b>binary</b> (or dichotomous). Examples in insurance:</p>
+<ul>
+<li>whether a policyholder renews;</li>
+<li>whether a newly opened claim will end up above some size threshold;</li>
+<li>whether a chance to recover a claim payment from a responsible third party (<b>subrogation</b>) succeeds.</li>
+</ul>
+<p>The model is fitted to past cases whose outcome is known, with \(y_i = 1\) if the event happened and \(y_i = 0\) if not.</p>
+<p><b>Distribution.</b> The distribution is the <b>binomial</b> (for a single 0/1 outcome, also called the Bernoulli). Its mean, the model’s prediction, is the probability that the event happens.</p>
+<p><b>Link function.</b> Why not a log link? Because the linear predictor \(\beta_0 + \beta_1 x_1 + \cdots\) can take any value from \(-\infty\) to \(+\infty\), but a probability must stay between 0 and 1. A log link only keeps \(\mu\) above 0; a large linear predictor would give a probability above 1. We need a link that stretches the interval from 0 to 1 onto the whole number line. The most common is the <b>logit</b>:</p>
+$$g(\mu) \;=\; \ln\frac{\mu}{1-\mu}.$$
+<p>As \(\mu\) falls towards 0 the logit falls towards \(-\infty\); as \(\mu\) rises towards 1 it rises without limit; at \(\mu = 0.5\) it is \(\ln 1 = 0\). Its inverse, which turns a linear predictor \(\eta\) back into a probability, is the <b>logistic function</b>:</p>
+$$\mu \;=\; \frac{1}{1 + e^{-\eta}}.$$
+<p>A large negative \(\eta\) gives a probability near 0, a large positive one a probability near 1, and \(\eta = 0\) gives \(1/(1+1) = 50\%\). (Other links for binary targets exist, notably the probit and the complementary log-log; this book uses the logit.) The full logistic regression model, written out, is</p>
+$$y_i \sim \text{binomial}(\mu_i), \qquad \ln\frac{\mu_i}{1-\mu_i} \;=\; \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \cdots + \beta_p x_{ip},$$
+<p>or, in short,</p>
+$$\ln\frac{\mu_i}{1-\mu_i} \;=\; \beta_0 + \sum_{j=1}^{p} \beta_j\,x_{ij}.$$
+<p><b>Reading the coefficients: odds.</b> The quantity \(\mu/(1-\mu)\) is the <b>odds</b>: the probability that the event happens divided by the probability that it does not. A probability of 20% is odds of \(0.2/0.8 = 0.25\) (“1 to 4”); 50% is odds of 1; 90% is odds of 9. Probability is stuck between 0 and 1, but odds run from 0 to \(+\infty\). The logit is the logarithm of the odds. Exponentiating both sides of the model gives the odds as a product of factors, just as a log link gives the mean as a product:</p>
+$$\frac{\mu_i}{1-\mu_i} \;=\; e^{\beta_0} \times e^{\beta_1 x_{i1}} \times e^{\beta_2 x_{i2}} \times \cdots \times e^{\beta_p x_{ip}} \;=\; e^{\beta_0}\prod_{j=1}^{p} e^{\beta_j x_{ij}}.$$
+<p>So \(e^{\beta}\) is a factor on the <em>odds</em>. A coefficient of 0.24 on a continuous predictor means one more unit multiplies the odds by \(e^{0.24} = 1.2712\), an increase of 27%. For a level of a categorical variable it means that level’s odds are 27% higher than the base level’s. The probability does not change by a fixed percentage: from 20% (odds 0.25) the odds become \(0.25 \times 1.2712 = 0.3178\) and the probability \(0.3178/1.3178 = 24.12\%\); from 90% (odds 9) they become 11.4412 and the probability 91.96%. Figure 2.12 shows why.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 2.12</span><b>The logistic curve, odds and a coefficient</b></div>
+<div data-fig="logit"></div>
+<figcaption>The green curve is the logistic function \(\mu = 1/(1+e^{-\eta})\), the right panel of the monograph’s Figure 6. Choose a starting probability and a coefficient; the slate point is before and the orange point after adding \(\beta\) to the linear predictor. The equations show the same step through the odds. Start at 50% with \(\beta = 0\), then the monograph’s 0.24 from 20% and from 90%, then a negative \(\beta\).</figcaption></figure>
+
+<h2 id="s9"><span class="sn">2.9</span>Correlation among predictors, multicollinearity and aliasing</h2>
+<p>Two predictors are <b>correlated</b> when they tend to move together: high values of one go with high (or low) values of the other. The usual measure is the correlation coefficient \(\rho\) (rho), which runs from \(-1\) to \(+1\): 0 means no straight-line relationship, \(\pm 1\) means one is an exact straight-line function of the other. In insurance data some correlation is everywhere: older drivers tend to drive older cars, expensive homes tend to have higher amounts of insurance.</p>
+<p><b>Moderate correlation is fine.</b> Sorting out correlated predictors is a main strength of GLMs over one-way analyses. Chapter 1 (§1.6) showed that one-way relativities double-count the shared effect; the GLM estimates each predictor’s effect holding the others fixed, so each gets only its own part. It still pays to look at the correlations before modelling, because they explain why GLM relativities can differ a lot from one-way ones.</p>
+<p><b>High correlation makes a model unstable.</b> When two predictors are very strongly correlated, nearly the same information enters the model twice. The GLM must split the effect between them, and the data say little about how. The result: large standard errors, coefficients that can be extremely high or low, and estimates that swing a long way when the data change slightly. Such a model is called <b>unstable</b>. Figure 2.13 shows this by fitting the same model to many data sets.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 2.13</span><b>What correlation between two predictors does to their estimates</b></div>
+<div data-fig="collin"></div>
+<figcaption>Each data set has 2,000 policies, two standard-normal predictors with correlation \(\rho\), and Poisson claim counts with \(\ln\mu = -1 + 0.2\,x_1 + 0.2\,x_2\) (roughly 770 to 800 claims in total). A Poisson GLM is fitted to each of 200 such data sets in your browser (seeded, so they repeat), and each dot is one pair of estimates. Start at \(\rho = 0\), then raise it; at \(\rho = 1\) the predictors are aliased.</figcaption></figure>
+
+<p>Check the correlations between every pair of predictors (a correlation table) before you model. Where a group of predictors is highly correlated, two remedies are common:</p>
+<ul>
+<li>keep one predictor from the group and drop the rest. This is the simplest, but it throws away whatever each dropped predictor knew that the others did not;</li>
+<li>replace the group with new, nearly uncorrelated variables built from it, using a dimension-reduction method such as <b>principal components analysis</b> (PCA) or <b>factor analysis</b>. The new variables may also capture the separate kinds of information within the group.</li>
+</ul>
+<p><b>Multicollinearity.</b> A subtler problem is when two or more predictors <em>together</em> predict a third well, even though no single pair is highly correlated. For example, a vehicle’s value might be well predicted by its age and its model together, while being only moderately correlated with each. The instability is the same, because the third predictor’s information is already in the model through the combination, but a table of pairwise correlations will not show it. This is <b>multicollinearity</b>.</p>
+<p>The <b>variance inflation factor</b> (VIF) detects it, and most statistical software reports it. For predictor \(j\), fit an ordinary linear regression with \(x_j\) as the target and all the other predictors as inputs, and record its \(R^2\), the share of \(x_j\)’s variation that the others explain (from 0 to 1). Then</p>
+$$\text{VIF}_j \;=\; \frac{1}{1 - R_j^2}.$$
+<p>The VIF says by how much the squared standard error of \(\hat\beta_j\) is multiplied because of the other predictors. If \(R_j^2 = 0\), VIF = 1: no inflation. If the others explain 90% (\(R_j^2 = 0.9\)), VIF \(= 1/0.1 = 10\) and the standard error is about \(\sqrt{10} = 3.16\) times larger than it would be otherwise. With only two predictors, \(R^2\) is the square of their correlation, so in Figure 2.13 VIF \(= 1/(1-\rho^2)\). A common rule of thumb calls a VIF above 10 high; when you see one, study how the predictors are related before deciding what to do.</p>
+<p><b>Aliasing.</b> When predictors are <em>perfectly</em> related, one is an exact combination of others, they are <b>aliased</b> and the GLM has no unique solution. With \(x_2 = x_1\), for example, \(\beta_1 x_1 + \beta_2 x_2 = (\beta_1 + \beta_2)\,x_1\), so only the sum \(\beta_1 + \beta_2\) can be estimated. Including an indicator for <em>every</em> level of a categorical variable alongside the intercept is aliasing by construction: the indicators add up to the intercept column, which is why one level is left out as the base (§1.5). Most software spots exact aliasing and drops one of the offending columns. <em>Near</em>-aliasing is more dangerous, because the software may not notice: the fit may fail to converge, or it may converge to nonsense coefficients. Checking correlations before modelling avoids both.</p>
+
+<details class="lay uh"><summary><small>Under the hood</small>Why correlation inflates standard errors</summary><div>
+<p>In a linear model with design matrix \(X\), the variance of the estimates is \(\phi\,(X^{\top}X)^{-1}\); in a GLM it is \(\phi\,(X^{\top}WX)^{-1}\) with IRLS weights \(W\) (Part 1, “Where the standard error comes from”). For two centred predictors with variances 1 and correlation \(\rho\), the relevant block of \(X^{\top}X\) is \(n\begin{pmatrix}1 &amp; \rho\\ \rho &amp; 1\end{pmatrix}\), whose inverse is \(\frac{1}{n(1-\rho^2)}\begin{pmatrix}1 &amp; -\rho\\ -\rho &amp; 1\end{pmatrix}\). Each variance is \(1/(1-\rho^2)\) times what it would be with \(\rho = 0\), which is the VIF; and the off-diagonal term makes the two estimates negatively correlated when \(\rho &gt; 0\), the tilted cloud of Figure 2.13. At \(\rho = 1\) the matrix has determinant \(1 - \rho^2 = 0\) and cannot be inverted: the columns are linearly dependent, \(X\) has lost a rank, and the coefficients are not <b>identifiable</b>. In a GLM the weights \(W\) make the VIF an approximation, though a close one here because the effects are small.</p></div></details>
+
+<h2 id="s10"><span class="sn">2.10</span>Limitations of GLMs</h2>
+<p>Two assumptions built into every GLM matter for rating plans.</p>
+<p><b>1. GLMs give the data full credibility.</b> A GLM estimates each coefficient as the value that fits the training data best, with no allowance for how thin the data behind it are. Take a severity model whose only predictor is territory, with five levels A to E, where territory E has only 8 claims. For a GLM with one categorical predictor, the prediction for every risk is simply the average severity of its territory, whatever distribution or link is chosen, as long as the fit converges. (A spreadsheet would give the same answer.) So territory E is priced on the average of its 8 claims.</p>
+<p>Done by hand, no actuary would use that raw average. They would apply <b>credibility</b>: blend the territory’s own average with a broader one, such as the statewide average, giving the territory’s own data a weight \(Z\) between 0 and 1 that grows with its volume. One common form is</p>
+$$Z \;=\; \frac{n}{n + k}, \qquad \text{estimate} \;=\; Z \times \text{own average} + (1 - Z) \times \text{overall average},$$
+<p>where \(n\) is the number of claims and \(k\) is a constant: the number of claims at which the territory’s own data get 50% weight. The GLM does warn: territory E’s standard error will be large and its p-value high. But it does nothing about it. With several predictors or continuous variables the GLM’s estimates are no longer simple averages and do depend on the distribution and link, but they still give full weight to the data in every level of every categorical variable. Chapter 10 covers two extensions that bring in credibility-like behaviour: generalized linear mixed models (GLMMs, §10.1) and elastic net GLMs (§10.5).</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 2.14</span><b>A GLM gives territory E full credibility</b></div>
+<div data-fig="cred"></div>
+<figcaption>Illustrative claim counts and average severities for five territories (the monograph gives only E’s 8 claims). The GLM column is what a one-predictor severity GLM predicts; the last column blends each average with the claim-weighted overall average using \(Z = n/(n+k)\). Start at \(k = 0\), which is the GLM, then raise \(k\): territory A barely moves, E moves almost all the way to the overall average.</figcaption></figure>
+
+<p><b>2. GLMs assume the random parts of the outcomes are uncorrelated.</b> Read this carefully: it does not say the outcomes are uncorrelated. Drivers of the same age, or in the same territory, have similar outcomes; capturing that is what the predictors are for. The assumption is about the <em>random</em> part, the part of each outcome caused by things not in the model. Those parts are assumed independent from record to record. Groups of records that share an unmodelled cause break it:</p>
+<ul>
+<li>A data set usually covers several years of policies, so many records are renewals of the same policy. A bad driver in year 1 is likely to be a bad driver in years 2, 3 and 4, so those records’ random parts are correlated.</li>
+<li>In a line with a wind peril, policyholders in the same area tend to have losses together, because one storm hits many of them at once.</li>
+</ul>
+<p>Small correlations do little harm; GLMs are robust to minor breaches of their assumptions. Large ones are a problem: the GLM treats each correlated record as independent evidence, so it gives a cluster of related events too much weight, fits too much noise and reports significance that is too optimistic. Extensions that allow for such correlation include GLMMs (§10.1) and generalized estimating equations (GEE), which this book does not cover.</p>
+
+<details class="lay ac"><summary><small>Actuarial context</small>Credibility and correlated losses in a rating review</summary><div>
+<p>The credibility formula \(Z = n/(n+k)\) is the Bühlmann form; in classical (limited fluctuation) credibility, \(Z = \sqrt{n/n_{\text{full}}}\) up to a full-credibility standard \(n_{\text{full}}\), often 1,082 claims for frequency. Either way the complement of credibility matters as much as \(Z\): for a territory it might be a neighbouring territory or a regional average rather than the statewide one. In a GLM workflow, thin levels are also handled before and after fitting: by grouping sparse levels (Chapter 5, §5.5), by spatial smoothing for territories (Chapter 9, §9.2) and by judgemental selection of the final relativities. For catastrophe-exposed perils such as wind, the usual practice is to remove catastrophe losses from the modelling data and price them separately with a catastrophe model, which removes the largest source of correlated random outcomes. Actuarial standards of practice ask the actuary to consider credibility (ASOP No. 25) and the limitations of any model used (ASOP No. 56).</p></div></details>
+
+<h3>What to take from this part</h3>
+<ul>
+<li>Severity: gamma (\(V = \mu^2\), constant CV \(\sqrt{\phi}\)) is the default; the inverse Gaussian (\(V = \mu^3\)) has a sharper peak and fatter tail for the same mean and variance, and needs a much smaller \(\phi\) (\(\phi_{\text{IG}} = \phi_{\text{gamma}}/\mu\)).</li>
+<li>Frequency: Poisson (\(V = \mu\)), fitted to fractional frequencies with exposure as weight. Real counts are overdispersed. The ODP keeps the Poisson estimates and scales the standard errors by \(\sqrt{\phi}\); the negative binomial (\(V = \mu + \kappa\mu^2\)) is a Poisson whose rate varies by a gamma.</li>
+<li>Pure premium: the Tweedie with \(1 &lt; p &lt; 2\) is a Poisson number of gamma claims, with a point mass at zero. \(\mu = \lambda\alpha\theta\) and \(p = (\alpha+2)/(\alpha+1)\); typical \(p\) is 1.5 to 1.8. It assumes frequency and severity move in the same direction.</li>
+<li>Binary targets: binomial with the logit link \(\ln(\mu/(1-\mu))\); \(e^{\beta}\) multiplies the odds, not the probability.</li>
+<li>Moderate correlation is what GLMs handle well; high correlation, multicollinearity (VIF \(= 1/(1-R^2)\) above about 10) and near-aliasing make a model unstable. Check before you model.</li>
+<li>A GLM gives every level full credibility and assumes independent random parts; both need the actuary’s attention.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. A Tweedie has \(\mu = 20\), \(\phi = 10\) and \(p = 1.67\). What are the expected number of claims and the chance of no loss? What happens to the expected claim count and claim size if \(\mu\) doubles?</summary><div>\(\lambda = 20^{0.33}/(10 \times 0.33) = 2.6874/3.3 = 0.8144\) and \(P(0) = e^{-0.8144} = 0.4429\). The expected claim size is \(\mu/\lambda = 20/0.8144 = 24.5586\). At \(\mu = 40\): \(\lambda = 40^{0.33}/3.3 = 1.0237\), which is \(0.8144 \times 2^{0.33} = 0.8144 \times 1.2570\), and the claim size is \(40/1.0237 = 39.0746 = 24.5586 \times 2^{0.67}\). Both rise; neither alone doubles. Set Figure 2.11 to the “p = 1.67” and “Double μ” presets to see the numbers.</div></details>
+<details class="ck"><summary>2. A renewal model has a coefficient of 0.24 for a discount programme. A customer without the discount has a 90% chance of renewing. What is the chance with it, and why is the rise not 27%?</summary><div>Odds without: \(0.9/0.1 = 9\). With: \(9 \times e^{0.24} = 9 \times 1.2712 = 11.4412\), so the probability is \(11.4412/12.4412 = 91.96\%\). The 27% applies to the odds; near 100% the logistic curve is flat, so the probability barely moves (from 90% to 91.96%). Check it in Figure 2.12 with the “Same β, p₀ = 90%” preset.</div></details>
+<details class="ck"><summary>3. Regressing one predictor on all the others gives \(R^2 = 0.95\). What is its VIF, and by how much is its standard error inflated? In Figure 2.13, what are the VIF and inflation at \(\rho = 0.9\)?</summary><div>VIF \(= 1/(1 - 0.95) = 20\), above the rule-of-thumb 10, and the standard error is about \(\sqrt{20} = 4.47\) times larger. At \(\rho = 0.9\): VIF \(= 1/(1 - 0.81) = 5.26\), inflation \(\sqrt{5.26} = 2.29\). Compare the spread of the estimates at \(\rho = 0\) and \(\rho = 0.9\) in the figure’s table.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch2b/"><small>&larr; Previous</small><b>Chapter 2, part 2 · Predictors, weights and offsets</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 3 · The Model-Building Process</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Goldburd, M., Khare, A., Tevet, D. and Guller, D. <i>Generalized Linear Models for Insurance Rating</i>, CAS Monograph Series No. 5, Second Edition (2025 revision). Casualty Actuarial Society. Chapter 2, §2.7–2.10: severity, frequency and pure premium distributions, the gamma and inverse Gaussian comparison of Figures 3 and 4 (Figure 2.9), the negative binomial of Equation 4, the Tweedie relations of Equations 5 to 9 and Figure 5 (Figure 2.11), logistic regression and the 0.24 example (Figure 6, Figure 2.12), correlation, the VIF and aliasing, and the limitations with the territory E example (Figure 2.14). <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">Monograph page</a> and <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF of the 2025 revision</a> at casact.org.</li>
+<li>Renshaw, A. E. and Verrall, R. J. (1998). A Stochastic Model Underlying the Chain-Ladder Technique. <i>British Actuarial Journal</i> 4(4), 903–923. For the overdispersed Poisson in reserving (Actuarial context box).</li>
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition. Casualty Actuarial Society, May 2016. Background on credibility, its complements and catastrophe loss treatment in the Actuarial context box.</li>
+<li>Actuarial Standards Board. ASOP No. 25, <i>Credibility Procedures</i>, and ASOP No. 56, <i>Modeling</i>.</li>
+<li>Figures 2.9 to 2.14 and their data are this site’s own illustrations; the simulations are seeded and the territory data other than E’s 8 claims are invented for illustration.</li>
+</ul>
+</main>
+</body>
+</html>
