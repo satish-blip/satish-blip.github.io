@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 3, Ratemaking Data · Ratemaking: a companion to Werner and Modlin | Satish Thuwal</title>
+<meta name="description" content="Chapter 3 of a reading companion to Basic Ratemaking (Werner and Modlin, CAS): policy and claims databases, accounting data, calendar, accident, policy and report year aggregation, and external data, with interactive record and aggregation figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/ratemaking/ch3/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../../glm-theory/book.css">
+<link rel="stylesheet" href="../rm.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../../glm-theory/book.js"></script>
+<script defer src="../rm.js"></script>
+<script defer src="../ch3/fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">Ratemaking</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="on pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">Ratemaking · Chapter 3 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Ratemaking Data</h1>
+<p class="lede">Where the numbers for ratemaking come from: how an insurer records its policies and claims, how those records are added up by calendar, accident, policy or report year, and which outside sources can fill the gaps.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 3 of <i>Basic Ratemaking</i></b>, Fifth Edition (May 2016), by Geoff Werner and Claudine Modlin, © Casualty Actuarial Society, 2016. The order of ideas follows the original, and its example policy and claim databases (Tables 3.1 and 3.2) are used, with credit, in Figures 3.1 to 3.3; the wording and the figures are this site’s own. The original does not number its sections; the numbers here are this companion’s. It is free to read at casact.org: <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF of the Fifth Edition</a>.</p>
+
+<h2 id="s1"><span class="sn">3.1</span>Why data comes first</h2>
+<p>Chapter 1 set out the goal of ratemaking: a premium that covers the expected losses, expenses and profit of each policy. Every one of those expected values is estimated from data, so the rates can only be as good as the data behind them, in both quality and quantity.</p>
+<p>Most ratemaking work reviews whether the rates of an <i>existing</i> product are still adequate. Then the insurer uses its own past data, sometimes alongside industry data, to project how profitable the product will be in the future. That only works if the insurer has collected relevant data and recorded it the same way over time. Pricing a <i>new</i> product is harder: the actuary has to look for internal data on something related, or obtain external data.</p>
+<p>Often the data at hand is more limited than this chapter describes. The actuary then needs to understand what the missing information could do to the result, test how sensitive the result is to the assumptions that replace it, and choose the data so that it distorts the result as little as possible.</p>
+
+<h2 id="s2"><span class="sn">3.2</span>Internal data</h2>
+<p>How much detail is needed depends on the question. To check whether a product’s <b>overall</b> rate level is adequate, the actuary does not need the characteristics of each policy; totals are enough. A <b>multivariate classification analysis</b> (Chapter 10), which estimates the effect of many rating variables at once, needs a lot of detail about every item being priced: each risk, policy or group of policies.</p>
+<p>An insurer’s own data comes in two kinds:</p>
+<ul>
+<li><b>Risk information</b>: exposures, premium, claim counts, losses, and characteristics of each policy and each claim. These can be tied to individual policies.</li>
+<li><b>Accounting information</b>: underwriting expenses and unallocated loss adjustment expenses (ULAE, §3.5). These are usually known only as totals.</li>
+</ul>
+<p>How the actuary gets the data varies a great deal. Some have a <b>data mart</b>, a database built for ratemaking; others query the company’s general databases, which record every transaction in detail, and rework the data into a form that suits ratemaking; most are somewhere in between. Sections 3.3 to 3.5 describe one set of database specifications as an example of what an actuary may find, not as a recommendation. For each product and analysis the actuary decides whether the available data is adequate, and checks that it is appropriate for the purpose, reasonable and complete.</p>
+<details class="lay ac"><summary><small>Actuarial context</small>ASOP No. 23, Data Quality</summary><div>
+<p>In the US, the actuary’s duties around data are set out in <b>Actuarial Standard of Practice No. 23, <i>Data Quality</i></b>, issued by the Actuarial Standards Board. It asks the actuary to consider whether the data is appropriate for the analysis, reasonable, and comprehensive enough; to review it for obvious errors and inconsistencies when that is practical; and to disclose significant limitations of the data and any reliance on data supplied by others. The standard applies equally to internal data and to the external data of §3.8.</p></div></details>
+
+<h2 id="s3"><span class="sn">3.3</span>The policy database</h2>
+<p>Ratemaking needs each policy’s exposure and premium <i>linked</i> to its claims and losses. Companies, however, usually keep them in two separate databases: a <b>policy database</b> and a <b>claims database</b>. A database is a table: each <b>record</b> (row) is one item, and each <b>field</b> (column) holds one piece of information about it.</p>
+<h3 id="records">What one record is</h3>
+<p>What a record stands for depends on the product’s exposure measure and on how its premium is calculated:</p>
+<ul>
+<li><b>Homeowners</b>: a record may be one home for one annual policy period.</li>
+<li><b>US workers compensation</b>: the premium is based on the payroll in each industry classification (§2.8), so a policy usually has one record per classification. A few insurers keep a record per employee, but that is rare.</li>
+<li><b>Personal car insurance</b>: there is usually a record per coverage (or one record with a field saying which coverage), and there may also be a record per car and per driver of each car. A policy covering two drivers on two cars for six coverages could have \(2 \times 2 \times 6 = 24\) records, or \(2 \times 2 = 4\) if coverage is a field.</li>
+</ul>
+<p>Records are split further whenever the risk changes during the policy period. If a policy is amended part-way through its term, it gets separate records for the time before and after the change.</p>
+<h3 id="fields">The fields of a record</h3>
+<dl class="rm-dl">
+<dt>Policy identifier</dt><dd>The policy number.</dd>
+<dt>Risk identifiers</dt><dd>Enough to tell apart the risks on one policy, such as a car number and a driver number. A product that insures one risk per policy needs only the policy identifier.</dd>
+<dt>Relevant dates</dt><dd>The original effective and termination dates of the policy or coverage, the start date of each risk or coverage added later (for example collision cover for a newly bought car), and the date of each amendment (for example a change of deductible).</dd>
+<dt>Premium</dt><dd>Usually the <b>written premium</b> of the record, by coverage. <b>Earned</b> and <b>in-force premium</b> (§1.3) can be calculated from the record’s dates.</dd>
+<dt>Exposure</dt><dd>Usually the written exposure of the record, by coverage.</dd>
+<dt>Characteristics</dt><dd>Rating variables, underwriting variables and anything else known about the risk. Some describe the whole policy (the year the policy first came to the company) and are the same on all its records; others describe one risk (the make and model of a car) and differ between records of one policy. Each record carries the characteristics that applied during its own period.</dd>
+</dl>
+<p>Characteristics are often held in several company databases, which can be hard to find and merge. Where possible it pays to record a <b>stable element</b> from which a rating variable can be derived. Driver age is a common rating variable in car insurance, but it changes every year; the driver’s date of birth does not, so the date of birth is the better field.</p>
+<h3 id="egpol">An example: three homeowners policies</h3>
+<ul>
+<li><b>Policy A</b> is written on 1 January 2010 for an annual premium of $1,100, in territory 1 with a $250 deductible. Nothing changes during the year.</li>
+<li><b>Policy B</b> is written on 1 April 2010 for $600 a year, in territory 2 with a $250 deductible. It is cancelled on 31 December 2010.</li>
+<li><b>Policy C</b> is written on 1 July 2010 for $1,000 a year, in territory 3 with a $500 deductible. On 1 January 2011 the insured lowers the deductible to $250; the full-term premium with the new deductible is $1,200.</li>
+</ul>
+<p>Policy A needs one record. Policy B needs two. The first holds what was known when the policy was written: one exposure and $600 of written premium. The second adjusts for the cancellation, so that the two add up to the result net of the cancellation. B was cancelled 75% of the way through its year, so the second record shows \(-0.25\) exposure and \(-0.25 \times \$600 = -\$150\) of premium.</p>
+<p>Policy C needs three. The first is the policy as written. The second cancels the part that was still unearned when the deductible changed, at the old terms: \(-0.50\) exposure, \(-0.50 \times \$1{,}000 = -\$500\), deductible $500. The third writes that half year again at the new terms: \(+0.50\) exposure, \(+0.50 \times \$1{,}200 = +\$600\), deductible $250. These are the six records of the text’s Table 3.1; Figure 3.1 builds them for any cancellation or change date.</p>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 3.1</span><b>From policies to database records</b><span class="src">Text’s example</span></div>
+<div data-rfig="policyDb"></div>
+<figcaption>Move the cancellation of Policy B and the deductible change of Policy C, and watch the records the policy system writes and the net records a data mart keeps. “The text’s example” reproduces Table 3.1. Dates follow the text: a cancellation is dated the last day of cover, an amendment the first day of the new terms; months are treated as equal twelfths of the year.</figcaption></figure>
+<p>A more refined data mart nets these transactions. Policy B becomes one record with a net exposure of 0.75 and net written premium of $450. Policy C becomes two records: the half year at the $500 deductible (exposure 0.50, premium $500) and the half year at $250 (exposure 0.50, premium $600). This kind of netting is required for statistical analyses such as generalized linear models (Chapter 10), which need each record to describe one period in which every characteristic stayed the same.</p>
+<details class="lay uh"><summary><small>Under the hood</small>Why a model needs one record per period of constant characteristics</summary><div>
+<p>A statistical model of claim frequency relates each record’s number of claims to that record’s characteristics, in proportion to its exposure. If Policy C were one record with exposure 1, which deductible would it carry? Neither answer is right: half of its exposure had a $500 deductible and half had $250. Splitting it into net records gives each period its own characteristics and its own exposure, and the exposures still add up: \(0.50 + 0.50 = 1.00\). A claim is then linked to the record in force on its <b>accident date</b>. In the claims example of §3.4, Policy C’s claim of 1 October 2010 belongs with its $500 record and its claim of 1 February 2011 with its $250 record. In a GLM the record’s exposure enters as a weight or an offset (<a href="../../glm-theory/ch2b/#s5">GLM theory, §2.5 and §2.6</a>).</p></div></details>
+
+<h2 id="s4"><span class="sn">3.4</span>The claims database</h2>
+<p>Most companies keep a separate database with everything known about the claims on each policy. Here a record is usually one <b>transaction</b> on one claim, such as a payment or a change in the reserve, and its fields give the dates and other information about that claim. Claims involving several coverages or causes of loss may have separate records or an indicator field. Typical fields:</p>
+<dl class="rm-dl">
+<dt>Policy identifier and risk identifiers</dt><dd>Needed to match each claim to its record in the policy database.</dd>
+<dt>Claim identifier and claimant identifier</dt><dd>A unique number for each claim, repeated on every transaction of that claim, and one for each person claiming on it.</dd>
+<dt>Relevant loss dates</dt><dd>The <b>accident date</b> (date of loss), the <b>report date</b> (when the insurer was told), and the date of this transaction.</dd>
+<dt>Claim status</dt><dd><b>Open</b> (still active) or <b>closed</b> (settled). Where claims are often re-opened, “re-opened” and “re-closed” can be added.</dd>
+<dt>Claim count</dt><dd>The number of claims, by coverage, from the loss event. It can be left out if the records themselves identify each claim by coverage.</dd>
+<dt>Paid loss</dt><dd>The payment on this transaction, by coverage, peril or type of loss if needed. For products exposed to catastrophes (for example hurricanes for property cover), catastrophe payments are marked separately.</dd>
+<dt>Event identifier</dt><dd>Which extraordinary event, such as a named catastrophe, the claim belongs to.</dd>
+<dt>Case reserve</dt><dd>The <b>case reserve</b> is the claims adjuster’s estimate of what is still to be paid on this claim. The field holds the reserve, or its change, at the time of the transaction. A $500 payment that lowers the reserve at the same moment is one record with both fields filled. It is split like paid losses.</dd>
+<dt>Allocated loss adjustment expense (ALAE)</dt><dd><b>Loss adjustment expenses (LAE)</b> are the costs of settling claims. The <b>allocated</b> part can be assigned to one claim, such as a lawyer’s fee for defending it, and is recorded here. The <b>unallocated</b> part (ULAE) cannot, and is handled with the accounting data (§3.5). Many companies record only ALAE payments, without an ALAE reserve.</dd>
+<dt>Salvage and subrogation</dt><dd>Money recovered after paying a claim. When the insurer replaces damaged property it owns the damaged item, and can repair and sell it: that is <b>salvage</b>. Having paid the insured, the insurer also takes over the right to recover damages from a third party who caused or contributed to the loss: <b>subrogation</b>. Recoveries are linked to the claim they offset where possible.</dd>
+<dt>Claim characteristics</dt><dd>For example the type of injury or the physician involved. They can be useful for other purposes, such as reserving studies of claim size, but only characteristics known for every policyholder <i>when the policy is quoted</i> can be used in a rating algorithm.</dd>
+</dl>
+<p>Two derived amounts come up again and again. On any date, the <b>reported losses</b> of a claim (also called case incurred losses) are what has been paid on it so far plus its current case reserve:</p>
+$$\text{reported losses} = \text{paid losses to date} + \text{case reserve at that date}.$$
+<p>When a payment is made and the reserve falls by the same amount, reported losses do not change: money has only moved from “expected” to “paid”.</p>
+<h3 id="egclaim">An example: the claims on Policies A, B and C</h3>
+<ul>
+<li><b>Policy A</b>: a loss on 10 January 2010 is reported on 15 January, and a case reserve of $10,000 is set. A payment of $1,000 on 1 March lowers the reserve by $1,000; a final payment of $9,000 on 1 May closes the claim.</li>
+<li><b>Policy B</b>: no claims, so no records.</li>
+<li><b>Policy C, first claim</b>: a loss on 1 October 2010 is reported on 15 October with a $18,000 reserve. $2,000 is paid on 15 December 2010 and the reserve becomes $17,000; $7,000 is paid on 1 March 2011 and the reserve becomes $15,000. On 1 March 2012 a final $15,000 is paid, the claim closes, and selling the damaged property brings $1,000 of salvage.</li>
+<li><b>Policy C, second claim</b>: a loss on 1 February 2011 is reported on 15 February with a $15,000 reserve. On 1 December 2011 the insurer pays a law firm $1,000 for handling the claim and closes it with no loss payment.</li>
+</ul>
+<p>Every reserve setting, payment and closure is a record: three for the claim on Policy A, four for the first claim on C, two for the second. These nine records are the text’s Table 3.2.</p>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 3.2</span><b>A claim’s life in the claims database</b><span class="src">Text’s example</span></div>
+<div data-rfig="claimLife"></div>
+<figcaption>Pick a claim and move the valuation date. Records after the valuation date are greyed out: on that date they have not happened yet. The case reserve column shows the reserve after each transaction, as the text’s Table 3.2 does. The black line, paid plus case reserve, is the reported loss; it moves only when the reserve estimate changes, not when a payment is made against it.</figcaption></figure>
+
+<h2 id="s5"><span class="sn">3.5</span>Accounting information</h2>
+<p>Some costs belong to no single policy, and in a company that sells several products some belong to no single product. The chief executive’s salary is the classic example. Two groups of costs are of this kind and are tracked only in total:</p>
+<ul>
+<li><b>Underwriting expenses</b>, the costs of acquiring and servicing policies: general expenses, other acquisition expenses, commissions and brokerage, and taxes, licenses and fees. A few, like commissions, could be assigned to policies, but most cannot. General expenses include part of the cost of the company’s buildings; other acquisition expenses include advertising.</li>
+<li><b>Unallocated loss adjustment expenses (ULAE)</b>, the claims costs that cannot be assigned to a claim: running a claims centre, or the salaries of staff who keep the claim records. ALAE, in contrast, is on the claims database.</li>
+</ul>
+<p>Companies usually track underwriting expenses and ULAE as amounts <i>paid</i> in each calendar year. A split by line of business or by state may be approximated. Chapter 7 turns these totals into expense provisions in the rate, and Chapter 6 does the same for ULAE.</p>
+
+<h2 id="s6"><span class="sn">3.6</span>Aggregating the data</h2>
+<p>Policy, claim and accounting records have to be added up before they can be used. Keeping the data at a detailed level means it can be added up in many ways, to suit each analysis in this book. Every way of aggregating data for ratemaking tries to meet three objectives:</p>
+<ol>
+<li><b>Match losses to premium accurately</b>: the losses should be those of the policies that paid the premium.</li>
+<li><b>Use the most recent data available.</b></li>
+<li><b>Keep down the cost of collecting and retrieving the data.</b></li>
+</ol>
+<p>There are four common methods, and each meets the objectives to a different degree. They are described for one-year periods, but months or quarters work too, and every method except calendar year can use a fiscal year (say 1 July to 30 June) instead of 1 January to 31 December. The date on which data is extracted is the <b>valuation date</b>: anything that happens later is not in the data.</p>
+<h3 id="cy">Calendar year</h3>
+<p><b>Calendar year</b> aggregation takes every premium and loss transaction dated in the twelve months of the year, regardless of when the policy was written, when the accident happened or when the claim was reported. Calendar year earned premium and earned exposure are what was earned in those twelve months. Calendar year paid losses are the payments made in the year. Calendar year reported losses are the payments plus the <i>change</i> in case reserves over the year:</p>
+$$\text{reported losses}_{\,\text{CY}} = \text{paid losses in the year} + \big(\text{case reserves at the end of the year} - \text{case reserves at the start of the year}\big).$$
+<p>Once the year is over, its premium, exposures and losses are fixed for good. The data is available soon after the year ends, and since it is collected anyway for financial reporting, it costs nothing extra. The drawback is a poor match: the year’s premium comes from policies in force during the year (written that year or the year before), but its losses include payments and reserve changes on claims from policies written years ago. Calendar year data suits lines whose claims are reported and settled quickly, such as homeowners.</p>
+<h3 id="ay">Accident year</h3>
+<p><b>Accident year</b> aggregation treats premium and exposures exactly as calendar year does (so it is also called calendar-accident year, or fiscal-accident year), but takes the losses of the accidents that <i>happened</i> during the year, whenever the policy was written and whenever the claim is reported. For a valuation date \(t\),</p>
+$$\text{reported losses}_{\,\text{AY}}(t) = \text{paid to } t \text{ on accidents in the year} + \text{case reserves at } t \text{ on accidents in the year}.$$
+<p>This matches premium and losses better: losses on the year’s accidents are compared with the premium earned in the same year. But an accident year is not closed when it ends. Reported losses can and usually do change as more claims are reported, claims are paid, and reserves are revised, so the future development of the known losses has to be estimated (Chapter 6). Choosing a valuation date a few months after the year ends lets some development emerge first.</p>
+<h3 id="py">Policy year</h3>
+<p><b>Policy year</b> aggregation, also called <b>underwriting year</b>, takes every premium and loss transaction on the policies <i>written</i> during the year, whenever the claim happened, was reported, reserved or paid. All premium and exposure earned by those policies belongs to the policy year, and is not fixed until the last of them expires. Its paid and reported losses are those on claims covered by those policies; like an accident year’s, they keep changing after the year ends.</p>
+<p>Policy year gives the best match of all: losses of the policies written in the year against the premium of exactly those policies. The price is time. A policy written on 31 December covers most of the next year, so the exposures of a policy year of annual policies are not fully earned until 24 months after the year began, and the data takes longer to mature than calendar or accident year data.</p>
+<h3 id="ry">Report year</h3>
+<p><b>Report year</b> aggregation is like accident year, except that claims are grouped by the date they were <i>reported</i> rather than the date they happened. It is mainly used for commercial products written on claims-made policies, such as medical malpractice (§2.7, Chapter 16).</p>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 3.3</span><b>One set of records, four ways to add it up</b><span class="src">Text’s example</span></div>
+<div data-rfig="aggregate"></div>
+<figcaption>All four methods applied to the three policies of Figure 3.1 (the text’s example) and the claims of Figure 3.2, for the year and valuation date you choose; the highlighted row is the method drawn in the time line. Losses are net of salvage, and ALAE is shown separately. With only three policies the losses dwarf the premium, so loss ratios would mean nothing here: the point is which premium and which losses each method collects.</figcaption></figure>
+<details class="lay uh"><summary><small>Under the hood</small>Why the methods never disagree about the total</summary><div>
+<p>Write \(P_y\) for the payments made in calendar year \(y\) and \(C_y\) for the total case reserves at the end of year \(y\), with \(C_{2009} = 0\). Add up the calendar year reported losses of 2010, 2011 and 2012:</p>
+$$(P_{2010} + C_{2010} - C_{2009}) + (P_{2011} + C_{2011} - C_{2010}) + (P_{2012} + C_{2012} - C_{2011}) = P_{2010} + P_{2011} + P_{2012} + C_{2012}.$$
+<p>The reserve terms cancel in pairs, leaving everything paid up to the end of 2012 plus the reserves still open then. That is exactly the sum, over all accident years, of their reported losses at the end of 2012, because every payment and every open reserve belongs to exactly one accident. In the example, \(\$29{,}000 + \$5{,}000 - \$1{,}000 = \$33{,}000\) by calendar year and \(\$33{,}000 + \$0\) by accident year. The methods only decide <i>which year</i> a loss is shown in. Calendar year puts a reserve change into the year it is made; accident year sends it back to the year of the accident, so old accident years keep changing.</p></div></details>
+<details class="lay ac"><summary><small>Actuarial context</small>Where the four kinds of year show up in practice</summary><div>
+<p>Calendar year figures are what an insurer’s financial statements report, which is why they cost nothing extra. Loss reserving works mostly with accident years: in the US, Schedule P of the statutory Annual Statement shows each line’s losses by accident year as they develop. Policy year is natural for business priced and underwritten one contract at a time, such as reinsurance treaties, and for products whose premium itself develops after the policy ends, such as workers compensation with its payroll audits (Chapter 5). Report year goes with claims-made policies.</p></div></details>
+
+<h2 id="s7"><span class="sn">3.7</span>How much detail: overall or classification analysis</h2>
+<p>For a review of the <b>overall</b> rate level the data can be highly summarised: premium, losses and exposures by year (calendar, accident, policy or report year) for the product and place (for example, the state) being reviewed.</p>
+<p>A <b>classification analysis</b> needs finer data. A traditional <b>univariate</b> analysis looks at one rating variable at a time (Chapter 9); for it the data can be aggregated by year, usually accident or policy year, for each level of the variable. A territorial analysis, for example, needs premium, losses and exposures by year for each territory. A <b>multivariate</b> analysis looks at several variables at once (Chapter 10); it is best done on data for each individual policy or risk. The alternative is to aggregate by year for every combination of the rating variables studied, but when many variables are involved this hardly reduces the data, and may not be worth doing.</p>
+<details class="lay uh"><summary><small>Under the hood</small>How fast the combinations multiply</summary><div>
+<p>The number of combinations is the product of the numbers of levels. Five rating variables with 10 levels each give</p>
+$$10 \times 10 \times 10 \times 10 \times 10 = 10^5 = 100{,}000 \text{ combinations per year},$$
+<p>and a sixth variable with 20 levels makes it two million. A book of 100,000 policies would fill at most 100,000 of those cells, so aggregating by combination would save almost nothing, which is why multivariate analyses usually start from policy-level records.</p></div></details>
+<h3 id="limited">Working with limited data</h3>
+<p>When the preferred data is not available, the actuary works with what there is and uses judgment to bridge the gaps. A study of territorial relativities for car insurance normally uses earned premium by territory. If the company does not have that, the actuary might use in-force premium by territory to estimate it.</p>
+
+<h2 id="s8"><span class="sn">3.8</span>External data</h2>
+<p>Pricing a new product may require external data, and even for an existing product it often helps to add some to the internal data. The most common sources are statistical plans and data calls, other aggregated industry data, competitors’ rate filings, and third-party data that has nothing to do with insurance. As with internal data, the actuary must judge whether external data is reasonable, appropriate and comprehensive enough before using it (ASOP No. 23, §3.2).</p>
+<h3 id="statplans">Statistical plans and data calls</h3>
+<p>Insurers need data for their own purposes, and regulators need it too. In the US, property and casualty insurance is regulated state by state, and regulators often require insurers to report statistical data in a fixed format, a <b>statistical plan</b>. Regulators seldom need much detail, so the plan is usually a summary. One example is the Texas Private Passenger Automobile Statistical Plan. For many years Texas ran a benchmark rate system for personal car insurance: the state set benchmark rates from which insurers could deviate, based on statistical data, aggregated by territory, deductible and driver class, that every insurer writing car insurance in Texas had to supply. The data was public, so insurers also used it alongside their own analyses.</p>
+<p>To meet both the states’ demands for aggregated industry data and the industry’s own needs, industry service organisations collect and combine data from the companies that take part. In the US, the <b>National Council on Compensation Insurance (NCCI)</b> and <b>Insurance Services Office (ISO)</b> are two such organisations. They analyse the combined data and share the results with participating companies, which may also be able to get the combined data to do their own analysis. Because this data is used for detailed actuarial work, these statistical plans tend to collect it at the transaction level, so the organisations can study both the overall picture and individual segments.</p>
+<p>Regulators may also issue an ad hoc <b>data call</b> for a specific need. The results are normally public and can be a good extra source. Several states, for example, have collected closed claim data on medical malpractice, which medical malpractice insurers can request to add to their own.</p>
+<h3 id="industry">Other aggregated industry data</h3>
+<p>Many insurers voluntarily report data to organisations that combine it for the industry and sometimes for regulators, policymakers or the public. A large share of US personal lines insurers report quarterly loss data to the <b>Fast Track Monitoring System</b>, whose reports insurers and state regulators use to study loss trends. The <b>Highway Loss Data Institute (HLDI)</b>, sponsored by several car insurers, compiles its members’ data and gives members and policymakers detailed loss information by type of car; it also publishes summaries for the public, such as which makes and models have the highest rates of injury claims. Other examples are the Insurance Research Council (IRC), the Institute for Business and Home Safety (IBHS) and the National Insurance Crime Bureau (NICB).</p>
+<h3 id="competitors">Competitors’ rate filings and manuals</h3>
+<p>Where the law requires insurers to file rate changes with the regulator, the filings may be public. A filing normally includes the actuarial justification for the requested change and the manual pages needed to rate a policy. Even a filing that changes only base rates may show the competitor’s indicated overall loss cost level and its trends in losses and expenses. A filing that changes rating variable relativities (driver age, territory, amount of insurance) may also show the indicated relationships between the levels of each variable being changed.</p>
+<p>From the manual pages (rules, rating tables and algorithms, Chapter 2) an analyst can estimate a competitor’s average premium level and how its premium varies with each characteristic. A complete manual is hard to get, though. Companies file only the pages that change, so it can take several filings to piece one together. And most places do not require companies to file the underwriting rules that assign risks to tiers, which often have a large effect on the final premium; without them the manual is incomplete.</p>
+<p>Even complete information must be used with great care. Every company has different customers, goals, expense levels and operating procedures, and if the differences are material the competitor’s numbers may not apply. A car insurer that specialises in preferred or super-preferred drivers usually has different rates and rating variables from a non-standard insurer. In commercial lines, discretionary pricing and underwriting make a competitor’s final premium even harder to estimate.</p>
+<h3 id="thirdparty">Other third-party data</h3>
+<p>Data that is not specific to insurance often supplements ratemaking, most commonly economic and geo-demographic data.</p>
+<ul>
+<li><b>Economic data.</b> An insurer without enough data of its own to project trends in expenses, premium or losses can use indices such as the <b>Consumer Price Index (CPI)</b>, often at component level, such as medical costs or construction costs, to find the trend relevant to the product (Chapters 5 to 7).</li>
+<li><b>Geo-demographic data</b>: average characteristics of an area. US census data is widely used; population density, for example, can be an important predictor of accident frequency. Weather indices, theft indices and average annual miles driven are other examples.</li>
+<li><b>Credit data.</b> From the 1990s personal lines insurers studied the loss experience of customers with different credit scores, found credit to be an important predictor of risk, and began to vary rates by it. More recently commercial insurers have studied similar data on businesses.</li>
+</ul>
+<p>Much more is available for particular products, for example:</p>
+<ul>
+<li>Personal car insurance: vehicle characteristics, motor vehicle department records.</li>
+<li>Homeowners: distance to the fire station.</li>
+<li>Earthquake: type of soil.</li>
+<li>Medical malpractice: characteristics of the hospital where the doctor practises.</li>
+<li>Commercial general liability: type of owner (sole proprietor or stock company).</li>
+<li>Workers compensation: OSHA (Occupational Safety and Health Administration) inspection data.</li>
+</ul>
+<details class="lay ac"><summary><small>Actuarial context</small>External variables bring their own constraints</summary><div>
+<p>A variable that predicts losses well may still be restricted or banned. Many US states limit how insurance credit scores may be used, and some prohibit them in certain lines; the use of other external data, and of models built on it, is increasingly regulated too. Whether a variable may be used at all is one of the regulatory constraints of Chapter 13, and the criteria for judging a rating variable (statistical, operational, social and legal) are in Chapter 9.</p></div></details>
+
+<h2 id="summary"><span class="sn">3.9</span>Summary</h2>
+<ul>
+<li>Every rate is estimated from data, and the quality of the result depends on the quality of the data.</li>
+<li>Internal data is risk information (exposures, premium, claims, losses, characteristics), kept in a policy database and a claims database, plus accounting information (underwriting expenses and ULAE), kept only in total.</li>
+<li>A policy record covers one period of one risk with constant characteristics; changes and cancellations add records, and netting them gives one record per period, which multivariate models need.</li>
+<li>A claims record is one transaction. Reported losses are paid losses plus case reserves; ALAE is recorded on the claim, ULAE is not; salvage and subrogation offset losses.</li>
+<li>Calendar year data is fixed and cheap but matches losses to premium poorly; accident year matches better but keeps developing; policy year matches best but takes longest; report year serves claims-made business. All four share the same losses out across years differently.</li>
+<li>An overall rate review needs only totals; univariate classification needs data by level; multivariate analysis needs policy-level data.</li>
+<li>External sources: statistical plans and data calls, other aggregated industry data, competitors’ filings (incomplete and not always relevant), and third-party data such as the CPI, census data and credit.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. In the text’s example, how many transaction records do Policies A, B and C have, and what are Policy B’s net exposure and written premium?</summary><div>Six records: one for A, two for B, three for C. B was cancelled after 9 of its 12 months, so its net exposure is \(1 - 0.25 = 0.75\) and its net written premium \(\$600 - \$150 = \$450\). In Figure 3.1 choose “The text’s example”; set B’s cancellation to 12 months and the record count drops to five.</div></details>
+<details class="ck"><summary>2. What are the reported losses on the first claim of Policy C at 31 December 2010 and at 31 December 2011? How much of this claim falls into calendar year 2011?</summary><div>At 31 December 2010: paid \(\$2{,}000\) plus reserve \(\$17{,}000\) = \(\$19{,}000\). At 31 December 2011: paid \(\$2{,}000 + \$7{,}000 = \$9{,}000\) plus reserve \(\$15{,}000\) = \(\$24{,}000\). Calendar year 2011 records the payment plus the reserve change: \(\$7{,}000 + (\$15{,}000 - \$17{,}000) = \$5{,}000\), exactly the increase \(\$24{,}000 - \$19{,}000\). Check it in Figure 3.2 with “Claim 2 at 31 Dec 2010” and “at 31 Dec 2011”.</div></details>
+<details class="ck"><summary>3. Calendar year 2012 shows reported losses of −$1,000 in Figure 3.3. How can losses be negative, and which accident year does that −$1,000 really belong to?</summary><div>In 2012 the only activity is the close of the first claim on Policy C: a $15,000 payment, the release of its $15,000 reserve and a $1,000 salvage recovery. Net of salvage, \(\$15{,}000 - \$1{,}000 - \$15{,}000 = -\$1{,}000\). The claim was settled for exactly its reserve and then recovered $1,000, so the year’s change is negative. By accident year the −$1,000 belongs to 2010, the year of the accident, whose reported losses fall from $34,000 to $33,000. Choose “Calendar 2012: a negative year” in Figure 3.3, then switch to Accident year 2010.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch2/"><small>&larr; Previous</small><b>Chapter 2 · Rating Manuals</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 4 · Exposures</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition, May 2016. Casualty Actuarial Society. Chapter 3: the order of ideas, the database specifications, the example policy and claim databases (Tables 3.1 and 3.2), the aggregation methods and the external data sources. <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF at casact.org</a>.</li>
+<li>Actuarial Standards Board, <i>Actuarial Standard of Practice No. 23, Data Quality</i>.</li>
+<li>Figures 3.1 to 3.3 (the moving cancellation and change dates, the valuation-date views and the time lines), the Under the hood and Actuarial context notes are this site’s own.</li>
+</ul>
+</main>
+</body>
+</html>
