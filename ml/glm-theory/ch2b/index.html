@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 2, part 2: predictors, weights and offsets · GLM theory: a companion to CAS Monograph 5 | Satish Thuwal</title>
+<meta name="description" content="Chapter 2, part 2 of a reading companion to CAS Monograph 5: logged and unlogged continuous predictors, categorical estimates and the choice of base level, weights and offsets, with interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/glm-theory/ch2b/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../book.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../book.js"></script>
+<script defer src="fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">GLM theory</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="on pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">GLM theory · Chapter 2, part 2 of 3 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Overview of Technical Foundations: predictors, weights and offsets</h1>
+<p class="lede">How continuous and categorical predictors enter the model and what shapes they can take, why the base level matters for significance, and two tools every rating model uses: weights, which change the variance, and offsets, which change the mean.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 2, §2.4–2.6, of <i>Generalized Linear Models for Insurance Rating</i></b>, CAS Monograph No. 5, Second Edition (2025 revision), by Mark Goldburd, Anand Khare, Dan Tevet and Dmitriy Guller, © Casualty Actuarial Society. The order of ideas, the response curves of its Figure 1, the vehicle-type estimates of Tables 4 and 5 and the offset examples follow the monograph; the wording, the extra worked numbers and the interactive figures are this site’s own. The original is free to read at casact.org: <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">monograph page</a>, <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF of the 2025 revision</a>.</p>
+
+<h2 id="s4"><span class="sn">2.4</span>Types of predictor variables</h2>
+<p>Chapter 1 (§1.3 and §1.5) introduced the two kinds of predictor and how each becomes columns of the design matrix: a <b>continuous</b> variable is a measurement (age, amount of insurance, population density) and goes in as one column; a <b>categorical</b> variable places each risk in one of a set of <b>levels</b> (vehicle type, territory) and goes in as one indicator column per non-base level. This part builds on that: what each treatment implies for the shape of the effect, and how sure we can be of the estimates.</p>
+
+<h3 id="s41"><span class="sn">2.4.1</span>Continuous variables, logged or not</h3>
+<p>A continuous variable \(x\) entered as it is gets one coefficient \(\beta\), and the linear predictor rises by \(\beta\) for every unit increase in \(x\) (or falls, if \(\beta\) is negative). Under a log link that means the prediction is multiplied by the same factor \(e^{\beta}\) for every unit: a constant <em>percentage</em> change per unit.</p>
+<p>With a log link it is often better to enter \(\ln x\) instead. The model then predicts \(\ln \mu\) from \(\ln x\), two quantities on the same log scale. Take the simplest case, an intercept and one logged predictor:</p>
+$$\ln \mu \;=\; \beta_0 + \beta_1 \ln x.$$
+<p>Exponentiating, and using \(e^{\beta_1 \ln x} = (e^{\ln x})^{\beta_1} = x^{\beta_1}\),</p>
+$$\mu \;=\; e^{\beta_0} \times e^{\beta_1 \ln x} \;=\; e^{\beta_0} \times x^{\beta_1}.$$
+<p>The coefficient has become a <em>power</em> of the original variable. The relativity of one value \(x\) against a base value \(x_0\) is therefore \((x/x_0)^{\beta_1}\), because \(e^{\beta_0}\) cancels:</p>
+$$\frac{\mu(x)}{\mu(x_0)} \;=\; \frac{e^{\beta_0} x^{\beta_1}}{e^{\beta_0} x_0^{\beta_1}} \;=\; \left(\frac{x}{x_0}\right)^{\beta_1}.$$
+<p>For example, suppose amount of insurance (AOI, in thousands of dollars) is logged and its coefficient is 0.62. Against a base AOI of $100,000, a home insured for $200,000 has relativity \((200/100)^{0.62} = 2^{0.62} = 1.54\): an expected outcome 54% higher.</p>
+<p>The two treatments allow different shapes, which Figure 2.5 draws side by side:</p>
+<ul>
+<li><b>Logged.</b> With \(\beta_1 = 1\) the prediction is proportional to \(x\) (a straight line through the origin). With \(\beta_1\) between 0 and 1 it rises, but ever more slowly, which is the usual pattern for insurance variables. With \(\beta_1\) above 1 it rises slightly faster than proportionally, and a negative \(\beta_1\) gives a curve that falls, ever more slowly.</li>
+<li><b>Unlogged.</b> Every positive \(\beta\) gives exponential growth, rising ever faster; only how fast changes. A straight-line, proportional effect is not possible. That shape can be right for some variables, notably a time variable such as year, used to capture trend, since trend is usually modelled as exponential.</li>
+</ul>
+<p>So in a log-link model it helps to treat the logged form as a continuous predictor’s natural state, and the unlogged form as the special case. This is a rule of thumb from insurance experience, not a law: variables with zero or negative values cannot be logged without first being shifted, and for artificial scales such as credit scores there may be no reason to prefer either form.</p>
+<p>Either way, the model assumes a straight-line relationship on the log scale, between \(\ln \mu\) and \(x\) or \(\ln x\). Many variables break it. Driver age is the classic case: motor pure premium is highest for teenagers, falls through the twenties and thirties, and rises again for older drivers, a U shape that no single coefficient can follow. Always test the straight-line assumption; Chapter 5 gives the tools (binning, polynomials, piecewise lines and splines).</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 2.5</span><b>What shapes a continuous predictor can take</b></div>
+<div data-fig="curves"></div>
+<figcaption>The relativity against the value at \(x = 1{,}000\), for a logged predictor (left) and an unlogged one (right), as in the monograph’s Figure 1. The dashed line is a prediction exactly proportional to \(x\). Start at \(\beta = 0\), then \(\beta = 1\), then the other presets, and try to make the right panel follow the dashed line.</figcaption></figure>
+
+<h3 id="s42"><span class="sn">2.4.2</span>Categorical variables: estimates and their uncertainty</h3>
+<p>Recall from §1.5 how vehicle type (sedan, SUV, truck, van) enters a frequency model with sedan as the base level: three indicator columns, \(x_1\) for SUV, \(x_2\) for truck and \(x_3\) for van, each 1 for its own level and 0 otherwise. For an SUV, written out in full,</p>
+$$\begin{aligned}g(\mu) &= \beta_0 + 1.23 \times 1 + 0.57 \times 0 + (-0.30) \times 0 + \beta_4 x_4 + \cdots + \beta_p x_p\\ &= \beta_0 + 1.23 + \beta_4 x_4 + \cdots + \beta_p x_p,\end{aligned}$$
+<p>using the monograph’s estimates (its Table 4). Only the SUV coefficient survives, so it measures the SUV’s effect relative to a sedan, all else equal. With a log link the rating factors are \(e^{1.23} = 3.421\) for SUVs (frequency 242% above sedans), \(e^{0.57} = 1.768\) for trucks and \(e^{-0.30} = 0.741\) for vans (25.9% below sedans), and \(e^{0} = 1\) for the base.</p>
+<p>Now the standard errors. In Table 4 the SUV has SE 0.149 and p-value below 0.0001, the truck SE 0.175 and p-value 0.0011, and the van SE 0.436 and p-value 0.4871. Because each coefficient compares a level with the base, a coefficient of zero would mean “same frequency as a sedan”, so each p-value tests whether that level differs from sedans. SUVs and trucks clearly do; for vans the data cannot tell. The van’s 95% interval, \(-0.30 \pm 1.96 \times 0.436 = [-1.15,\ 0.55]\), contains zero.</p>
+<p>The reason is volume. Vans are the level with the least data, and in general sparser levels have wider standard errors, because their estimates rest on fewer claims. Plotting each estimate with its interval and a bar for its data volume, as the monograph’s Figure 2 does, shows this at a glance (Figure 2.6).</p>
+
+<h3 id="s43"><span class="sn">2.4.3</span>Choose your base level wisely</h3>
+<p>Refit the same model with van as the base level. The predictions do not change at all: the coefficients are different only because they now compare every level with vans. Each new coefficient is the old one minus the old van coefficient: sedan \(0 - (-0.30) = 0.30\), SUV \(1.23 - (-0.30) = 1.53\), truck \(0.57 - (-0.30) = 0.87\). (The monograph’s Table 5 shows 0.88 for trucks because it subtracts unrounded estimates.)</p>
+<p>The significance statistics do change, and for the worse: the SUV’s p-value rises from below 0.0001 to 0.0003 and the truck’s from 0.0011 to 0.0440, and every interval widens. A coefficient measures a difference between two levels, so we need to know <em>both</em> levels well to be sure of it. With a thinly populated base, the model cannot pin down the base’s own frequency, so it cannot be sure how any other level compares with it.</p>
+<p>So set the base level to one with plenty of data, usually the most common level, rather than accepting whatever the software picks (often the first level alphabetically). The significance statistics will then reflect the levels themselves, not the weakness of the base.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 2.6</span><b>The same model with a different base level</b></div>
+<div data-fig="baselevel"></div>
+<figcaption>A frequency model with vehicle type only. Its claim counts and car-years are constructed so that, with sedan as base, the coefficients equal the monograph’s Table 4 and the standard errors are close to Tables 4 and 5. Squares are estimates and bars are 95% intervals (green: significant at 5%; orange: not); grey bars show car-years. Switch the base from sedan to van. For a one-factor Poisson model the standard error of a level against the base is \(\sqrt{1/N_{\text{level}} + 1/N_{\text{base}}}\), with \(N\) the claim counts, so a thin base inflates every comparison.</figcaption></figure>
+
+<details class="lay ac"><summary><small>Actuarial context</small>Base levels in a rate manual</summary><div>
+<p>The base level of a model and the base level of a filed rate manual need not be the same: the model’s base is chosen for statistical stability, and its relativities can be rebased afterwards (divide every factor by the factor of the manual’s base level and move that factor into the base rate). The predictions, and the premiums, do not change. What should not happen is the reverse: letting a thin manual base, chosen for historical reasons, make every relativity in the model look insignificant.</p></div></details>
+
+<h2 id="s5"><span class="sn">2.5</span>Weights</h2>
+<p>Data often come aggregated: one row may hold the average loss of several claims that share all their predictor values, or the average pure premium of several exposures of one insured. A row built from more claims or exposures is more reliable than a row built from one, and should count for more when the coefficients are estimated. GLMs allow this with a <b>weight</b> \(w_i\) for each row.</p>
+<p>Formally the weight changes the assumed variance. Without weights, \(\operatorname{Var}[y_i] = \phi V(\mu_i)\); with them,</p>
+$$\operatorname{Var}[y_i] \;=\; \frac{\phi\, V(\mu_i)}{w_i}.$$
+<p>This matches a basic fact about averages. The average of \(n\) independent outcomes with the same distribution has \(1/n\) of the variance of one outcome:</p>
+$$\operatorname{Var}\!\left[\frac{X_1 + X_2 + \cdots + X_n}{n}\right] \;=\; \frac{1}{n}\operatorname{Var}[X].$$
+<p>So if a row is the average loss of two claims, its variance should be half that of a single-claim row, and setting the weight to the number of claims tells the GLM exactly that. For example, with gamma severities, \(\phi = 0.3\) and \(\mu = \$3{,}463.38\) (the §2.1.3 driver), one claim has variance \(0.3 \times 3{,}463.38^2 = 3.60 \times 10^6\); the average of 4 such claims has \(3.60 \times 10^6 / 4 = 0.90 \times 10^6\), a standard deviation of $948.5 instead of $1,897.</p>
+
+<h2 id="s6"><span class="sn">2.6</span>Offsets</h2>
+<p>A rating project often updates only part of the plan. Two common cases: the base loss costs by territory or class were set outside the GLM, perhaps filed separately, and must stay; or the deductible factors are set with traditional loss-elimination methods (§9.1) and the GLM is meant only for the other factors. The fixed element gets no coefficient from the GLM, but it will be in the final plan, so the GLM must know about it: otherwise the other coefficients are estimated as if it did not exist, and any variable that moves with it will absorb part of its effect.</p>
+<p>The tool is an <b>offset</b>: a predictor whose coefficient is fixed at 1. In full,</p>
+$$g(\mu_i) \;=\; \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \cdots + \beta_p x_{ip} + \text{offset}_i.$$
+<p>The offset must be on the scale of the linear predictor. With a log link that means logged. Suppose the deductible factors are 1.00 for the $500 base, 0.95 for $1,000 and 0.90 for $2,500. The offset variable is \(\ln 1.00 = 0\) for $500 records, \(\ln 0.95 = -0.0513\) for $1,000 records and \(\ln 0.90 = -0.1054\) for $2,500 records. Several fixed elements are combined by adding their logs. For a risk in a territory with a base loss cost of $265 and a deductible factor of 0.90,</p>
+$$\text{offset} \;=\; \ln 265 + \ln 0.90 \;=\; 5.579730 + (-0.105361) \;=\; 5.474369,$$
+<p>which the monograph rounds to 5.4744.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 2.7</span><b>Building an offset</b></div>
+<div data-fig="offset"></div>
+<figcaption>Pick a territory and a deductible: the offset adds the logs of the fixed base loss cost and deductible factor, and the GLM estimates only its own coefficients on top. The $265 territory and the deductible factors are the monograph’s; the other territories, the intercept and the new-vehicle coefficient are illustrative.</figcaption></figure>
+
+<h3 id="s61">Exposure offsets, and counts versus frequencies</h3>
+<p>Offsets also handle exposure. If the target is the number of claims on a policy and policies cover different lengths of time, a policy with two car-years should have twice the expected claims of a policy with one, all else equal. Entering \(\ln(\text{car-years})\) as an offset in a log-link model builds that in: \(\mu_i = \text{car-years}_i \times e^{\beta_0 + \beta_1 x_{i1} + \cdots}\).</p>
+<p>The more common practice is to model claim <em>frequency</em>, claims divided by car-years. Then exposure is a weight, not an offset. For a Poisson model the two set-ups are exactly equivalent: they give the same coefficients, the same relativities and the same standard errors.</p>
+<div class="bk-fig tbl"><div class="tw"><table><thead><tr><th></th><th>Claim count model</th><th>Claim frequency model</th></tr></thead><tbody>
+<tr><td>Target</td><td>number of claims</td><td>number of claims ÷ exposure</td></tr>
+<tr><td>Distribution, link</td><td>Poisson, log</td><td>Poisson, log</td></tr>
+<tr><td>Weight</td><td>none</td><td>exposure</td></tr>
+<tr><td>Offset</td><td>ln(exposure)</td><td>none</td></tr>
+</tbody></table></div><figcaption>Two equivalent ways to model claims and exposure, after the monograph’s table in §2.6.</figcaption></div>
+<p>The intuition: an offset adjusts the mean, a weight adjusts the variance. For claim counts, more exposure means more expected claims, so the mean needs the offset; the count’s variance grows too, but the Poisson’s own mean–variance relationship (\(V(\mu) = \mu\)) already takes care of that. For frequencies, more exposure does not change the expected frequency but makes the observed frequency steadier, so the variance needs the weight and the mean needs nothing. The equivalence holds for the Poisson and the over-dispersed Poisson, but not for the negative binomial, whose extra parameter \(\kappa\) can come out differently in the two set-ups.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 2.8</span><b>Counts with an offset, frequency with a weight</b></div>
+<div data-fig="countfreq"></div>
+<figcaption>Eight aggregated records with different car-years. Both Poisson models are fitted in your browser by IRLS: claim counts with \(\ln E\) as an offset, and claim frequency \(N/E\) with \(E\) as a weight. Then drop the offset from the count model to see what goes wrong. Illustrative data.</figcaption></figure>
+
+<details class="lay uh"><summary><small>Under the hood</small>Why the count and frequency models are the same</summary><div>
+<p>For the count model, \(N_i \sim \text{Poisson}(E_i \mu_i)\) with \(\ln \mu_i = \eta_i\). Its log-likelihood, dropping terms without \(\beta\), is \(\sum_i [N_i \ln(E_i\mu_i) - E_i\mu_i] = \sum_i [N_i \ln \mu_i - E_i \mu_i] + \text{const}\).</p>
+<p>For the frequency model, \(y_i = N_i/E_i\) with weight \(E_i\). A weighted Poisson log-likelihood is \(\sum_i w_i [y_i \ln \mu_i - \mu_i]\), which here is \(\sum_i E_i [(N_i/E_i)\ln\mu_i - \mu_i] = \sum_i [N_i \ln\mu_i - E_i\mu_i]\): the same function of \(\beta\). Same function, same maximum, same curvature, so the same estimates and standard errors. In IRLS terms both give working weights \(E_i\mu_i\) and the same working response.</p>
+<p>In general a prior weight enters IRLS by multiplying each record’s working weight: \(w_i^{\text{IRLS}} = w_i / \big(V(\mu_i)\, g'(\mu_i)^2\big)\).</p></div></details>
+
+<details class="lay ac"><summary><small>Actuarial context</small>What the weight and offset usually are in practice</summary><div>
+<p>In frequency and pure premium models the weight is normally <b>earned exposure</b> (Chapter 1’s actuarial note); in severity models it is the <b>claim count</b> behind each average. In a loss ratio model it is usually premium on-level. Offsets carry anything decided outside the GLM: filed territorial base rates, deductible or limit factors from loss elimination ratios or increased limits analysis, or the current plan’s factors when the aim is to see what the GLM would change. The monograph’s footnote to §2.6 points to CAS Exam 8 (Fall 2018, Question 7) for an offset in a logistic model.</p></div></details>
+
+<hr>
+<h3>What to take from this part</h3>
+<ul>
+<li>Under a log link, an unlogged continuous predictor multiplies the prediction by \(e^{\beta}\) per unit (always exponential growth); a logged one gives a power curve \((x/x_0)^{\beta}\), which can be proportional (\(\beta = 1\)), flattening (\(0 &lt; \beta &lt; 1\)) or falling (\(\beta &lt; 0\)). Logged is the usual starting point; either way, test the straight-line assumption.</li>
+<li>Each level of a categorical variable is measured against the base; its p-value tests whether it differs from the base, and sparse levels have wide intervals.</li>
+<li>Changing the base changes the coefficients and their significance but not one prediction. Pick a well-populated base.</li>
+<li>A weight divides the variance: \(\operatorname{Var}[y_i] = \phi V(\mu_i)/w_i\). Use it when rows are averages.</li>
+<li>An offset is a predictor with coefficient fixed at 1, on the linear-predictor scale (logged under a log link). Use it for anything fixed outside the GLM and for exposure in count models. Poisson counts with a \(\ln E\) offset equal Poisson frequencies with weight \(E\).</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. Amount of insurance is logged with coefficient 0.62. What is the relativity of $150,000 against a $100,000 base, and of $400,000?</summary><div>\((150/100)^{0.62} = 1.5^{0.62} = e^{0.62 \times 0.405465} = e^{0.251388} = 1.2858\). \((400/100)^{0.62} = 4^{0.62} = e^{0.62 \times 1.386294} = e^{0.859503} = 2.3620\). Quadrupling the AOI multiplies the expected outcome by 2.36, not 4, because \(\beta &lt; 1\). Figure 2.5’s left panel at \(\beta = 0.6\) shows the same flattening shape.</div></details>
+<details class="ck"><summary>2. In Figure 2.6 with van as base, the truck coefficient is 0.87. What is the truck’s factor relative to sedans, and does changing the base change it?</summary><div>Relative to vans, trucks have factor \(e^{0.87} = 2.387\) and sedans \(e^{0.30} = 1.350\), so trucks relative to sedans have \(2.387/1.350 = e^{0.87 - 0.30} = e^{0.57} = 1.768\): exactly the sedan-base factor. The base changes the coefficients and their p-values, never the comparison between two levels or any prediction.</div></details>
+<details class="ck"><summary>3. A risk is in a territory with base loss cost $310 and has a $1,000 deductible (factor 0.95). What is its offset in a log-link model?</summary><div>\(\ln 310 + \ln 0.95 = 5.7366 + (-0.0513) = 5.6853\). Check with Figure 2.7: Territory B and the $1,000 deductible.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch2/"><small>&larr; Previous</small><b>Chapter 2, part 1 · The model and its parts</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 2, part 3 · Distributions, logistic regression, correlation</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Goldburd, M., Khare, A., Tevet, D. and Guller, D. <i>Generalized Linear Models for Insurance Rating</i>, CAS Monograph Series No. 5, Second Edition (2025 revision). Casualty Actuarial Society. Chapter 2, §2.4–2.6: treatment of continuous and categorical variables, the AOI example, the response curves of Figure 1 (Figure 2.5), the vehicle-type estimates of Tables 4 and 5 and Figure 2 (Figure 2.6), weights, offsets (the deductible and $265 territory example, Figure 2.7) and the count–frequency equivalence and its table (Figure 2.8). <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">Monograph page</a> and <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF of the 2025 revision</a> at casact.org.</li>
+<li>Yan, J., Guszcza, J., Flynn, M. and Wu, C.-S. P. (2009). Applications of the Offset in Property-Casualty Predictive Modeling. <i>Casualty Actuarial Society E-Forum</i>, Winter 2009. Cited by the monograph for the count–frequency equivalence.</li>
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition. Casualty Actuarial Society, May 2016. Background on earned exposure, rebasing relativities and loss elimination ratios in the Actuarial context boxes.</li>
+<li>Figures 2.5 to 2.8 and their data are this site’s own illustrations, built on the monograph’s coefficients and examples where stated.</li>
+</ul>
+</main>
+</body>
+</html>
