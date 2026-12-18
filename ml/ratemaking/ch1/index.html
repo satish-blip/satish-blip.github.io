@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 1, Introduction · Ratemaking: a companion to Werner and Modlin | Satish Thuwal</title>
+<meta name="description" content="Chapter 1 of a reading companion to Basic Ratemaking (Werner and Modlin, CAS): price, cost and profit, the basic insurance terms, the fundamental insurance equation and the basic insurance ratios, with interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/ratemaking/ch1/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../../glm-theory/book.css">
+<link rel="stylesheet" href="../rm.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../../glm-theory/book.js"></script>
+<script defer src="../rm.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">Ratemaking</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="on pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">Ratemaking · Chapter 1 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Introduction</h1>
+<p class="lede">Why pricing insurance is unlike pricing anything else, the words every later chapter uses, the one equation that ratemaking tries to balance, and the ratios insurers use to watch it.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 1 of <i>Basic Ratemaking</i></b>, Fifth Edition (May 2016), by Geoff Werner and Claudine Modlin, © Casualty Actuarial Society, 2016. The order of ideas and the worked numbers marked “the text’s example” follow the original; the wording, the other numbers and the interactive figures are this site’s own. The original does not number its sections; the numbers here are this companion’s. It is free to read at casact.org: <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF of the Fifth Edition</a>.</p>
+
+<h2 id="s1"><span class="sn">1.1</span>Price, cost and profit</h2>
+<p>A shop that sells a product has to choose a price that it is willing to sell at and that customers are willing to pay. The simplest way to set it is to start from what the product costs and add a margin for profit. Written out,</p>
+$$\text{price} \;=\; \text{cost} + \text{profit}.$$
+<p>For a can of soup or a pair of shoes, the cost is known before the product is sold: the materials, the labour and the transport have already been paid for. The seller can set the price so that each unit earns the profit it wants.</p>
+<p>Insurance is different. A policy is a <b>promise</b>: if a covered event happens during a stated period, the insurer will pay for its financial consequences, for example rebuilding a house that burns down or paying for the treatment of a worker injured on the job. When the policy is sold, nobody knows whether the event will happen, how many times, or how much it will cost. The true cost of a policy is known only after the period has ended and every claim from it has been settled, which can take years.</p>
+<p>So the insurer must set the price before it knows the cost. It has to <i>estimate</i> the cost, and the price is only as good as that estimate. Setting prices for property and casualty (P&amp;C) insurance this way is called <b>ratemaking</b>. This book teaches it step by step: what goes into the estimate (Chapters 3 to 7), how the pieces become an overall price level (Chapter 8), how the price is shared out between different customers (Chapters 9 to 12), and the practical side: constraints on rates, putting new rates into effect, rating large commercial risks and claims-made policies (Chapters 13 to 16).</p>
+<p class="bk-note add"><span class="t">Companion</span>If you prefer to start with a tool, <a href="../../basics/">Actuarial Basics</a> in Play walks a small portfolio from single claims to a rate indication. This book covers the same ground slowly, one idea at a time, and the <a href="../../glm-theory/">GLM theory</a> book builds on it.</p>
+
+<h2 id="s2"><span class="sn">1.2</span>Rating manuals</h2>
+<p>The price a customer pays for insurance is the <b>premium</b>. It is usually worked out from a <b>rate</b>, a price per unit of risk. The unit of risk is called an <b>exposure</b> (defined properly in §1.3): for car insurance it is one car insured for one year; for workers compensation in the US it is $100 of the employer’s payroll. In the simplest case, in full,</p>
+$$\text{premium} \;=\; \text{rate} \times \text{number of exposure units}.$$
+<div class="rm-eg"><b>Example</b>An employer has an annual payroll of $2,000,000 and the rate is $5 per $100 of payroll. The number of exposure units is \(2{,}000{,}000 / 100 = 20{,}000\), so the premium is \(20{,}000 \times \$5 = \$100{,}000\).</div>
+<p>Risks with different characteristics are charged different premiums: a house built of brick is charged less than a timber one, a young driver more than an experienced one. The <b>rating manual</b> is the document that holds everything needed to place a risk in the right class and calculate its premium. The end product of ratemaking is therefore the information needed to change an existing rating manual, or to write a new one.</p>
+<p>Early rating manuals were short guides that left much to the judgment of whoever quoted the price. Over time they have grown, and for some lines of business they are now very detailed. Many insurers keep them electronically rather than on paper. Chapter 2 opens up three real-style manuals and shows their parts: the rules, the rate pages, the rating algorithm and the underwriting guidelines.</p>
+
+<h2 id="s3"><span class="sn">1.3</span>Basic insurance terms</h2>
+<p>Ratemaking uses a small vocabulary very precisely. This section defines each term once; Chapters 3 to 7 come back to each one and show how the data behind it are collected and adjusted.</p>
+
+<h3 id="exposure">Exposure</h3>
+<p>An <b>exposure</b> is the basic unit of risk that the premium is charged for. Which unit is used depends on the line of business: one house insured for one year is one exposure in homeowners insurance; one car insured for one year (a <b>car-year</b>) is one exposure in car insurance; $100 of annual payroll is the usual unit in US workers compensation. A car insured for six months is half a car-year.</p>
+<p>Because policies start on different days and last for a period of time, the same policy can be counted in four different ways. Take a calendar year, say 2025.</p>
+<dl class="rm-dl">
+<dt>Written exposures</dt><dd>The exposures of all policies issued (written) during the year. A one-year policy issued on 1 July 2025 adds one full car-year to 2025’s written exposures on the day it is issued.</dd>
+<dt>Earned exposures</dt><dd>The part of the written exposures for which cover has already been given by a point in time. By 31 December 2025 the 1 July policy has given six of its twelve months of cover, so it has earned 0.5 car-years.</dd>
+<dt>Unearned exposures</dt><dd>The part for which cover has not been given yet. On 31 December 2025 the same policy has 0.5 car-years unearned; they will be earned in 2026.</dd>
+<dt>In-force exposures</dt><dd>The number of insured units that are exposed to loss at one moment. On 1 March 2026 the 1 July policy is still running, so it counts as one in-force car.</dd>
+</dl>
+<p>Written and earned exposures measure a <i>period</i>; unearned and in-force exposures are a snapshot at a <i>point in time</i>. Earned exposures are the ones that match the claims a policy can produce in the period, which is why the ratios in §1.5 usually divide by them. Chapter 4 works through these measures for a whole portfolio.</p>
+
+<h3 id="premium">Premium</h3>
+<p><b>Premium</b> is the amount the insured pays for the cover. The word is also used for the total paid by a group of insureds over a period. Premium is counted in the same four ways as exposure:</p>
+<dl class="rm-dl">
+<dt>Written premium</dt><dd>The total premium of the policies issued during the period.</dd>
+<dt>Earned premium</dt><dd>The part of the written premium for which cover has already been given by a point in time.</dd>
+<dt>Unearned premium</dt><dd>The part of the written premium for which cover has not yet been given at that point in time.</dd>
+<dt>In-force premium</dt><dd>The full-term premium of the policies that are in effect at a point in time.</dd>
+</dl>
+<div class="rm-eg"><b>Example</b>A one-year policy with a premium of $1,200 is written on 1 October 2025. In calendar year 2025 its written premium is $1,200. By 31 December 2025 it has given 3 of its 12 months of cover, so its earned premium for 2025 is \(\$1{,}200 \times 3/12 = \$300\), and its unearned premium on 31 December is \(\$1{,}200 \times 9/12 = \$900\). On 1 November 2025 it is in force, with an in-force premium of $1,200, the full-term amount. Its exposures follow the same pattern: 1 written, 0.25 earned and 0.75 unearned car-years.</div>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 1.1</span><b>One policy, four ways to count it</b><span class="src">Companion</span></div>
+<div data-rfig="exposure"></div>
+<figcaption>Choose the day a one-year policy is written and the day you look at it. The shaded first year is calendar year 2025. The solid part of the bar is cover given in 2025 (earned); the dashed part is cover still owed at 31 December 2025 (unearned), which is earned in 2026. The orange line is the day you look: the policy is in force if the line crosses the bar. The table counts the policy in car-years and in premium. The policy is assumed to stay in force for its whole term and its premium is earned evenly over it.</figcaption></figure>
+
+<details class="lay uh"><summary><small>Under the hood</small>Earned exposure is the area under the in-force count</summary><div>
+<p>Let \(n(t)\) be the number of insured units in force at time \(t\), with \(t\) measured in years. Over a period from \(a\) to \(b\), each unit earns exposure at the rate of one unit-year per year while it is in force, so the earned exposure of the period is</p>
+$$\text{earned exposure}[a, b] \;=\; \int_a^b n(t)\, dt.$$
+<p>For the policy written on 1 July 2025, \(n(t) = 1\) from mid-2025 on and 0 before, so the earned exposure of 2025 is \(\int_{2025.5}^{2026} 1\, dt = 0.5\) car-years. Written exposure counts each policy once, on its start date; in-force exposure is \(n(t)\) at a single \(t\). For a portfolio whose in-force count stays constant through the year, the earned exposure of the year equals that in-force count. Earned premium is the same integral with each unit weighted by its premium per year of cover.</p></div></details>
+
+<h3 id="claim">Claim</h3>
+<p>In return for the premium, the insurer promises to <b>indemnify</b> the insured: to make good the financial loss caused by an event the policy covers. When such an event happens, the insured (or another person the policy names) asks the insurer to pay. That demand is a <b>claim</b>, and the person making it is the <b>claimant</b>. The claimant may be the insured, or a third party who says the insured caused them injury or damage that the policy covers.</p>
+<p>Every claim passes through a series of dates and states:</p>
+<ol>
+<li>The <b>accident date</b> (also called the date of loss or occurrence date) is the date of the event that caused the loss. Usually this is a sudden event, such as a crash. For some losses caused by continuous or repeated exposure to the same hazard, such as damage from a slow leak, the accident date is often taken as the date the damage became apparent.</li>
+<li>Until the claimant tells the insurer, the insurer does not know about the claim. A claim that has happened but is not yet known is an <b>unreported</b> claim, also called an <b>incurred but not reported (IBNR)</b> claim.</li>
+<li>On the <b>report date</b> the claim becomes a <b>reported</b> claim.</li>
+<li>A reported claim is <b>open</b> until it is settled, and then <b>closed</b>. Sometimes new activity comes after closing, and the claim is <b>reopened</b>.</li>
+</ol>
+
+<h3 id="loss">Loss</h3>
+<p>The <b>loss</b> is the amount of compensation paid or payable to the claimant under the policy. Some actuaries use “claims” and “losses” interchangeably; this book, like most ratemaking work, keeps them apart: a <b>claim</b> is the demand, a <b>loss</b> is the money. (That is why the ratio of losses to premium is called the loss ratio.)</p>
+<p>The losses on a group of claims are known only bit by bit, and there are names for each stage:</p>
+<ul>
+<li><b>Paid losses</b>: the amounts already paid to claimants.</li>
+<li><b>Case reserve</b>: when a reported claim will need further payments, the insurer sets aside an estimate of what it will still cost to settle that claim. The case reserve leaves out what has already been paid, and it is revised as payments are made and more is learned about the damage.</li>
+<li><b>Reported losses</b>, also called <b>case incurred losses</b>: paid losses plus the current case reserves.</li>
+<li><b>Ultimate losses</b>: the total amount needed to settle every claim from a defined group of policies, once all of them are closed.</li>
+</ul>
+<p>Written out,</p>
+$$\text{reported losses} \;=\; \text{paid losses} + \text{case reserves}.$$
+<p>For years, reported losses may differ from ultimate losses, for two reasons. First, some claims have happened but have not been reported yet; the estimated cost of settling them is the <b>IBNR reserve</b>. Second, the case reserves on reported claims are only as good as the information available when they were set, so the losses on known claims change as the claims mature; the estimated amount of that change is the <b>IBNER reserve</b> (incurred but not enough reported, also called development on known claims). Putting the pieces together,</p>
+$$\text{estimated ultimate losses} \;=\; \text{reported losses} + \text{IBNR reserve} + \text{IBNER reserve}.$$
+<div class="rm-eg"><b>Example</b>For the claims from one year of accidents, the insurer has paid $600,000 and holds case reserves of $250,000, so reported losses are \(\$600{,}000 + \$250{,}000 = \$850{,}000\). It expects the known claims to settle for $50,000 more than currently reported (IBNER) and the claims not yet reported to cost $100,000 (IBNR). Estimated ultimate losses are \(\$850{,}000 + \$100{,}000 + \$50{,}000 = \$1{,}000{,}000\).</div>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 1.2</span><b>From paid to ultimate as the claims mature</b><span class="src">Companion</span></div>
+<div data-rfig="ultimate"></div>
+<figcaption>The losses of one accident year, measured at ages from 12 to 120 months after the year starts. The lines show the share of the ultimate loss that is paid, the share reported (paid plus case reserves), and the ultimate cost of the claims reported so far (dashed); the bar splits the ultimate into its pieces at the chosen age. A long-tailed line, such as liability, takes years to report and settle; a short-tailed line, such as damage to the insured’s own car, settles quickly. The development patterns are illustrative, and the figure knows the true ultimate; in practice the ultimate, and so the IBNR and IBNER, are estimates.</figcaption></figure>
+
+<details class="lay ac"><summary><small>Actuarial context</small>IBNR in reserving practice, and negative IBNER</summary><div>
+<p>The IBNER reserve can be negative. If case reserves are set cautiously high, the known claims will settle for less than is currently reported (try “Cautious case reserves” in Figure 1.2). In reserving work the two reserves are often estimated together as one “IBNR” figure that covers both unreported claims and development on known claims; when the split matters, the narrow meaning (unreported claims only) is sometimes called pure IBNR. Chapter 6 shows how ratemaking projects reported losses to their ultimate value with loss development factors, and the <a href="../../reserving/">Reserving</a> playground fits the same patterns to data.</p></div></details>
+
+<h3 id="lae">Loss adjustment expense</h3>
+<p>Settling claims costs money beyond the compensation itself. These claim-related costs are <b>loss adjustment expenses (LAE)</b>, and they are split in two:</p>
+$$\text{LAE} \;=\; \text{ALAE} + \text{ULAE}.$$
+<p><b>Allocated loss adjustment expenses (ALAE)</b> can be charged to a particular claim: the fee of an outside lawyer hired to defend that claim is an example. <b>Unallocated loss adjustment expenses (ULAE)</b> are claim-related costs that cannot be tied to any one claim, such as the salaries of the claims department staff.</p>
+<details class="lay ac"><summary><small>Actuarial context</small>Another way to split LAE</summary><div>
+<p>The split depends on the purpose. US statutory financial reporting divides LAE into <b>defense and cost containment (DCC)</b> and <b>adjusting and other (A&amp;O)</b> expenses instead of ALAE and ULAE. Chapter 6 shows how each kind of LAE is brought into a rate indication.</p></div></details>
+
+<h3 id="uwexp">Underwriting expenses</h3>
+<p>Besides claim-related costs, insurers spend money to win and look after policies. These are <b>underwriting expenses</b> (also called operational and administrative expenses), usually grouped in four categories:</p>
+<ul>
+<li><b>Commissions and brokerage</b>: payments to agents or brokers for bringing in business, typically a percentage of written premium. Commission rates often differ between new and renewal business and can depend on the quality or volume of business written, or both.</li>
+<li><b>Other acquisition costs</b>: other costs of gaining business, such as advertising and mailings to prospective customers.</li>
+<li><b>General expenses</b>: everything else needed to run the insurance operation, such as the upkeep of the head office.</li>
+<li><b>Taxes, licenses and fees</b>: all taxes and fees the insurer pays other than federal income tax, such as premium taxes and licensing fees.</li>
+</ul>
+
+<h3 id="profit">Underwriting profit</h3>
+<p>Because the cost of a policy is unknown when it is sold, an insurer that writes policies takes on the risk that premium will not cover claims and expenses. To carry that risk it must hold <b>capital</b>, and the owners of that capital are entitled to a reasonable expected return on it. An insurer earns profit in two main ways:</p>
+<ul>
+<li><b>Underwriting profit</b> (also called operating income): income minus outgo from the policies themselves, added up over all policies. This is the same idea as profit in any other business.</li>
+<li><b>Investment income</b>: what the insurer earns by investing the money it holds, for instance premium that has been collected but not yet needed to pay claims.</li>
+</ul>
+<p>Chapter 7 shows how expense and profit provisions enter the rates. How to set the underwriting profit target from investment income and a target return on capital is a topic of its own, outside this book.</p>
+
+<h2 id="s4"><span class="sn">1.4</span>The fundamental insurance equation</h2>
+<p>We can now write price = cost + profit in insurance terms. The price is the premium. The cost is the losses, the claim-related expenses (LAE) and the underwriting expenses. The profit is the underwriting profit. In full,</p>
+$$\text{premium} \;=\; \text{losses} + \text{LAE} + \text{UW expenses} + \text{UW profit}.$$
+<p>This is the <b>fundamental insurance equation</b>, and every later chapter refers back to it. The goal of ratemaking is to keep it in balance: rates should be set so that the premium is expected to cover all the costs and leave the target underwriting profit.</p>
+<div class="rm-eg"><b>Example</b>For an average policy, suppose the expected losses are $300, the expected LAE $30 and the underwriting expenses $95, and the insurer targets an underwriting profit of $25. The balanced premium is \(\$300 + \$30 + \$95 + \$25 = \$450\). Charging $430 instead would cut the underwriting profit to $5; charging $400 would turn it into a $20 underwriting loss.</div>
+<p>The CAS <i>Statement of Principles Regarding Property and Casualty Insurance Ratemaking</i> puts the same idea as its second principle: “A rate provides for all costs associated with the transfer of risk.” Two points follow, and each gets its own subsection: ratemaking looks forward, and the balance must hold both for the whole book and for each customer.</p>
+
+<h3 id="prospective">Ratemaking is prospective</h3>
+<p>The rates being set will apply to policies written in the future, and those policies will produce claims later still. The costs in the equation are therefore future costs, and they have to be estimated. The first principle of the Statement says so directly: “A rate is an estimate of the expected value of future costs.”</p>
+<p>Actuaries usually start from relevant <b>historical experience</b>: the premium, losses and expenses of recent years. That does not mean the rates are set to win back past losses. History is used only because it is informative about the future, and only after it has been <b>adjusted</b> to the conditions expected while the new rates are in effect. Things that can make past experience a poor guide unless it is restated include:</p>
+<ul>
+<li><b>Rate changes</b>: past premium was collected at old rates.</li>
+<li><b>Operational changes</b>: a new claims-handling process, for example, changes how and when losses are paid and reserved.</li>
+<li><b>Inflation</b>: claim costs rise over time, so past losses understate future ones.</li>
+<li><b>Changes in the mix of business</b>: if the book shifts towards higher-risk or lower-risk customers, average losses and premium shift too.</li>
+<li><b>Law changes</b>: a new law can change what the insurer has to pay for.</li>
+</ul>
+<div class="rm-eg"><b>Example</b>Suppose claim costs rise by 4% a year, and the losses in the historical data are, on average, two years older than the losses the new rates will pay for. Used unadjusted, the historical losses would be too low by a factor of \(1.04 \times 1.04 = 1.0816\): about 8.2% too little premium. Chapter 6 shows how to measure and apply such trends.</div>
+
+<details class="lay ac"><summary><small>Actuarial context</small>The Statement of Principles and the standards of practice</summary><div>
+<p>The CAS <i>Statement of Principles Regarding Property and Casualty Insurance Ratemaking</i> has four principles. The three quoted in this chapter say that a rate estimates expected future costs, provides for all costs of transferring the risk, and provides for the costs of each individual risk transfer. The fourth links these to the regulatory standard that rates be “reasonable and not excessive, inadequate, or unfairly discriminatory”, which they are if they are an actuarially sound estimate of the expected value of all future costs associated with an individual risk transfer. In the US, Actuarial Standard of Practice No. 53, <i>Estimating Future Costs for Prospective Property/Casualty Risk Transfer and Risk Retention</i>, gives the detailed guidance actuaries follow when they make these estimates. Chapter 13 discusses the regulatory constraints on rates.</p></div></details>
+
+<h3 id="balance">Overall and individual balance</h3>
+<p>The equation should balance at two levels.</p>
+<p><b>Overall balance</b> means the total premium of all policies covers their total expected losses and expenses and leaves the target profit. If the proposed rates are too high or too low overall, the insurer can lower or raise all of them by the same percentage. Chapter 8 gives two methods for measuring how far the current rates are from overall balance.</p>
+<p><b>Individual balance</b> means the equation also holds for each customer, or at least for each segment of customers. The third principle of the Statement: “A rate provides for the costs associated with an individual risk transfer.” A policy with a much higher expected loss should pay a higher premium than one with a much lower expected loss. In workers compensation, for example, a steel worker on high-rise buildings is far more likely to be injured than a clerk in an office, and insurers charge accordingly. Rates that ignore such differences are not <b>equitable</b>. Chapters 9 to 11 show how rates are varied between insureds.</p>
+<p>Figure 1.3 shows why both levels matter. A single flat rate can balance the whole book and still be badly out of balance for every segment in it.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 1.3</span><b>Overall balance is not individual balance</b><span class="src">Companion</span></div>
+<div data-rfig="balance"></div>
+<figcaption>A book of low-risk and high-risk policies. Each bar stacks what one policy must pay for: its expected loss and LAE, its underwriting expenses (a fixed amount per policy plus a share of premium) and the target profit. The black line is the premium charged; a red box marks the gap when the equation does not balance. Premium needed for a segment = (expected loss and LAE + fixed expense) ÷ (1 − variable expense share − profit share); the flat rate uses the book’s average loss. Expected values only: a real book adds random variation around them.</figcaption></figure>
+
+<p>With the default numbers, the flat rate is \((\$380 + \$50) / (1 - 0.15 - 0.05) = \$537.50\), where $380 is the average expected loss and LAE, \(0.8 \times \$300 + 0.2 \times \$700\). It balances the book, but each low-risk policy pays $80 more than its own balanced premium allows and each high-risk policy $320 less. The low risks subsidise the high risks. A competitor that charges each segment its own cost can offer the low risks a better price and take them away; the insurer left with the flat rate then holds a riskier book at the old price and falls short overall. This drift is called <b>adverse selection</b>, and Chapter 9 returns to it.</p>
+
+<details class="lay uh"><summary><small>Under the hood</small>Why the segment gaps cancel, and what breaks it</summary><div>
+<p>Write \(V\) for the variable expense share and \(Q\) for the profit share of premium, and \(F\) for the fixed expense per policy. A segment with expected loss and LAE \(L_s\), charged premium \(P_s\), misses its target profit by the gap</p>
+$$g_s \;=\; P_s(1 - V - Q) - L_s - F.$$
+<p>If the share of policies in segment \(s\) is \(w_s\), the whole book’s gap per policy is the weighted average \(g = \sum_s w_s\, g_s\). A flat rate \(P = (\bar L + F)/(1 - V - Q)\), with \(\bar L = \sum_s w_s L_s\), makes \(g = 0\) exactly, while \(g_s = \bar L - L_s\) differs from zero for every segment whose cost is not the average. With the default numbers, \(0.8 \times \$80 + 0.2 \times (-\$320) = \$64 - \$64 = 0\). When half the low risks leave, the weights change to \(w_{\text{low}} = 0.4/0.6 = 2/3\) and \(w_{\text{high}} = 1/3\) while the gaps stay the same, so \(g = \tfrac{2}{3}(\$80) + \tfrac{1}{3}(-\$320) = -\$53.33\): overall balance is lost.</p></div></details>
+
+<h2 id="s5"><span class="sn">1.5</span>Basic insurance ratios</h2>
+<p>Insurers, and others who watch them such as regulators, rating agencies and investors, use a standard set of ratios to judge whether rates are adequate. Each is defined here with the text’s example: a portfolio with 2,000,000 earned exposures, 100,000 claims, $300,000,000 of losses and $400,000,000 of premium. Later chapters use them all.</p>
+
+<h3 id="frequency">Frequency</h3>
+<p><b>Frequency</b> measures how often claims happen, per unit of exposure:</p>
+$$\text{frequency} \;=\; \frac{\text{number of claims}}{\text{number of exposures}}.$$
+<p>The text’s example: \(100{,}000 / 2{,}000{,}000 = 0.05\), a frequency of 5%, or 5 claims per 100 exposures. The numerator is usually reported claims and the denominator earned exposures, but other choices are used, so the kinds of claims and exposures should always be written down. Changes in frequency reveal industry-wide trends in how often claims are made or cover is used, and can show whether an underwriting action is working.</p>
+<details class="lay uh"><summary><small>Under the hood</small>An observed frequency is an estimate</summary><div>
+<p>A frequency computed from data is an <b>observed</b> value. Behind it is the <b>expected</b> frequency \(\lambda\), the long-run average that the same risks would produce if they were insured over and over. If claims arrive independently, a common model is that the number of claims \(N\) on \(E\) exposures is Poisson with mean \(\lambda E\). The observed frequency \(\hat\lambda = N/E\) is then an unbiased estimate of \(\lambda\) with standard error</p>
+$$\operatorname{se}(\hat\lambda) \;=\; \sqrt{\frac{\lambda}{E}} \;\approx\; \frac{\sqrt{N}}{E}.$$
+<p>For the text’s example, \(\sqrt{100{,}000} / 2{,}000{,}000 = 316.23 / 2{,}000{,}000 = 0.000158\): the 5% is accurate to about ±0.016 percentage points. For a small segment with 6 claims on 100 exposures, \(\sqrt{6}/100 = 0.0245\): the observed 6% could easily come from an expected 4% or 8%. How much weight to give a small segment’s own data is the subject of credibility, in Chapter 12.</p></div></details>
+
+<h3 id="severity">Severity</h3>
+<p><b>Severity</b> measures the average cost of a claim:</p>
+$$\text{severity} \;=\; \frac{\text{losses}}{\text{number of claims}}.$$
+<p>The text’s example: \(\$300{,}000{,}000 / 100{,}000 = \$3{,}000\) per claim. Severity can be measured in many ways. <b>Paid severity</b> divides the paid losses on closed claims by the number of closed claims; <b>reported severity</b> divides reported losses by reported claims; ALAE may be included in the losses or not. Again, the inputs should be documented. Changes in severity show loss trends and the effect of changes in how claims are handled.</p>
+
+<h3 id="purepremium">Pure premium (loss cost)</h3>
+<p><b>Pure premium</b>, also called <b>loss cost</b> or <b>burning cost</b>, is the average loss per exposure. Because losses per exposure equal claims per exposure times losses per claim, in full,</p>
+$$\begin{aligned}\text{pure premium} &= \frac{\text{losses}}{\text{number of exposures}}\\[4pt] &= \frac{\text{number of claims}}{\text{number of exposures}} \times \frac{\text{losses}}{\text{number of claims}}\\[4pt] &= \text{frequency} \times \text{severity}.\end{aligned}$$
+<p>The text’s example: \(\$300{,}000{,}000 / 2{,}000{,}000 = \$150\), which is also \(0.05 \times \$3{,}000 = \$150\). The name says what it is: the part of a risk’s expected cost that is “purely” for losses. It is usually computed from reported (or ultimate) losses and earned exposures, with or without ALAE and ULAE. Changes in pure premium show the overall trend in loss costs, from frequency and severity together.</p>
+
+<h3 id="avgpremium">Average premium</h3>
+<p>The ratios so far describe the loss side of the equation. On the premium side, the basic ratio is the <b>average premium</b>:</p>
+$$\text{average premium} \;=\; \frac{\text{premium}}{\text{number of exposures}}.$$
+<p>The text’s example: \(\$400{,}000{,}000 / 2{,}000{,}000 = \$200\). Premium and exposures must be on the same basis (both written, both earned or both in force). Once the effect of rate changes is removed, a change in average premium shows a change in the mix of business, such as a shift towards customers who pay higher or lower rates.</p>
+
+<h3 id="lossratio">Loss ratio</h3>
+<p>The <b>loss ratio</b> is the share of each premium dollar that goes to losses:</p>
+$$\text{loss ratio} \;=\; \frac{\text{losses}}{\text{premium}} \;=\; \frac{\text{pure premium}}{\text{average premium}}.$$
+<p>The second form holds because the exposures cancel. The text’s example: \(\$300{,}000{,}000 / \$400{,}000{,}000 = 75\%\), and equally \(\$150 / \$200 = 75\%\). It is usually computed from reported losses and earned premium. Many insurers include LAE in the numerator, giving the <b>loss and LAE ratio</b>, and historically it has been the main measure of whether rates are adequate, overall and for key segments.</p>
+<details class="lay uh"><summary><small>Under the hood</small>A book’s loss ratio is a premium-weighted average</summary><div>
+<p>Split a book into segments with losses \(L_s\) and premium \(P_s\). The book’s loss ratio is the ratio of the totals, which is the average of the segment loss ratios weighted by premium:</p>
+$$\frac{L_1 + L_2 + \cdots + L_k}{P_1 + P_2 + \cdots + P_k} \;=\; \sum_{s=1}^{k} \frac{P_s}{\sum_{r=1}^{k} P_r}\cdot\frac{L_s}{P_s}.$$
+<p>It is not the simple average of the segment loss ratios. A segment with $100 of premium and a 50% loss ratio and one with $300 of premium and a 90% loss ratio give a book loss ratio of \((50 + 270)/400 = 80\%\), not \((50\% + 90\%)/2 = 70\%\).</p></div></details>
+
+<h3 id="laeratio">LAE ratio</h3>
+<p>The <b>LAE ratio</b> compares claim-related expenses with losses (not with premium):</p>
+$$\text{LAE ratio} \;=\; \frac{\text{loss adjustment expenses}}{\text{losses}}.$$
+<p>It includes both ALAE and ULAE, and insurers differ on whether paid or reported figures are used. Because it is divided by losses, the loss and LAE ratio is <i>not</i> the loss ratio plus the LAE ratio; it is the loss ratio times one plus the LAE ratio:</p>
+$$\frac{\text{losses} + \text{LAE}}{\text{premium}} \;=\; \frac{\text{losses}}{\text{premium}} \times \left(1 + \frac{\text{LAE}}{\text{losses}}\right).$$
+<div class="rm-eg"><b>Example</b>Add $30,000,000 of LAE to the text’s example. The LAE ratio is \(\$30{,}000{,}000 / \$300{,}000{,}000 = 10\%\). The loss and LAE ratio is \(75\% \times 1.10 = 82.5\%\), the same as \((\$300{,}000{,}000 + \$30{,}000{,}000) / \$400{,}000{,}000\), and not \(75\% + 10\% = 85\%\).</div>
+<p>Insurers watch the LAE ratio over time to see whether the cost of settling claims is stable, and compare it with other insurers’ as a benchmark for their claims handling.</p>
+
+<h3 id="uwratio">Underwriting expense ratio</h3>
+<p>The <b>underwriting expense ratio</b> is the share of each premium dollar spent on underwriting expenses:</p>
+$$\text{UW expense ratio} \;=\; \frac{\text{UW expenses}}{\text{premium}}.$$
+<p>Which premium? Expenses mostly paid when a policy starts (commissions, other acquisition costs, and taxes, licenses and fees) are divided by <b>written</b> premium; expenses paid throughout the policy (general expenses) are divided by <b>earned</b> premium. Each category’s ratio is computed on its own basis and the ratios are added. This matches each expense with the premium it relates to, and so better estimates the share of future premium needed to pay for it. Insurers compare changes in this ratio with general inflation and with other insurers’ ratios.</p>
+<div class="rm-eg"><b>Example</b>Continue the example with $410,000,000 of written premium and $82,000,000 of underwriting expenses, all treated here as paid at the start of the policy. The underwriting expense ratio is \(\$82{,}000{,}000 / \$410{,}000{,}000 = 20\%\).</div>
+
+<h3 id="oer">Operating expense ratio</h3>
+<p>The <b>operating expense ratio (OER)</b> adds the claim-related expenses to the underwriting expenses, as shares of premium:</p>
+$$\text{OER} \;=\; \text{UW expense ratio} + \frac{\text{LAE}}{\text{earned premium}}.$$
+<p>In the example, \(\text{OER} = 20\% + \$30{,}000{,}000 / \$400{,}000{,}000 = 20\% + 7.5\% = 27.5\%\). It is used to watch operating spending and is central to overall profitability.</p>
+
+<h3 id="combined">Combined ratio</h3>
+<p>The <b>combined ratio</b> adds the loss and expense ratios. Its traditional form, in full, is</p>
+$$\text{combined ratio} \;=\; \text{loss ratio} + \frac{\text{LAE}}{\text{earned premium}} + \frac{\text{UW expenses}}{\text{written premium}}.$$
+<p>The loss ratio here must exclude LAE, or LAE would be counted twice. Insurers that divide expenses paid throughout the policy by earned premium may define it instead as</p>
+$$\text{combined ratio} \;=\; \text{loss ratio} + \text{OER}.$$
+<p>In the example, \(75\% + 7.5\% + 20\% = 102.5\%\). The combined ratio is the main measure of the profitability of a book of business. Above 100%, the policies cost more than they bring in, an underwriting loss; below 100%, the difference is underwriting profit. Investment income (§1.3) can still make a book with a combined ratio a little above 100% profitable overall, particularly in lines where claims are paid long after premium is collected.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 1.4</span><b>The basic ratios of one year’s business</b><span class="src">Companion</span></div>
+<div data-rfig="ratios"></div>
+<figcaption>Set one year’s totals for a portfolio. The table computes every ratio of this section with its numbers written out; the bar shows where each premium dollar goes. “The text’s example” reproduces the numbers above (the LAE, written premium and expense figures are this companion’s additions to it). A combined ratio above 100% is shown in red. All figures are totals for one year; the ratios mix earned and written premium exactly as the formulas above do.</figcaption></figure>
+
+<h3 id="retention">Retention ratio</h3>
+<p>The last two ratios measure how well the insurer keeps and wins customers. The <b>retention ratio</b> is the rate at which existing insureds renew when their policies expire:</p>
+$$\text{retention ratio} \;=\; \frac{\text{number of policies renewed}}{\text{number of potential renewal policies}}.$$
+<p>The text’s example: if 100,000 policies are invited to renew in a month and 85,000 do, retention is \(85{,}000 / 100{,}000 = 85\%\). Definitions vary a lot; some insurers leave out policies cancelled because the insured died, or that an underwriter chose not to renew, and others do not. Product management and marketing watch retention closely, especially after a rate change or a big change in service, because it shows how competitive the rates are. It is also a key input when projecting future premium volume.</p>
+
+<h3 id="close">Close ratio</h3>
+<p>The <b>close ratio</b> (also called hit ratio, quote-to-close ratio or conversion rate) is the rate at which prospective customers accept a quote for new business:</p>
+$$\text{close ratio} \;=\; \frac{\text{number of accepted quotes}}{\text{number of quotes}}.$$
+<p>The text’s example: 300,000 quotes in a month that produce 60,000 new policies give a close ratio of \(60{,}000 / 300{,}000 = 20\%\). Definitions differ here too: a customer who receives several quotes may count once or several times. Close ratios show how competitive the rates are for new business.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 1.5</span><b>Keeping customers and winning new ones</b><span class="src">Companion</span></div>
+<div data-rfig="funnel"></div>
+<figcaption>Set the number of policies invited to renew and the share that renews, and the number of quotes and the share accepted. “The text’s examples” gives 85% retention and a 20% close ratio. The other presets are illustrative.</figcaption></figure>
+
+<h2 id="summary"><span class="sn">1.6</span>Summary</h2>
+<ul>
+<li>Insurance is a promise about the future, so its cost is unknown when it is sold. Ratemaking estimates that cost and sets the price from the estimate.</li>
+<li>The premium is a rate per exposure unit times the number of units; the rating manual holds everything needed to classify a risk and calculate its premium, and ratemaking ends in changes to it.</li>
+<li>Exposures and premium are counted as written, earned, unearned or in force. A claim is a demand for payment; a loss is the money. Reported losses = paid + case reserves; ultimate = reported + IBNR + IBNER.</li>
+<li>LAE = ALAE + ULAE. Underwriting expenses are commissions and brokerage, other acquisition, general, and taxes, licenses and fees. Profit comes from underwriting and from investment income.</li>
+<li>The fundamental insurance equation, premium = losses + LAE + UW expenses + UW profit, must balance prospectively, for future costs estimated from adjusted history, and both overall and for each segment.</li>
+<li>Frequency × severity = pure premium; pure premium ÷ average premium = loss ratio; loss and LAE ratio = loss ratio × (1 + LAE ratio); combined ratio = loss ratio + LAE ÷ earned premium + UW expenses ÷ written premium. Retention and close ratios measure competitiveness.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. A one-year policy with a $1,200 premium is written on 1 April 2025. What are its written, earned and unearned premium for calendar year 2025, and is it in force on 1 March 2026?</summary><div>Written premium is $1,200, all of it in 2025. By 31 December it has given 9 of 12 months of cover, so earned premium is \(\$1{,}200 \times 9/12 = \$900\) and unearned premium is \(\$1{,}200 \times 3/12 = \$300\). On 1 March 2026 it is still in force (it runs to 1 April 2026). In Figure 1.1, set “Policy written on” to 1 Apr 2025 and “Look at the policy on” to 1 Mar 2026.</div></details>
+<details class="ck"><summary>2. In Figure 1.3, with 20% high risks and one flat rate, why is the whole book balanced although neither segment is? What happens when half the low risks leave?</summary><div>The flat rate, $537.50, is set on the book’s average loss and LAE of $380, so the $80 each low-risk policy overpays exactly offsets the $320 each high-risk policy underpays: \(0.8 \times 80 = 0.2 \times 320 = 64\). When half the low risks leave, high risks become a third of the book; the same rate now falls short by \(\tfrac{2}{3} \times 80 - \tfrac{1}{3} \times 320 = -\$53.33\) per policy. Pricing each segment at its own cost keeps every segment, and so the book, in balance whatever the mix.</div></details>
+<details class="ck"><summary>3. A book has a loss ratio of 60% and an LAE ratio of 15%. What is its loss and LAE ratio? With an underwriting expense ratio of 28%, what is its combined ratio?</summary><div>Loss and LAE ratio \(= 60\% \times (1 + 0.15) = 69\%\), not 75%. LAE as a share of premium is \(60\% \times 15\% = 9\%\), so the combined ratio is \(60\% + 9\% + 28\% = 97\%\): the book keeps about 3 cents of each premium dollar as underwriting profit. Set Figure 1.4 to losses $240M, LAE $36M, earned premium $400M, written premium $400M and expenses $112M to see the same numbers.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../"><small>&larr; Contents</small><b>Ratemaking</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 2 · Rating Manuals</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition, May 2016. Casualty Actuarial Society. Chapter 1: the order of ideas, the definitions, the formulas and the worked numbers marked “the text’s example”. <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF at casact.org</a>.</li>
+<li>CAS Committee on Ratemaking Principles. <i>Statement of Principles Regarding Property and Casualty Insurance Ratemaking</i>. Casualty Actuarial Society, 1988. Short quotations of Principles 1 to 3, as quoted in the text.</li>
+<li>Actuarial Standards Board. Actuarial Standard of Practice No. 53, <i>Estimating Future Costs for Prospective Property/Casualty Risk Transfer and Risk Retention</i>.</li>
+<li>Figures 1.1 to 1.5, the examples not marked as the text’s, and the Under the hood notes are this site’s own.</li>
+</ul>
+</main>
+</body>
+</html>
