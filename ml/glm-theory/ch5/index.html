@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 5, part 1: target, distribution and variables · GLM theory: a companion to CAS Monograph 5 | Satish Thuwal</title>
+<meta name="description" content="Chapter 5, part 1 of a reading companion to CAS Monograph 5: frequency and severity versus pure premium, coverages and perils, capping and adjusting the target, a year control variable, choosing the distribution and variable selection, with interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/glm-theory/ch5/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../book.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../book.js"></script>
+<script defer src="fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">GLM theory</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="on pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">GLM theory · Chapter 5, part 1 of 3 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Selection of Model Form: target, distribution and variables</h1>
+<p class="lede">What to predict, with which distribution, and from which variables: frequency and severity against pure premium, coverages and perils, adjusting the target, and how to choose among candidate variables.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 5, §5.1–5.3, of <i>Generalized Linear Models for Insurance Rating</i></b>, CAS Monograph No. 5, Second Edition (2025 revision), by Mark Goldburd, Anand Khare, Dan Tevet and Dmitriy Guller, © Casualty Actuarial Society. The arguments for frequency and severity models, the by-peril combining procedure, the target adjustments and the cautions on p-values follow the monograph; the wording, the worked examples and the interactive figures are this site’s own. The original is free to read at casact.org: <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">monograph page</a>, <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF</a>.</p>
+
+<p>Choosing the form of a model is iterative, and often more art than science. As first models are built and refined, the form changes in response to what they show. In a GLM the main decisions about form are:</p>
+<ul>
+<li>the target variable and the predictors;</li>
+<li>the distribution of the target;</li>
+<li>the form of each predictor: continuous or categorical, transformed or not, and how its levels are grouped.</li>
+</ul>
+<p>This part covers the first two and the choice of predictors (§5.1–5.3). Part 2 covers transforming continuous predictors (§5.4) and part 3 grouping categorical ones and interactions (§5.5–5.6).</p>
+
+<h2 id="s1"><span class="sn">5.1</span>Choosing the target variable</h2>
+<p>There may be several possible targets for one project. For a rating plan the target might be pure premium, claim frequency or claim severity. If the goal is instead to find where the current rating plan is wrong, <b>loss ratio</b> (losses divided by premium charged) may suit better, because it directly shows where premium is too high or too low. To evaluate underwriting rules, the probability of a large loss may be a good target. The choice usually comes down to what data are available and what the modeller prefers. There is rarely a single right answer, and it can pay to try several and see which gives the best model.</p>
+
+<h3 id="s11"><span class="sn">5.1.1</span>Frequency and severity versus pure premium</h3>
+<p>When the end goal is to predict pure premium, there are two routes:</p>
+<ol>
+<li><b>Two models</b>: one for frequency (claim count per unit of exposure) and one for severity (loss per claim). With log links on both, they combine into a pure premium model simply by multiplying their factors, since pure premium = frequency × severity:
+$$\text{pure premium factor} \;=\; e^{\beta_{\text{freq}}} \times e^{\beta_{\text{sev}}} \;=\; e^{\beta_{\text{freq}} + \beta_{\text{sev}}}.$$</li>
+<li><b>One model</b> for pure premium (loss per unit of exposure) using the Tweedie distribution (§2.7.3).</li>
+</ol>
+<p>The choice may be forced by the data: the claim counts needed for separate models may not be available. Time matters too, since two models take longer than one, especially when many pure premium models are needed (separate models for several segments or perils, say). But where possible, separate frequency and severity models have several advantages:</p>
+<ul>
+<li><b>More insight.</b> They show how much of each effect comes through frequency and how much through severity, which helps when refining the model. Some effects disappear in a pure premium model because their parts cancel: a variable that strongly lowers frequency but equally raises severity shows no effect, and looks insignificant, in a pure premium model, so it goes unnoticed. We might then decide its total effect is a wash and leave it out of the rating plan, but knowing about the two underlying effects can still matter for other business decisions.</li>
+<li><b>Less noise.</b> Frequency and severity are each more stable than pure premium, which carries the randomness of both. Separating them “cuts through the noise”. A variable that raises frequency and has no effect on severity may be clearly significant in a frequency model, yet in a pure premium model the severity noise may swamp it, so it looks insignificant and is left out: <b>underfitting</b>.</li>
+<li><b>Less overfitting.</b> If that same variable is included in a pure premium model, its one coefficient has to fit both the real frequency effect and whatever severity effect happens to appear in the training data. To the extent that apparent severity effect is noise, the coefficient is overfit.</li>
+<li><b>No same-direction assumption.</b> The Tweedie assumes that frequency and severity move in the same direction (§2.7.3). Separate models do not.</li>
+</ul>
+<p>Figure 5.1 simulates one portfolio with a yes/no variable \(x\) whose effects on frequency and severity you choose, and fits all three models. For a model with one yes/no variable, a GLM’s estimate is simply the ratio of the two group averages (§2.10), whatever the distribution, so the figure computes the estimates directly.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 5.1</span><b>One variable, three models</b></div>
+<div data-fig="freqsev"></div>
+<figcaption>Simulated policies of one car-year each; half have \(x = 1\). Claim counts are Poisson with mean \(0.08\,e^{\beta_f x}\); each claim is gamma-distributed with mean \(5{,}000\,e^{\beta_s x}\) and coefficient of variation 1.2. Each row gives the true factor, the estimate, the standard error of its coefficient (from each group’s own variance, by the delta method) and the p-value for “no effect”. Start with no effect, then frequency only, then opposite effects.</figcaption></figure>
+
+<details class="lay uh"><summary><small>Under the hood</small>Why pure premium is noisier: the variance of a compound sum</summary><div>
+<p>Let a policy’s loss be the sum of \(N\) claims of sizes \(X_1, \dots, X_N\), with \(N\) Poisson with mean \(\lambda\) and the sizes independent with mean \(m\) and variance \(s^2\). Then (the same law of total variance as in §2.7.2)</p>
+$$\operatorname{Var}[\text{loss}] \;=\; \lambda\,\operatorname{E}[X^2] \;=\; \lambda\,(s^2 + m^2) \;=\; \lambda\,m^2\,(1 + \text{CV}^2),$$
+<p>with \(\text{CV} = s/m\) the claim-size coefficient of variation. The mean loss is \(\lambda m\), so the squared CV of one policy’s loss is \((1 + \text{CV}^2)/\lambda\), against \(1/\lambda\) for its claim count. Averaging over \(E\) policies divides both by \(E\), so a pure premium estimate has standard error about \(\sqrt{1 + \text{CV}^2}\) times that of a frequency estimate from the same data. With \(\text{CV} = 1.2\), as in Figure 5.1, that is \(\sqrt{1 + 1.44} = 1.56\), close to the ratio the figure reports (which also includes sampling noise). Since the size of an effect you can detect is proportional to its standard error, a pure premium model needs about \(1 + \text{CV}^2 = 2.44\) times as much data to detect the same frequency effect.</p></div></details>
+
+<h3 id="s12"><span class="sn">5.1.2</span>Policies with multiple coverages and perils</h3>
+<p>When a line of business includes several coverages, it is usually best to separate the data for each coverage and model each one on its own. For a businessowners package policy covering the building, business personal property and liability, each should have its own model. It can help to go further and model each <b>peril</b> (cause of loss), or group of perils, separately: for the building coverage, say, separate models for fire and lightning, for wind and hail, and for all other perils.</p>
+<p>Even if the final rating plan must be on an all-perils basis, modelling by peril lets each model suit its peril’s own drivers: construction for fire, location for wind. The models can always be combined at the end. A simple method:</p>
+<ol>
+<li>Use the by-peril models to predict the expected loss from each peril for a set of exposure records.</li>
+<li>Add the peril predictions to get an all-peril loss cost for each record.</li>
+<li>Fit a GLM with that all-peril loss cost as the target and, as predictors, every predictor used in any of the peril models.</li>
+</ol>
+<p>The new model’s factors are the all-peril relativities implied by the peril models, <em>for the mix of business in those records</em>. Because the target is a smooth prediction rather than noisy actual losses, this step needs little data; what matters is getting the mix right. The records should reflect the mix expected in future, so using only the most recent year may be ideal. Figure 5.2 shows why the mix matters.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 5.2</span><b>Combining a fire model and a wind model into one plan</b></div>
+<div data-fig="peril"></div>
+<figcaption>A fire model with base $100 and factor 1.5 for frame buildings, and a wind model with base $60 and a chosen factor for coastal locations. For each of four cells the two predictions are added, and a log-link GLM with construction and location as predictors is fitted to the sums, weighted by the share of business in each cell (exact, no noise). Start with wind the same everywhere, then make coastal wind three times inland, then change the mix.</figcaption></figure>
+
+<h3 id="s13"><span class="sn">5.1.3</span>Transforming the target variable</h3>
+<p>Sometimes the target should be adjusted before modelling:</p>
+<ul>
+<li><b>Capping large losses.</b> In pure premium, loss ratio and severity models, a few very large losses can have far too much influence on the results. Capping each loss at a chosen threshold (replacing any amount above it by the threshold) often gives a more robust and stable model. The cap must be high enough that the target still shows the real, systematic differences in severity between risks, but not so high that random large losses add a lot of noise. Cook’s distance (§6.4), a measure of how much one record moves the results, can also flag records where capping may be needed. Figure 5.3 shows the trade-off.</li>
+</ul>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 5.3</span><b>Capping large losses: less noise, some bias</b></div>
+<div data-fig="cap"></div>
+<figcaption>Two classes of claims with Pareto (Lomax) severities, scale $10,000 and shape 1.8 (so heavy-tailed that the variance is infinite); class 1’s claims are 1.3 times larger. For each cap, the green curve is the ratio of the two classes’ expected capped claim sizes (exact), and the band holds 90% of the estimates from 300 simulated data sets. Start with no cap, then $100,000, $25,000 and $2,500.</figcaption></figure>
+
+<ul>
+<li><b>Catastrophes.</b> Watch also for catastrophes, events that cause many losses at once, which can distort both frequency and severity effects (and, as Figure 4.4 showed, validation). If possible, remove catastrophe losses from the data altogether, so the model predicts non-catastrophe losses only, and use a separate <b>catastrophe model</b> to estimate how catastrophe losses vary with the rating variables. If that is not possible, reduce their influence, either by scaling their losses down or by lowering their weight.</li>
+<li><b>Loss development.</b> If some records are not yet at full maturity, so that their losses are expected to grow (recent accident years in long-tailed lines, for example), the losses may need to be <b>developed</b> to their expected final value. The development factors must match what is being modelled. For a severity model they should reflect only future growth on claims already reported. For a pure premium or loss ratio model they must also include claims that have occurred but are not yet reported, <b>pure IBNR</b>.</li>
+<li><b>On-levelling premium.</b> If premium is the denominator of the target, as in a loss ratio, it may need to be put on level (restated at current rates).</li>
+<li><b>Trend.</b> With several years of data, losses and exposures may need to be trended to a common cost level.</li>
+</ul>
+<p>For the last three, instead of adjusting the target, a <b>time variable</b> such as year can be added to the model. It picks up every effect on the target that is related to time and has not been adjusted for, such as trend, development and rate changes, all at once. For a rating model that is usually enough: we do not need the separate effects of trend or development; we only need to stop them distorting the rating variables’ estimates, and the year variable does exactly that. This <b>control variable</b> approach has another advantage: the time effects it assumes are estimated from the same data as the model, so they fit it well. Figure 5.4 shows a case where leaving trend uncorrected biases a rating variable.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 5.4</span><b>A year variable as a control</b></div>
+<div data-fig="yearctl"></div>
+<figcaption>Three years of 10,000 car-years. Territory B’s true factor is 1.2 and losses grow by the trend each year; territory B’s share of the business grows from 20% by the amount chosen. Log-link GLMs are fitted to exact expected losses, without and with year as a categorical predictor (year 1 the base). Start with no trend, then trend with a stable mix, then trend with a shifting mix.</figcaption></figure>
+
+<p>There are also good reasons to adjust the target with factors from elsewhere. Development factors estimated from a wider and more credible body of data, perhaps including industry data, may measure development better. And factors already used in other analyses of the same line, such as rate reviews or reserve reviews, may be preferred so that all the company’s analyses agree. In that case it is still a good idea to try the year variable as well, after adjusting the target: a significant year effect then suggests the factors are wrong and should be looked into.</p>
+
+<h2 id="s2"><span class="sn">5.2</span>Choosing the distribution</h2>
+<p>Once the target is chosen, the list of sensible distributions is short. For claim frequency it is likely to be the Poisson (in its overdispersed form) or the negative binomial, or the binomial for a logistic model; for claim severity, the gamma or the inverse Gaussian; for pure premium, the Tweedie (§2.7). The choice between them can be based on the <b>deviance residuals</b> (§6.3), which show how well each distribution describes the spread of the data. Remember that no distribution will fit the data perfectly; the aim is to find the one that fits best among the candidates.</p>
+
+<h2 id="s3"><span class="sn">5.3</span>Variable selection</h2>
+<p>Sometimes the aim is only to update the factors of an existing rating plan: its structure stays as it is, and only the numbers change to reflect the latest data. Then <b>variable selection</b>, deciding which variables go into the model, is not an issue, since the variables are fixed from the start.</p>
+<p>Often, though, a rating plan update is a chance to revisit the structure. Are there variables in the data, not used in rating today, that would help predict the target and so segment risks more finely? Or the plan may be for a new line of business with no previous model. Then choosing the variables is a central part of the work.</p>
+<p>A major criterion is <b>significance</b>: we want to be confident that the effect the GLM shows is a real relationship between the predictor and the target, not noise. The p-value (§2.3.2) guides this, but remember what it does and does not say. It is <em>not</em> the probability that the coefficient is zero, nor one minus the probability that the effect is real. It is the probability of getting an estimate at least this far from zero <em>if</em> the true coefficient were zero. Treat it as one piece of evidence, to be combined with intuition and knowledge of the business when deciding whether to keep a variable. There is no magic p-value below which a variable should automatically go in.</p>
+<p>Other questions besides significance:</p>
+<ul>
+<li>Is it cost-effective to collect this variable when writing new and renewal business?</li>
+<li>Does using it in a rating plan conform to actuarial standards of practice and to regulation (§3.2)?</li>
+<li>Can the electronic quoting system easily be changed to use it in the rating formula?</li>
+</ul>
+<p>In practice, many areas of the business may need a say in whether a variable is practical and acceptable.</p>
+<p>In larger projects, especially where external data are attached to the company’s own, there may be hundreds or thousands of candidate predictors. Then selection is much harder, and <b>automated variable selection</b> algorithms can help. Used without care, they can also fill a model with spurious effects, which Figure 5.5 illustrates. (The algorithms themselves are beyond the scope of this book.)</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 5.5</span><b>Searching many candidate variables</b></div>
+<div data-fig="hunt"></div>
+<figcaption>Ten candidate variables have real effects; the rest have none. For each one a test statistic \(z\) (the estimate divided by its standard error) is simulated: normal with mean 0 for the variables with no effect and with the chosen mean for the real ones. The dots are the resulting two-sided p-values; those below the orange line would be declared significant. Start with 10 null candidates, then 200, then a stricter threshold, then weak real effects.</figcaption></figure>
+
+<details class="lay ac"><summary><small>Actuarial context</small>Loss ratio models, peril models and the role of judgement</summary><div>
+<p>Loss ratio models are a common way to test an existing plan: if the current premium already reflects a variable correctly, the loss ratio shows no pattern in it, and any pattern that remains is the correction needed. Their weakness is that the premium in the denominator must be on level (Werner and Modlin, <i>Basic Ratemaking</i>, Chapter 5), and every rating change in the data period complicates that. Peril-level models are standard in homeowners pricing, where fire, wind, hail, water and theft have very different drivers, and catastrophe perils such as hurricane and earthquake are almost always priced from catastrophe models rather than from the company’s own few years of experience. Finally, variable selection is also a professional judgement under ASOP No. 12, <i>Risk Classification</i>: a variable should be related to expected cost, and its use must be practical, acceptable and lawful, which no p-value can settle.</p></div></details>
+
+<h3>What to take from this part</h3>
+<ul>
+<li>Target choices: frequency, severity, pure premium, loss ratio or a probability; try more than one where it is unclear.</li>
+<li>Separate frequency and severity models give more insight, less noise (pure premium’s standard error is about \(\sqrt{1 + \text{CV}^2}\) times frequency’s), less overfitting, and no same-direction assumption. Under log links their factors multiply.</li>
+<li>Model coverages and perils separately; combine peril models by fitting a GLM to the summed predictions on records with the future mix of business.</li>
+<li>Cap large losses at a level that removes noise without removing signal; remove or temper catastrophes; develop, on-level and trend as needed, or add a year variable as a control (and keep it as a check even after adjusting).</li>
+<li>The distribution choice is narrow once the target is chosen; deviance residuals help decide.</li>
+<li>A p-value is evidence, not a rule. Among many candidates, some variables with no effect will always pass; weigh significance with judgement, practicality, regulation and a holdout test.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. A frequency model gives a variable the factor 1.15 and the severity model 0.92 (both log links). What pure premium factor do they imply, and what would a single Tweedie model likely show?</summary><div>\(1.15 \times 0.92 = 1.058\): about a 6% surcharge, from \(\ln 1.15 + \ln 0.92 = 0.1398 + (-0.0834) = 0.0564\) and \(e^{0.0564} = 1.058\). A Tweedie model estimates roughly the same total, but with a standard error about \(\sqrt{1 + \text{CV}^2}\) times the frequency one, so the small net effect may well look insignificant, and the two opposite effects would not be visible at all. See Figure 5.1, “Opposite effects”.</div></details>
+<details class="ck"><summary>2. In Figure 5.2 with wind the same everywhere, why is the frame factor 1.3125 when the fire model says 1.5?</summary><div>A frame building’s all-peril cost is \(150 + 60 = 210\) and a masonry building’s \(100 + 60 = 160\). The ratio is \(210/160 = 1.3125\): the fire surcharge applies only to the fire part of the cost, and the wind part, the same for both, dilutes it. A factor fitted to all-peril costs is always a blend weighted by each peril’s share.</div></details>
+<details class="ck"><summary>3. You test 300 candidate variables, none of which truly affects losses, at the 5% level. About how many will look significant? What does that say about an automated search?</summary><div>About \(0.05 \times 300 = 15\). Each p-value of a variable with no effect is equally likely to fall anywhere between 0 and 1, so 5% of them fall below 0.05. An automated search over many variables will therefore find some “significant” variables that are pure noise; they must be screened with judgement and tested on holdout data. Figure 5.5 with 200 null candidates shows about 10.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch4/"><small>&larr; Previous</small><b>Chapter 4 · Data Preparation and Considerations</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 5, part 2 · Transformation of variables</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Goldburd, M., Khare, A., Tevet, D. and Guller, D. <i>Generalized Linear Models for Insurance Rating</i>, CAS Monograph Series No. 5, Second Edition (2025 revision). Casualty Actuarial Society. Chapter 5, §5.1–5.3: target choice, the advantages of frequency and severity models, coverages and perils and the procedure for combining by-peril models, target transformations and the temporal control variable, choosing the distribution, and variable selection and the meaning of the p-value. <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">Monograph page</a> and <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF of the 2025 revision</a> at casact.org.</li>
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition. Casualty Actuarial Society, May 2016. Premium on-levelling (Chapter 5), in the Actuarial context box.</li>
+<li>Actuarial Standards Board. ASOP No. 12, <i>Risk Classification</i>.</li>
+<li>Figures 5.1 to 5.5 and their data are this site’s own illustrations; the simulations are seeded so they repeat.</li>
+</ul>
+</main>
+</body>
+</html>
