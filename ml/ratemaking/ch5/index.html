@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 5, Premium · Ratemaking: a companion to Werner and Modlin | Satish Thuwal</title>
+<meta name="description" content="Chapter 5 of a reading companion to Basic Ratemaking (Werner and Modlin, CAS): written, earned, unearned and in-force premium, current rate level by extension of exposures and the parallelogram method, premium development, exposure and premium trend, with interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/ratemaking/ch5/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../../glm-theory/book.css">
+<link rel="stylesheet" href="../rm.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../../glm-theory/book.js"></script>
+<script defer src="../rm.js"></script>
+<script defer src="../ch5/fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">Ratemaking</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="on pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">Ratemaking · Chapter 5 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Premium</h1>
+<p class="lede">How premium is counted, and the three adjustments that turn past premium into an estimate of future premium: restating it at today’s rates, developing it to its final amount, and trending it for changes in the mix of business.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 5 of <i>Basic Ratemaking</i></b>, Fifth Edition (May 2016), by Geoff Werner and Claudine Modlin, © Casualty Actuarial Society, 2016. The order of ideas follows the original, and its examples (the six policies, the rate change history, the audit example and the average premium data, Tables 5.1 to 5.29) are used, with credit, in Figures 5.1 to 5.6; the wording and the figures are this site’s own. The original does not number its sections; the numbers here are this companion’s. It is free to read at casact.org: <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF of the Fifth Edition</a>.</p>
+
+<h2 id="s1"><span class="sn">5.1</span>Premium in the fundamental insurance equation</h2>
+<p>Ratemaking looks for rates that, in a future period, produce premium equal to the expected costs plus the target profit. That is the fundamental insurance equation of §1.4:</p>
+$$\text{premium} = \text{losses} + \text{LAE} + \text{underwriting expenses} + \text{underwriting profit}.$$
+<p>This chapter is about the left-hand side. <b>Premium</b> is the price the insured pays. Ratemaking needs the premium of a <i>future</i> period, and usually estimates it by starting from historical premium and making three adjustments:</p>
+<ol>
+<li><b>Current rate level</b> (§5.3): restate the historical premium as if today’s rates had applied. Otherwise rate changes made during or after the historical period distort the projection.</li>
+<li><b>Development</b> (§5.4): if the premium is still changing, estimate its final (ultimate) amount.</li>
+<li><b>Trend</b> (§5.5 and §5.6): project the premium to the level expected in the future, for inflation in the exposure base and for changes in the mix of business.</li>
+</ol>
+<p>Chapter 8 describes two ways to test whether rates are adequate: the <b>pure premium method</b> and the <b>loss ratio method</b>. Only the loss ratio method needs an estimate of future premium, so these adjustments are needed only for it. (An actuary using the pure premium method may still calculate the premium expected at current rates, to compare with the result; Chapter 14 shows why.) Appendices A, C and D work through the adjustments for real lines of business.</p>
+
+<h2 id="s2"><span class="sn">5.2</span>Counting premium</h2>
+<p>Premium is aggregated and defined exactly as exposures were in §4.4, with amounts of money instead of units. Report year is a loss concept only, so premium uses <b>calendar year</b> (which for premium is normally the same as accident year) or <b>policy year</b>. A calendar year’s premium is fixed when the year ends; a policy year of annual policies takes 24 months to complete. For that reason most ratemaking uses calendar year premium, alongside accident year losses. The text’s example has six annual policies:</p>
+<div class="tw"><table class="pt"><thead><tr><th>Policy</th><th>Effective</th><th>Expiration</th><th>Premium</th></tr></thead><tbody>
+<tr><td>A</td><td>10/01/10</td><td>09/30/11</td><td>$200</td></tr><tr><td>B</td><td>01/01/11</td><td>12/31/11</td><td>$250</td></tr><tr><td>C</td><td>04/01/11</td><td>03/31/12</td><td>$300</td></tr>
+<tr><td>D</td><td>07/01/11</td><td>06/30/12</td><td>$400</td></tr><tr><td>E</td><td>10/01/11</td><td>09/30/12</td><td>$350</td></tr><tr><td>F</td><td>01/01/12</td><td>12/31/12</td><td>$225</td></tr>
+</tbody></table></div>
+<dl class="rm-dl">
+<dt>Written premium</dt><dd>The total premium of the policies written during the period; what matters is each policy’s effective date. Calendar year 2011 written premium is B + C + D + E = $1,300. A mid-term change is written when it happens: if D is cancelled on 31 March 2012, after 75% of its term, it contributes $400 to calendar year 2011 and \(-0.25 \times \$400 = -\$100\) to 2012. By policy year, both belong to policy year 2011.</dd>
+<dt>Earned premium</dt><dd>The premium for the cover already given, in proportion to the part of the policy period that has passed. It is the part the insurer is entitled to keep if the policy is cancelled. Policy C earns \(0.75 \times \$300 = \$225\) in calendar year 2011 and $75 in 2012. A policy year’s earned premium reaches its written premium once the year is complete, but the policy year is still not fixed: premium audits can change it later (§5.4).</dd>
+<dt>Unearned premium</dt><dd>The part not yet earned: what the insured would get back on cancellation. For one policy, and for a policy year, written premium = earned premium + unearned premium. For a calendar year,</dd>
+</dl>
+$$\text{unearned premium at the end of the CY} = \text{CY written premium} - \text{CY earned premium} + \text{unearned premium at the start of the CY}.$$
+<dl class="rm-dl">
+<dt>In-force premium</dt><dd>The full-term premium of all policies in effect on a date: on 15 June 2011, A + B + C = $750. If D’s full-term premium rises from $400 to $800 on 1 January 2012, D pays \(\$400 \times 0.5 + \$800 \times 0.5 = \$600\) for its year; its in-force premium is $400 on any date from 1 July to 31 December 2011, and $800 from 1 January to 30 June 2012. In-force premium is the best snapshot of the current book, so the latest in-force premium is often used to measure how a rate change would affect existing customers.</dd>
+</dl>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 5.1</span><b>Written, earned, unearned and in-force premium</b><span class="src">Text’s example</span></div>
+<div data-rfig="premLexis"></div>
+<figcaption>The text’s six policies drawn as in §4.4. At the valuation date 12/31/12 the tables reproduce the text’s Tables 5.6, 5.8, 5.10 and 5.12; in-force mode reproduces Table 5.14. The two changes to Policy D are the text’s examples in words and can be combined. Dates are shown on the 1st or 15th of a month.</figcaption></figure>
+<p>Other policy terms work the same way (§4.4 showed six-month terms for exposures). One caution: in-force premium depends on the term. Two insurers with the same written premium, one writing annual and the other six-month policies, differ by a factor of two in in-force premium, because the six-month insurer’s full-term premiums cover half as long. For blocks of policies summarised by month, the “15th of the month” rule of §4.5 applies to premium too.</p>
+<details class="lay ac"><summary><small>Actuarial context</small>Short-rate cancellations and the unearned premium reserve</summary><div>
+<p>Some policies include a <b>short-rate table</b>: on cancellation by the insured, the insurer keeps more than the pro rata share of premium for the time that has passed. This reflects expenses incurred when the policy starts, or exposure concentrated in part of the year (boat owners policies in many climates are most exposed in summer). In financial statements, the unearned premium is held as a liability, the <b>unearned premium reserve</b>, because it is owed to policyholders as future cover or as refunds.</p></div></details>
+
+<h2 id="s3"><span class="sn">5.3</span>Premium at current rate level</h2>
+<p>The policies in the historical period may have been written at rates no longer in effect. If premium is not adjusted for rate increases (decreases) made during or after that period, the projected premium will be too low (high). Adjusting it is called bringing premium <b>to current rate level</b>, or putting it <b>on-level</b>.</p>
+<div class="rm-eg"><b>The text’s example</b>All policies in the historical period were written at a rate of $200. A 5% increase followed, so the current rate is $210, and the rate actually needed in the future is $220. Compare the historical $200 with $220 and you conclude rates must rise 10%, giving \(\$210 \times 1.10 = \$231\), too much. Restate the history at $210 first, and the correct increase is \(\$220 / \$210 - 1 = 4.8\%\).</div>
+<p>The text’s running example has annual policies rated by</p>
+$$\text{premium} = \text{exposures} \times \text{rate per exposure} \times \text{class factor} + \text{policy fee},$$
+<p>with three classes X, Y and Z, and this rate change history (Table 5.15):</p>
+<div class="tw"><table class="pt"><thead><tr><th>Rate level</th><th>Effective</th><th>Overall average change</th><th>Rate per exposure</th><th>X</th><th>Y</th><th>Z</th><th>Policy fee</th></tr></thead><tbody>
+<tr><td>1</td><td>initial</td><td>–</td><td>$900</td><td>1.00</td><td>0.60</td><td>1.10</td><td>$1,000</td></tr>
+<tr><td>2</td><td>07/01/10</td><td>+5.0%</td><td>$950</td><td>1.00</td><td>0.60</td><td>1.10</td><td>$1,000</td></tr>
+<tr><td>3</td><td>01/01/11</td><td>+10.0%</td><td>$1,045</td><td>1.00</td><td>0.60</td><td>1.10</td><td>$1,100</td></tr>
+<tr><td>4</td><td>04/01/12</td><td>−1.0%</td><td>$1,045</td><td>1.00</td><td>0.70</td><td>1.05</td><td>$1,090</td></tr>
+</tbody></table></div>
+<p>The overall average change is the average change in total premium per policy, which depends on the exposures per policy, the class mix and the fee as well as the rate. That is why a \(950/900 - 1 = 5.6\%\) rise in the rate per exposure is only a 5.0% overall change. Take the overall changes as given.</p>
+<h3 id="extension">Extension of exposures</h3>
+<p><b>Extension of exposures</b> re-rates every historical policy at today’s rates. It is the most accurate method, as long as the detailed data exist. It used to be impossible because of the volume of calculation; now the only obstacle is data, because the actuary needs every rating characteristic of every historical policy. Policies with exactly the same characteristics can be grouped, but in practice that only helps in lines with simple rating and few variables. In commercial lines where underwriters apply subjective schedule debits and credits, it is hard to know what today’s guidelines would have applied; the actuary may compare the distribution of debits and credits over recent years to see how practice has changed.</p>
+<div class="rm-eg"><b>The text’s example</b>A policy effective 1 March 2011 has 10 class Y exposures. It was charged under rate level 3: \(10 \times \$1{,}045 \times 0.60 + \$1{,}100 = \$7{,}370\). At current rates it would be \(10 \times \$1{,}045 \times 0.70 + \$1{,}090 = \$8{,}405\). Doing this for every policy written in 2011 and adding up gives policy year 2011 premium at current rate level.</div>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 5.2</span><b>Extension of exposures: re-rating one policy</b><span class="src">Text’s example</span></div>
+<div data-rfig="extend"></div>
+<figcaption>Choose the policy’s class, number of exposures and effective date; the rate level in force on that date applies (rate changes apply to policies written on or after their date). The table re-rates the policy in all three classes, to show that one overall factor cannot be right for every class. The rates are the text’s Table 5.15.</figcaption></figure>
+<h3 id="parallelogram">The parallelogram method</h3>
+<p>The <b>parallelogram method</b>, also called the geometric method, works on a group of policies and is less accurate. It assumes premium is written evenly over time, an assumption to check in every analysis, and multiplies the aggregated premium by an average factor. It needs only the dates and overall average sizes of the rate changes, not the rates themselves. The steps:</p>
+<ol>
+<li>List the timing and size of the rate changes during and after the experience period, and split the policies into <b>rate level groups</b> by when they were written.</li>
+<li>Find the share of the year’s earned premium in each rate level group.</li>
+<li>Calculate each group’s <b>cumulative rate level index</b>.</li>
+<li>Average the cumulative indices, weighted by the shares from step 2.</li>
+<li>The <b>on-level factor</b> is the current cumulative index divided by that average.</li>
+<li>Multiply the year’s earned premium by the on-level factor.</li>
+</ol>
+<p><b>Step 2</b> uses the picture of §4.4. A rate change that applies to policies written on or after its date is a <b>diagonal line</b> starting at that date, sloping like the policies; the regions between the lines are the rate level groups. A calendar year is a square, so the share of each group is its area as a fraction of the square, found by simple geometry (a triangle is \(\tfrac{1}{2} \times \text{base} \times \text{height}\), a parallelogram base × height, a trapezoid \(\tfrac{1}{2} \times (\text{base}_1 + \text{base}_2) \times \text{height}\)), with base and height measured as fractions of a year. For calendar year 2011 and annual policies:</p>
+<ul>
+<li>Group 1 (written before 1 July 2010) is the triangle in the lower left corner: \(\tfrac{1}{2} \times 0.5 \times 0.5 = 0.125\).</li>
+<li>Group 3 (written from 1 January 2011) is the triangle under the diagonal from 1 January 2011: \(\tfrac{1}{2} \times 1 \times 1 = 0.500\).</li>
+<li>Group 2 is the rest: \(1 - 0.125 - 0.500 = 0.375\).</li>
+</ul>
+<p><b>Step 3</b>: the first group has index 1.0000, and each later group multiplies the previous index by its own change: \(1.00 \times 1.05 = 1.0500\), \(1.0500 \times 1.10 = 1.1550\), \(1.1550 \times 0.99 = 1.1435\). <b>Step 4</b>: the average index of calendar year 2011 is</p>
+$$1.0000 \times 0.125 + 1.0500 \times 0.375 + 1.1550 \times 0.500 = 1.0963.$$
+<p><b>Step 5</b> uses the most recent index of all, not just the latest within the experience period:</p>
+$$\text{on-level factor} = \frac{\text{current cumulative rate level index}}{\text{average rate level index of the historical period}} = \frac{1.1435}{1.0963} = 1.0431,$$
+<p>and <b>step 6</b> gives calendar year 2011 earned premium at current rate level = CY 2011 earned premium × 1.0431.</p>
+<p><b>Six-month policies</b> move to new rates twice as fast, so the diagonals are steeper. In calendar year 2011 group 1 has gone; group 2 is the triangle \(\tfrac{1}{2} \times 0.5 \times 1.0 = 0.250\) and group 3 the remaining 0.750. The average index is \(1.0500 \times 0.250 + 1.1550 \times 0.750 = 1.12875\), and the factor \(1.1435 / 1.12875 = 1.0131\) is smaller than for annual policies. (The text rounds the average to 1.1288 first and shows 1.0130.)</p>
+<p>For <b>policy year</b> premium the year is a parallelogram, and the rate change lines are still diagonal. Policy year 2011 is all at rate level 3. Policy year 2012 has two groups: policies written before 1 April 2012 (a parallelogram of base 0.25 and height 1, so 0.25) and after (0.75). Its average index is \(1.1550 \times 0.25 + 1.1435 \times 0.75 = 1.1464\), and its on-level factor \(1.1435 / 1.1464 = 0.9975\) is below 1, because part of the year was written before the −1% change.</p>
+<p><b>Rate changes mandated by law.</b> A law may require a change for every policy from a date, including policies already in force. That change is a <b>vertical line</b>. Suppose a law cuts rates 5% from 1 July 2011 for all policies. In calendar year 2011 it splits groups 2 and 3 into a part before the law (2a, 3a) and after (2b, 3b), with areas 0.125 (group 1), 0.250 (2a), 0.125 (2b), 0.125 (3a) and 0.375 (3b). The indices after the law are 5% lower: 2b \(1.0500 \times 0.95 = 0.9975\), 3b \(1.1550 \times 0.95 = 1.0973\), and the current index becomes \(1.1435 \times 0.95 = 1.0863\). Then</p>
+$$\text{on-level factor} = \frac{1.0863}{1.0000 \times 0.125 + 1.0500 \times 0.250 + 0.9975 \times 0.125 + 1.1550 \times 0.125 + 1.0973 \times 0.375} = \frac{1.0863}{1.06805} = 1.0171.$$
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 5.3</span><b>The parallelogram method</b><span class="src">Text’s example</span></div>
+<div data-rfig="parallelogram"></div>
+<figcaption>The rate level groups are the shaded bands between the diagonal rate change lines; the outlined square (calendar year) or parallelogram (policy year) is the year being put on level. The presets reproduce the text’s factors 1.0431, 0.9975 and, with the law change, 1.0171; for six-month policies the unrounded factor is 1.0131 (the text rounds the average index first and shows 1.0130). Shares are calculated by integration and match the text’s geometry; cumulative indices are rounded to four decimals, as in the text.</figcaption></figure>
+<details class="lay uh"><summary><small>Under the hood</small>The areas are integrals</summary><div>
+<p>Write \(T\) for the policy term in years and \(f\) for the share of the term expired, from 0 to 1. A policy written at time \(w\) is at the point \((\tau, f)\) with calendar time \(\tau = w + fT\). If policies are written evenly over time, earned premium is spread evenly over the picture, so a group’s share of calendar year \([Y, Y+1)\) is</p>
+$$\text{share} = \int_0^1 \text{length}\Big\{\tau \in [Y, Y + 1) : \tau - fT \in [d_1, d_2)\Big\}\, df,$$
+<p>where the group is written between \(d_1\) and \(d_2\). The length is piecewise linear in \(f\), so the integral is the area of a triangle, trapezoid or parallelogram. For group 3 in 2011 with \(T = 1\): the length is \(f\) (calendar dates from 1 January 2011 to \(2011 + f\)), so the share is \(\int_0^1 f\, df = 0.5\). The average index is then \(\sum_g \text{share}_g \times \text{index}_g\), and the method is exactly right only if writings are even and every group has the same mix of business as today. Figure 5.3 computes the integrals numerically, so it handles any term, year and law change.</p></div></details>
+<h3 id="comments">Two problems with the parallelogram method</h3>
+<p>First, it assumes policies are written evenly through the year. Boat owners policies, for example, are mostly bought in the first half of the year before the boating season. Working with quarters or months instead of years reduces the problem. Better still, the actuary can use the actual distribution of writings: aggregate premium by the rate level that applied to it, rather than by calendar period, and adjust each rate level group by the changes since.</p>
+<p>Second, it applies overall average changes to aggregate premium. If the rate changes differed by class, the total may be roughly on-level but each class is not (Figure 5.2 shows the factor for class X, Y and Z differs). Such premium is unusable for classification ratemaking. This has led many companies to abandon the method in favour of extension of exposures, especially in lines with complex rating structures that change often, such as personal car insurance and homeowners.</p>
+
+<h2 id="s4"><span class="sn">5.4</span>Premium development</h2>
+<p>Sometimes the final premium of the experience period is not yet known, and the actuary must estimate how it will <b>develop</b> to ultimate. This happens when using an incomplete year of data or a line with premium audits.</p>
+<p>Choosing data means balancing stability and responsiveness, and an actuary may use a year that is not yet complete; this is more common with policy years, which take long to close. Analysing policy year 2011 at 31 December 2011, the actuary knows which policies were written but not which will be changed or cancelled before they expire, so the premium must be developed using historical patterns of cancellations and mid-term changes.</p>
+<p>With <b>premium audits</b>, the insured first pays a premium based on estimated exposure; once the policy period ends and the actual exposure is known, the final premium is calculated. Workers compensation premium depends on payroll, and the final premium is set by a payroll audit about three to six months after the policy expires. The development pattern depends on the type of plan the jurisdiction permits or the insurer offers, on how stable the relationship between estimated and audited premium has been, and on company operations (audit procedures, marketing strategy, accounting policy). Calendar year premium is final when the year ends; accident and policy year premium may still develop, so development factors for audits are needed for them.</p>
+<div class="rm-eg"><b>The text’s example</b>A workers compensation insurer writes one policy each month of 2011, each booked at inception for an estimated $500,000. Every policy’s premium rises 8% at its audit, six months after it expires. At 31 December 2012 the six policies written in the first half of 2011 have been audited and the other six have not: policy year 2011 premium is \(6 \times \$500{,}000 \times 1.08 + 6 \times \$500{,}000 = \$6{,}240{,}000\). At 31 December 2013 all twelve have: \(12 \times \$500{,}000 \times 1.08 = \$6{,}480{,}000\). The development factor from 24 to 36 months is \(\$6.48\text{M} / \$6.24\text{M} = 1.0385\). If this factor is stable across policy years, the actuary can apply it to later policy years at 24 months.</div>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 5.4</span><b>Premium audits and development factors</b><span class="src">Text’s example</span></div>
+<div data-rfig="develop"></div>
+<figcaption>Policy year 2011 premium as booked over time, for the text’s twelve $500,000 policies. Change the audit adjustment and how long after expiry the audit is booked (in whole months); the table gives the premium at 12, 24, 36 and 48 months and the factor from each age to the next. A policy written in July 2011 expires on 30 June 2012, so with a six-month lag its audit falls after 31 December 2012, as in the text.</figcaption></figure>
+<p>Premium development does not usually apply to calendar year premium, which is fixed. Some actuaries still adjust it if audit patterns are changing and a calendar year analysis is used. Feldblum’s paper “Workers’ Compensation Ratemaking” (1993) has more on workers compensation premium development.</p>
+
+<h2 id="s5"><span class="sn">5.5</span>Exposure trend and premium trend</h2>
+<p>Rate changes are not the only thing that moves the average premium. Where the exposure base is inflation-sensitive, such as payroll (workers compensation) or receipts (general liability), premium rises with inflation (§4.6). In these lines exposures, and so premium, are projected to future inflation levels, using internal data such as workers compensation payroll, or industry and government indices such as an average wage index.</p>
+<p>Average premium also changes when the characteristics of the policies written change. These are <b>distributional changes</b>, and the resulting change in average premium is <b>premium trend</b>. Examples:</p>
+<ul>
+<li>A rating characteristic drifts. Homeowners premium depends on the amount of insurance, which is usually indexed to rise automatically with inflation, so average premium rises too.</li>
+<li>An insurer moves all customers to a higher deductible at renewal. Less cover means lower premium, so average premium falls throughout the transition year, and the trend stops once the transition is complete.</li>
+<li>An insurer buys another company’s portfolio. If the new risks differ, for example mostly high-valued homes, average premium jumps once, and no further shift is expected.</li>
+</ul>
+<p>To adjust for premium trend the actuary measures past changes, decides whether they were one-off or will continue, and judges what further shifts to expect. Looking at how the premium distribution of each rating variable has shifted is not always practical or conclusive, since the data may be missing or many small shifts may combine; so the analysis usually measures all shifts together through the <b>average premium per exposure</b>. Total premium would not do, because a growing book has rising total premium even if its mix is unchanged. The average must be per exposure, not per policy, using the exposure base of the rate.</p>
+<p>Should the average use written or earned premium? Earned premium is used elsewhere in ratemaking, but written premium shows distributional shifts sooner: it leads earned premium. So trends measured on written premium are applied to historical earned premium. With enough data, quarterly averages make the measure more responsive. The premium must already be at current rate level; otherwise a rate change shows up as a jump in average premium, and the rate change is counted twice, once in the on-level adjustment and once in the trend.</p>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 5.5</span><b>Measuring premium trend</b><span class="src">Text’s example</span></div>
+<div data-rfig="trendFit"></div>
+<figcaption>The text’s Table 5.24: written premium at current rate level and written exposures by quarter, with the average and the change from the same quarter a year before. The orange line is an exponential curve fitted by least squares to the logarithm of the average over the chosen quarters. The red series is this companion’s illustration of data that were not put on level: quarters before 2011 shown at rates 10% lower.</figcaption></figure>
+<details class="lay uh"><summary><small>Under the hood</small>Fitting an exponential trend</summary><div>
+<p>An exponential trend assumes the average premium \(\bar p_q\) in quarter \(q\) grows by a constant percentage: \(\bar p_q = a\,(1 + i)^{q/4}\), where \(i\) is the annual trend. Taking logarithms gives a straight line, \(\ln \bar p_q = \ln a + \tfrac{q}{4} \ln(1 + i)\), so a least-squares line through the points \((q, \ln \bar p_q)\) has slope \(b = \tfrac{1}{4}\ln(1 + i)\), and</p>
+$$i = e^{4b} - 1.$$
+<p>A linear trend instead fits \(\bar p_q\) itself and adds a constant amount each quarter. Chapter 6 discusses the choice for losses. Here the year-on-year changes are all near 2%, so the fit is only a guide.</p></div></details>
+
+<h2 id="s6"><span class="sn">5.6</span>Applying premium trend</h2>
+<h3 id="onestep">One-step trending</h3>
+<p>The actuary selects an annual premium trend from the historical changes; from Table 5.24, say 2%. Curve fitting can guide the selection but is usually unnecessary when the changes are steady. The trend is applied over the <b>trend period</b>. When written premium measures the trend and earned premium is used in the indication (the standard choice), the trend period runs from the <b>average written date</b> of the policies whose premium was earned in the historical period to the average written date of the policies that will be written while the new rates are in effect.</p>
+<p>Suppose calendar year 2011 earned premium is used to price annual policies written from 1 January to 31 December 2013. Calendar year 2011 earned premium comes from policies written from 2 January 2010 to 31 December 2011, so their average written date is 1 January 2011. The future policies are written over 2013, on average on 30 June 2013 (actuaries round to the nearest half month). The trend period is 2.5 years and the trend factor</p>
+$$(1 + 0.02)^{2.5} = 1.0508.$$
+<p>Some companies measure instead from the average earned date of the historical premium (1 July 2011) to the average earned date of the projected period (31 December 2013): also 2.5 years, because both dates move by the same amount. The length changes in three cases:</p>
+<ul>
+<li><b>Six-month policies</b>: calendar year 2011 earned premium was written on average on 1 April 2011, so the trend runs 2.25 years to 30 June 2013.</li>
+<li><b>Policy year data</b>: policy year 2011 was written on average on 1 July 2011, so the trend is 2 years.</li>
+<li><b>Rates in effect for two years</b> (1 January 2013 to 31 December 2014): the trend-to date is 31 December 2013, so the trend is 3 years.</li>
+</ul>
+<p>One-step trending struggles when the changes vary a lot from year to year, or when the past changes differ from what is expected. If the company had moved every insured to a higher deductible at the first renewal on or after 1 January 2011, the shift would be complete by 31 December 2011 and the observed trend would not continue.</p>
+<h3 id="twostep">Two-step trending</h3>
+<p><b>Two-step trending</b> handles a trend expected to change, for example a homeowners insurer that has seen large increases in amounts of insurance that are not expected to continue. The first step, the <b>current trend</b>, brings each historical year’s premium to the average premium level of the latest point in the trend data:</p>
+$$\text{current premium trend factor} = \frac{\text{latest average written premium at current rate level}}{\text{historical average earned premium at current rate level}}.$$
+<p>With calendar year 2011 average earned premium of $740.00 and 4Q 2011 average written premium of $753.00, the factor is \(753.00 / 740.00 = 1.0176\). It moves the premium to the average written date of the latest quarter, 15 November 2011 (it would be 30 June 2011 if the latest point were all of 2011). If the averages are volatile, the actuary can instead select a current trend, say 2%, and apply it from 1 January 2011 to 15 November 2011, 0.875 years: \(1.02^{0.875} = 1.0175\).</p>
+<p>The second step, the <b>projected trend</b>, runs from 15 November 2011 to the average written date under the new rates, 30 June 2013: 1.625 years. With a selected projected trend of −1% (say, because of a campaign to raise deductibles), the factor is \((1 - 0.01)^{1.625} = 0.9838\). The total premium trend factor is the product,</p>
+$$\text{CY 2011 projected earned premium at current rate level} = \text{CY 2011 EP at current rate level} \times \text{current trend factor} \times \text{projected trend factor},$$
+<p>\(1.0176 \times 0.9838 = 1.0011\). With calendar year 2011 earned premium at current rate level of $1,440,788 on 1,947 earned exposures (average $740.00), the projected premium is \(\$1{,}440{,}788 \times 1.0011 = \$1{,}442{,}373\) (Table 5.29).</p>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 5.6</span><b>The premium trend period</b><span class="src">Text’s example</span></div>
+<div data-rfig="trendPeriod"></div>
+<figcaption>The historical premium (a square for calendar year, a parallelogram for policy year) and the policies the new rates will cover, with the trend period between their average written dates. The presets reproduce the text’s 2.5, 2.25, 2 and 3 years and its two-step Table 5.29. Dates are rounded to the nearest half month, as the text does.</figcaption></figure>
+
+<h2 id="summary"><span class="sn">5.7</span>Summary</h2>
+<ul>
+<li>A loss ratio indication needs the premium expected while the new rates are in effect; the pure premium method does not.</li>
+<li>Premium is aggregated by calendar or policy year and counted as written, earned, unearned or in force, exactly like exposures.</li>
+<li>Historical premium is restated at current rate level, by extension of exposures (re-rating every policy, the most accurate) or the parallelogram method (an average factor from the geometry of rate changes, assuming even writings and the same changes for every class).</li>
+<li>Incomplete years and audited lines need premium development to ultimate; calendar year premium is fixed.</li>
+<li>Inflation-sensitive exposure bases need exposure trend; changes in the mix of business are premium trend, measured on average written premium per exposure at current rate level.</li>
+<li>One-step trending applies one selected trend from the average written date of the historical premium to that of the future policies; two-step trending first moves to the latest data point, then projects at a separately selected trend.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. What is the on-level factor for calendar year 2012 earned premium, annual policies, without the law change?</summary><div>In calendar year 2012 the rate level 3 policies (written 1 January 2011 to 31 March 2012) and rate level 4 (from 1 April 2012) share the square. Group 4 is the triangle under the diagonal from 1 April 2012: \(\tfrac{1}{2} \times 0.75 \times 0.75 = 0.28125\); group 3 is the rest, 0.71875. Average index \(1.1550 \times 0.71875 + 1.1435 \times 0.28125 = 1.15177\), so the factor is \(1.1435 / 1.15177 = 0.9928\). In Figure 5.3 choose calendar year 2012, annual.</div></details>
+<details class="ck"><summary>2. In the audit example, what is the development factor from 12 to 24 months, and why is it larger than the 24-to-36 factor?</summary><div>At 12 months no policy has been audited: \(12 \times \$500{,}000 = \$6{,}000{,}000\). At 24 months it is $6,240,000, so the factor is \(6.24 / 6.00 = 1.0400\), against 1.0385 from 24 to 36. The second half of the audits adds the same $240,000, but on a larger base. See Figure 5.4 with “The text’s example at 24 months”.</div></details>
+<details class="ck"><summary>3. With a 2% annual premium trend, what is the trend factor for policy year 2011 data pricing annual policies written in 2013?</summary><div>The average written date of policy year 2011 is 1 July 2011 and of the 2013 policies 30 June 2013 (rounded to the half month), so 2 years: \(1.02^{2} = 1.0404\). In Figure 5.6 choose “Policy year data”.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch4/"><small>&larr; Previous</small><b>Chapter 4 · Exposures</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 6 · Losses and LAE</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition, May 2016. Casualty Actuarial Society. Chapter 5: the order of ideas, the six example policies and their premium tables (Tables 5.1 to 5.14), the rate change history and the extension of exposures and parallelogram examples (Tables 5.15 to 5.23), the audit example, the average written premium data (Table 5.24), and the one-step and two-step trend examples (Tables 5.25 to 5.29). <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF at casact.org</a>.</li>
+<li>Feldblum, S. “Workers’ Compensation Ratemaking”, 1993, cited by the text for premium development.</li>
+<li>The interactive figures, the class-by-class re-rating, the unadjusted-data illustration in Figure 5.5, the audit lag and size controls and the Under the hood and Actuarial context notes are this site’s own.</li>
+</ul>
+</main>
+</body>
+</html>
