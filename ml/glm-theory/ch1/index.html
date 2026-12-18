@@ -42,13 +42,13 @@ $$\text{claim frequency} \;=\; \frac{\text{number of claims}}{\text{exposure}},$
 $$\text{claim severity} \;=\; \frac{\text{losses}}{\text{number of claims}},$$
 $$\text{pure premium} \;=\; \frac{\text{losses}}{\text{exposure}},$$
 $$\text{loss ratio} \;=\; \frac{\text{losses}}{\text{premium}}.$$
-<p>Frequency says how often claims happen; severity says how large they are on average; pure premium is the expected loss per unit of exposure, the part of the price that pays for claims; and the loss ratio compares losses with the premium actually charged. The first three are linked by an identity that we will use again and again. Write \(E\) for exposure, \(N\) for the number of claims and \(L\) for losses. Then, in full,</p>
+<p>Frequency says how often claims happen; severity says how large they are on average; pure premium (also called the burning cost or loss cost) is the expected loss per unit of exposure, the part of the price that pays for claims; and the loss ratio compares losses with the premium actually charged. The first three are linked by an identity that we will use again and again. Write \(E\) for exposure, \(N\) for the number of claims and \(L\) for losses. Then, in full,</p>
 $$\begin{aligned}\text{pure premium} &= \frac{L}{E}\\[4pt] &= \frac{N}{E} \times \frac{L}{N}\\[4pt] &= \text{frequency} \times \text{severity}.\end{aligned}$$
 <p>These four ratios are the usual target variables of the GLMs in this book. Chapter 2 opens with them (and adds yes-or-no targets, such as whether a policy renews), and Chapter 5 discusses whether to model frequency and severity separately or pure premium directly.</p>
 
-<figure class="bk-fig"><div class="fh"><span class="fn">Fig 1.1</span><b>Frequency × severity = pure premium</b></div>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 1.1</span><b>Frequency × severity = pure premium (burning cost)</b></div>
 <div data-fig="basics"></div>
-<figcaption>Move the sliders for a small portfolio. Frequency and severity multiply to the pure premium; dividing by the premium charged per unit of exposure gives the loss ratio. The numbers are illustrative.</figcaption></figure>
+<figcaption>Move the sliders for a small portfolio, or pick one input with the buttons. Each small panel traces one ratio across the whole range of the input being changed, with the others held where they are; the dot is the current value. Frequency and severity multiply to the burning cost (pure premium); dividing it by the premium charged per unit of exposure gives the loss ratio. The numbers are illustrative.</figcaption></figure>
 
 <h2 id="s3"><span class="sn">1.3</span>The classification plan</h2>
 <p>Most rating plans are <b>multiplicative</b>. One level of each rating variable is chosen as its <b>base level</b> (for example rural territory, drivers aged 40–59, pleasure use). A risk that sits at the base level of every variable pays the <b>base rate</b>. Every other level has a <b>relativity</b>: the factor by which its expected loss differs from the base level’s, all other variables held fixed. The relativity of a base level is 1. A risk’s premium is the base rate multiplied by the relativity of each level it has.</p>
