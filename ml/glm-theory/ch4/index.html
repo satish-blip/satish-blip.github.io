@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 4: data preparation and considerations · GLM theory: a companion to CAS Monograph 5 | Satish Thuwal</title>
+<meta name="description" content="Chapter 4 of a reading companion to CAS Monograph 5: merging policy and claim data, handling errors and missing values with error flags, overfitting, train, validation and test splits, out-of-time validation and cross validation, with interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/glm-theory/ch4/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../book.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../book.js"></script>
+<script defer src="fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">GLM theory</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="on pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">GLM theory · Chapter 4 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Data Preparation and Considerations</h1>
+<p class="lede">How policy and claim records become one modelling data set, how to find and handle errors and missing values, and why the data must be split before modelling begins, with a look at overfitting, holdout sets and cross validation.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 4 of <i>Generalized Linear Models for Insurance Rating</i></b>, CAS Monograph No. 5, Second Edition (2025 revision), by Mark Goldburd, Anand Khare, Dan Tevet and Dmitriy Guller, © Casualty Actuarial Society. The questions to ask in a merge, the error checks, the error-flag approach, the training and test error picture of its Figure 7, and the splitting and cross-validation advice follow the monograph; the wording, the worked examples and the interactive figures are this site’s own. The original is free to read at casact.org: <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">monograph page</a>, <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF</a>.</p>
+
+<p>Data preparation is one of the most important parts of building a model, and usually the part that takes the most time (§3.3). Every company stores its data differently, but the same situations come up everywhere. Like the rest of the process it is iterative: fixing one error often uncovers another, and what you learn while modelling may send you back to prepare the data differently.</p>
+
+<h2 id="s1"><span class="sn">4.1</span>Combining policy and claim data</h2>
+<p>A rating model is almost always built from two kinds of record. <b>Policy data</b> (also called premium or exposure data) describe the insured risks: who and what is covered, where, for how long, and the rating characteristics. <b>Claim data</b> (loss data) describe what was claimed and paid. The ideal modelling data set has <b>one row for each risk and each time period</b>, holding both the risk’s characteristics and its losses for that period.</p>
+<p>What counts as “a risk” depends on the line of business. For some lines it is enough to attach claims to the policy and model whole policies. For others it is better to go below the policy. In personal auto, a policy may cover several vehicles and drivers, so ideally each claim is attached to the vehicle and driver involved, and the model can then use their characteristics too.</p>
+<p>The first difficulty is that policy and claim data are usually kept in different places. Often the policy database belongs to the underwriting area and the claims database to the claims area, and in day-to-day business the two are only ever compared in total. So the first job of a modelling project is often to find the two data sets and <b>merge</b> them: join them record by record using a field they share. If both systems have changed in step over the years, the merge can be quick. With old (<b>legacy</b>) systems, or databases that grew separately, almost anything can go wrong. Questions to ask during the merge:</p>
+<p><b>Do the two databases update on different timetables?</b> If policy data are refreshed at the end of each month and claims data daily, the newest claims may be unusable because the matching exposures are not there yet.</p>
+<p><b>Is there a unique key?</b> A <b>key</b> is the field (or fields) used to match the two tables, such as a policy number. Each claim must match exactly one policy record, and the answer to this question should always be yes. If a claim matches several policy records, the merge duplicates it and claims are counted twice. If a claim matches none, it is <b>orphaned</b> and silently dropped.</p>
+<p><b>To what level should each data set be summarised before the merge?</b> This depends on the goal of the model and on practical limits such as computing time. Data are often summarised (<b>aggregated</b>) along several dimensions:</p>
+<ul>
+<li><b>Time.</b> Policy data are most often aggregated to <b>calendar years</b>, not shorter periods. A calendar year is the usual policy period, and with whole years seasonality need not be modelled. Each row must then carry the right exposure. A one-year policy starting on 1 October covers 3 months of that calendar year, so it contributes \(3/12 = 0.25\) of a car-year to that year and \(9/12 = 0.75\) to the next.</li>
+<li><b>Claims</b> are usually aggregated to the same policy and calendar year. A policy with two $500 claims in a year becomes one row with claim count 2 and loss $1,000. Some information is lost: the same row could have come from one claim of $900 and one of $100.</li>
+<li><b>Further levels.</b> A small commercial property policy may cover a business with two locations, with characteristics and losses known for each. The data could be kept at the business level (one exposure) or the location level (two exposures). Keeping the finer level is usually better, because it keeps location detail available for pricing; but if few businesses have more than one location, it can be simpler to aggregate to the business and keep only a count of locations.</li>
+</ul>
+<p>Figure 4.1 follows one policy and its claims through the merge and aggregation, and shows what a duplicated key or an orphaned claim does to the result.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 4.1</span><b>From policy and claim records to calendar-year rows</b></div>
+<div data-fig="merge"></div>
+<figcaption>One annual policy with three claims: A and B, $500 each, one month after the start, and C, $2,400, seven months after. The table is what the merged, aggregated data set holds for this policy. Start with a policy starting on 1 January, then 1 October; then switch on a duplicated policy key and an orphaned claim.</figcaption></figure>
+
+<p><b>Can any fields be safely dropped?</b> Some fields in either database will make no sense as predictors. Removing them speeds up every later step. But do not remove fields lightly: adding one back later can be costly. A special case is two fields that hold the same, or almost the same, information. As §2.9 explained, putting both in a model makes it aliased or nearly aliased, and the second field adds nothing, so there is no reason to keep both.</p>
+<p><b>Are there fields that should be in the data but are not?</b> Some information that predicts losses may be collected when a policy is underwritten but never stored; some may not be collected at all. This goes beyond data preparation, but the actuary should be as aware of what is missing as of what is there. Telling management which data would help can start the work of collecting them, which is how a rating plan improves over the years.</p>
+
+<details class="lay ac"><summary><small>Actuarial context</small>Making the losses and premiums fit for pricing</summary><div>
+<p>Before modelling, the loss data are usually brought to the basis the rating plan will be used on. Losses on recent claims are still growing as claims are settled, so they are <b>developed</b> to their expected final (ultimate) value; losses from past years are <b>trended</b> to the cost level of the period the new rates will apply to; and catastrophe losses are often removed and priced separately. If the model’s target involves premium, as in a loss ratio model, premiums are put <b>on level</b>, that is restated at current rates. Exposure should be <b>earned</b> exposure (the part of each policy term that has already passed), which is exactly what the calendar-year split in Figure 4.1 computes. These adjustments are the subject of Werner and Modlin’s <i>Basic Ratemaking</i> (Chapters 4 to 6); Chapter 5 of this book (§5.1.3) discusses how they affect the choice of target. ASOP No. 23, <i>Data Quality</i>, sets out what an actuary should do to review data and disclose its limitations.</p></div></details>
+
+<h2 id="s2"><span class="sn">4.2</span>Modifying the data</h2>
+<p>Any large data set contains errors. No formula catches them all, so human judgement is essential, but some checks should always be made:</p>
+<ul>
+<li><b>Check for duplicate records.</b> Records that are exactly identical almost certainly reflect an error. Check before aggregating and before combining policy and claim data, because afterwards duplicates are hard to see.</li>
+<li><b>Check categorical fields against the documentation.</b> If the database documentation says a roof is of type A, B or C, but some records say D, find out why. Are these typing errors, or is the documentation out of date?</li>
+<li><b>Check numerical fields for unreasonable values.</b> For every numerical field some values are plainly impossible and others merely suspicious. A truck with an original cost (cost when new) of $30 is certainly an error; one with an original cost of $5,000 needs investigating.</li>
+<li><b>Decide how to handle each error or missing value you find.</b></li>
+</ul>
+<p>Duplicates are easy: delete the extra copies. Impossible values that cannot be corrected are harder. Deleting every record with an error might leave very few records in a big data set. Worse, the errors might not be random. Suppose the policies from one office are often miscoded, and that office also has less skilled underwriters for some type of policy, so its policies are riskier. Deleting the miscoded records removes exactly the evidence that would have revealed that.</p>
+<p>A better approach is to replace the erroneous or missing value with the field’s mean (for a continuous field) or its most common level (for a categorical one, which you would then use as the base level), and to add a new field, an <b>error flag</b>, equal to 1 on records that had an error and 0 otherwise. The flag goes into the model as a predictor. It stands in for whatever is special about the records with errors. Figure 4.2 compares the three choices with exact numbers.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 4.2</span><b>Deleting bad records, or filling them with an error flag</b></div>
+<div data-fig="errfix"></div>
+<figcaption>100,000 car-years in three offices (A and B 40% each, C 20%), with vehicle value low or high (half each, independent of office). True frequency is 0.1 claims per car-year, multiplied by 1.25 for high values and by office C’s risk factor in office C. Some office C records have a bad vehicle value. A Poisson GLM with vehicle value (and, in the last row, the error flag) is fitted in your browser to exact expected claim counts. Office itself is not in the model. Start with no errors, then errors in an office that is no riskier, then in a riskier one.</figcaption></figure>
+
+<p>Another option is to <b>impute</b> the missing or wrong value from the other fields: build a second model, on the records without problems, that predicts the problem field from all the other predictors, and use its predictions to fill the gaps.</p>
+<p>Errors are not the only reason to modify data. A continuous variable may be turned into a categorical one (<b>binning</b>), the levels of a categorical variable may be reduced, separate fields may be combined into new ones, or one field may be split into several. These changes are usually made while building the model, and Chapter 5 covers several of them.</p>
+
+<h2 id="s3"><span class="sn">4.3</span>Splitting the data</h2>
+<p>Before starting to model, split the available data into at least two groups. The <b>training set</b> is used for all the model building: choosing the variables, their transformations, the distribution and so on. The <b>test set</b>, also called the <b>holdout set</b>, is kept aside to measure how well the model performs, and can be used to choose among candidate models.</p>
+<p>There are two reasons. First, testing a model on the data it was built on gives over-optimistic results. Fitting chooses the coefficients that best fit the training data, so the model will fit those data better than any other. Comparing it, on its own training data, with a model built on other data would be unfair.</p>
+<p>Second, a GLM can be made as complex as we like. There may be many variables to try; for each continuous variable we can add polynomial terms or hinge functions (Chapter 5); we can add interactions between variables, and between those terms; and so on. Each addition makes the fit to the training data better. On data the model has not seen, it may not help, and it can make things worse.</p>
+<p>The complexity of a GLM is measured by its <b>model degrees of freedom</b> (df): the number of parameters the fitting procedure estimates. Each continuous variable adds one df; a categorical variable adds one for each non-base level; and each polynomial term, hinge function or interaction term adds one more, because each is another coefficient to estimate. (These are not the same as the <em>residual</em> degrees of freedom, the number of records minus the number of parameters, which appear in Chapter 6.) As the name says, each df gives the model more freedom to fit the training data, and since fitting always makes the best use of that freedom, the training fit always improves.</p>
+<p>Figure 4.3 shows what happens on unseen data, as in the monograph’s Figure 7. <b>Model error</b> measures how far the predictions miss the actual outcomes, lower being better; here it is the mean squared error, the average of (outcome − prediction)². Error on the training set is always below error on the test set. Adding complexity at first lowers both. Past some point, the training error keeps falling but the test error rises.</p>
+<p>The reason is that every outcome has two parts. The <b>signal</b> is the part driven by systematic effects, which will repeat in new data. The <b>noise</b> is the random part, which will not. A model with enough freedom starts to “explain” the noise of the training set as well as the signal. That noise is useless for new data, so to the extent the estimates contain it they get worse. A model whose estimates contain a lot of noise is <b>overfit</b>. The aim is the balance that captures as much signal as possible with as little noise as possible: the lowest point of the test-error curve.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 4.3</span><b>Training error, test error and model complexity</b></div>
+<div data-fig="overfit"></div>
+<figcaption>Simulated data: \(y = \text{signal}(x) + \text{noise}\), with a U-shaped signal and normal noise of variance \(\sigma^2 = 0.25\). Models are polynomials in \(x\) with 1 to 16 coefficients (df), fitted by least squares; errors are averaged over 25 seeded data sets, each with its own test set of 2,000 records. The lower panel shows the first data set and the fit at the chosen df. Start at 1 df, then 3, then 14; then give the model ten times the data.</figcaption></figure>
+
+<p>So as well as watching the significance statistics and fit diagnostics while modelling (Chapters 2 and 6), always keep holdout data on which to test the final models. Testing <b>out of sample</b> gives a truer measure of a model’s predictive power. And because the split stays fixed for the whole project, the splitting strategy must be decided before modelling begins.</p>
+
+<details class="lay uh"><summary><small>Under the hood</small>Signal, noise and the shape of the test-error curve</summary><div>
+<p>Write an outcome as \(y = f(x) + \varepsilon\), where \(f\) is the signal and \(\varepsilon\) noise with mean 0 and variance \(\sigma^2\). For a model \(\hat f\) fitted to a training set, the expected squared error on a new outcome at \(x\), averaging over possible training sets and new noise, splits into three parts:</p>
+$$\operatorname{E}\big[(y - \hat f(x))^2\big] \;=\; \sigma^2 \;+\; \big(f(x) - \operatorname{E}[\hat f(x)]\big)^2 \;+\; \operatorname{Var}\big[\hat f(x)\big].$$
+<p>The first term is the noise, which no model can remove: the dashed floor in Figure 4.3. The second is the squared <b>bias</b>, how far the model is from the signal on average; it shrinks as df grow and the model can follow the signal’s shape. The third is the <b>variance</b> of the estimate, how much it jumps from one training set to another; for least squares with \(p\) coefficients it averages \(p\sigma^2/n\) over the training points, so it grows with df and falls with more data. Their sum is the test error: falling while bias dominates, rising once variance does. The training error behaves differently, averaging \(\sigma^2(1 - p/n)\) plus a bias term (§3.3’s Under the hood box), so it falls for ever. Check with Figure 4.3: at 14 df and 100 records the training error is about \(0.25 \times (1 - 14/100) = 0.215\).</p></div></details>
+
+<h3 id="s31"><span class="sn">4.3.1</span>Train and test</h3>
+<p>The simplest split is into two subsets, a training set and a test set. Use the training set for the whole of model building, from the first one-way looks at the variables to the final refinements. Use the test set only when model building is finished: to compare the model with the current rating plan, or to compare candidate models.</p>
+<p>Typical proportions are 60% training and 40% test, or 70% and 30%. It is a trade-off. More training data shows the patterns more clearly; but too little test data makes the final assessment uncertain.</p>
+<p>The split can be made at random, record by record, or by time, such as calendar or accident year or month. Splitting by time has an advantage: the model is then validated <b>out of time</b> as well as out of sample, which is a better guide to how it will do in years it has not seen.</p>
+<p>Out-of-time validation matters most for perils where one event hits many policyholders at once, such as wind, where one storm causes many losses in the same area. With a random split, losses from the same storm land in both sets. The test set is then not really unseen, because the model has already seen those storms in the training set, and the test results are too good. A test set from a different period avoids most of that overlap and gives a better picture of performance on the unknown future. Figure 4.4 simulates it.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 4.4</span><b>Random and out-of-time splits when storms hit many policies at once</b></div>
+<div data-fig="leak"></div>
+<figcaption>Simulated portfolios: 20 territories with different attritional pure premiums, five years of data and a sixth “next” year. Each storm hits two random territories, causing a storm loss on a quarter of their policies. The model is each territory’s average pure premium in the training data. Coloured bars are what each split’s test set says the error is; grey bars are the error the same model actually makes in year six. Start with no storms, then add them.</figcaption></figure>
+
+<h3 id="s32"><span class="sn">4.3.2</span>Train, validation and test</h3>
+<p>With enough data, split three ways: training, <b>validation</b> and test. The validation set is used to refine the model during building; the test set is kept back until the end. For example, a modeller fits a first model on the training set, measures it on the validation set, adjusts the model and repeats. Because the model is being changed in response to the validation results, the validation set is not truly held out. Typical proportions are 40% training, 30% validation and 30% test. Make sure no subset is too small to be useful.</p>
+
+<h3 id="s33"><span class="sn">4.3.3</span>Use your data wisely</h3>
+<p>Use the test set sparingly. If you look at it too often, or compare too many models on it, it gradually becomes part of the training set: once many modelling decisions have been made according to how well the test set is fitted, that fit no longer says much about data the model has truly not seen. The same holds, more mildly, for a validation set.</p>
+<p>So for most of the work you must rely on <b>in-sample</b> statistics, those computed on the training set, such as the p-values of coefficients (§2.3) and the F-test (Chapter 6). Plan in advance where reliance on in-sample statistics ends and the validation or test set takes over. One strategy:</p>
+<ol>
+<li>Define a series of models of increasing complexity, ordered by how easy and cheap they would be to implement. The simplest is to keep the current model unchanged, which should always be an option. Next, keep the current structure but update the numbers. Then add some variables; then two-way interactions; then more complex interactions, finer groupings of categorical variables, and so on.</li>
+<li>Build and refine a model at each level using in-sample statistics (and the validation set, if there is one).</li>
+<li>When all are built, evaluate them all on the test set, and weigh their relative performance together with business considerations to choose the final model.</li>
+<li>Then refit the chosen model on <em>all</em> the data, so its estimates are as credible as possible.</li>
+</ol>
+
+<h3 id="s34"><span class="sn">4.3.4</span>Cross validation</h3>
+<p><b>Cross validation</b> (CV) is a common alternative to a single split: it measures performance on unseen data through several splits in turn. The most widely used form is <b>\(k\)-fold</b> cross validation:</p>
+<ol>
+<li>Split the data into \(k\) groups, called <b>folds</b> (10 is a common choice), at random or by a time variable such as year.</li>
+<li>Fit the model on all folds except the first, and test it on the first.</li>
+<li>Repeat for each of the other folds in turn.</li>
+</ol>
+
+<div class="bk-fig tbl"><div class="tw"><table><thead><tr><th>Round</th><th>Fold 1</th><th>Fold 2</th><th>Fold 3</th><th>Fold 4</th><th>Fold 5</th></tr></thead><tbody>
+<tr><td>1</td><td><b style="color:var(--naive)">test</b></td><td>train</td><td>train</td><td>train</td><td>train</td></tr>
+<tr><td>2</td><td>train</td><td><b style="color:var(--naive)">test</b></td><td>train</td><td>train</td><td>train</td></tr>
+<tr><td>3</td><td>train</td><td>train</td><td><b style="color:var(--naive)">test</b></td><td>train</td><td>train</td></tr>
+<tr><td>4</td><td>train</td><td>train</td><td>train</td><td><b style="color:var(--naive)">test</b></td><td>train</td></tr>
+<tr><td>5</td><td>train</td><td>train</td><td>train</td><td>train</td><td><b style="color:var(--naive)">test</b></td></tr>
+</tbody></table></div><figcaption>Five-fold cross validation: every record is used for testing exactly once, and each round trains on the other four fifths of the data.</figcaption></div>
+
+<p>The result is \(k\) measures of performance, each on data its model did not see. To compare several models, run each through the same folds and compare them fold by fold. In most predictive modelling this beats a single split, because all the data take part in testing, not just one subset.</p>
+<p>In most insurance work it is of limited use, because of one requirement: for CV to be valid, the training step in each round must include <em>every</em> model-building step. For a GLM, most of the building is choosing and transforming variables, so that must be repeated inside each round too. If all the data were looked at when choosing the variables, then even if each fit uses only \(k - 1\) folds, the remaining fold is not truly unseen: some variables may be in the model only because of outcomes in that fold.</p>
+<p>So CV can replace a holdout set only when variable selection is fully automated, so the same procedure can be rerun in each round. Then CV gives a good estimate of out-of-sample performance, in fact the best one. But insurance models usually have their variables chosen by hand, with much care and judgement, and proper CV is then nearly impossible. Splitting the data at the start and keeping the split throughout is the preferred approach.</p>
+<p>CV is still useful inside the training set for <b>tuning</b> decisions, such as how many polynomial terms to include or whether to use a certain variable as a weight, where it shows how a change would affect out-of-sample performance. The final evaluation should always use separate data held out to the end.</p>
+
+<h3>What to take from this chapter</h3>
+<ul>
+<li>Aim for one row per risk and period, with characteristics, exposure and losses. Merge policy and claim data on a key that matches each claim to exactly one policy; aggregate to calendar years with exposure split correctly (Figure 4.1).</li>
+<li>Keep fields unless clearly useless, drop exact duplicates of information, and note fields that are missing.</li>
+<li>Check for duplicates, undocumented codes and unreasonable values. Prefer filling a bad value with the mean or the base level plus an error flag over deleting the record: errors are often not random (Figure 4.2).</li>
+<li>Split before you model. Training error always falls with more df; test error falls then rises when the model starts fitting noise (Figure 4.3).</li>
+<li>Prefer out-of-time test sets, essential when events hit many policies at once (Figure 4.4). Use the test set sparingly, plan the stages in advance, and refit the chosen model on all the data.</li>
+<li>Cross validation needs every modelling step inside each fold, so for hand-built insurance GLMs keep a holdout set and use CV only for tuning.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. A one-year policy starts on 1 April 2024 and has one claim in May 2024 and one in February 2025. What rows does the calendar-year data set hold for it?</summary><div>2024: exposure \(9/12 = 0.75\) car-years (April to December), 1 claim. 2025: exposure \(3/12 = 0.25\) (January to March), 1 claim. Total exposure 1 car-year and 2 claims. Set Figure 4.1 to April to see the split (its claims fall in other months).</div></details>
+<details class="ck"><summary>2. In Figure 4.2 with 40% bad records in an office 1.3 times as risky, why does filling with the base level and no flag give a high-value relativity of 1.1788 instead of 1.25?</summary><div>The bad records are all coded “low value”, but half of them are really high-value cars, and all of them come from the riskier office. The low (base) level’s frequency is pushed up by these riskier, partly high-value records, so the ratio of high to low shrinks. The flag gives those records a level of their own, so the base level holds only genuine low-value records and the relativity returns to 1.25, while the flag (1.4074) absorbs the rest: \(1.4074 = 1.125 \times 1.3 / 1.0390\), the bad records’ mix of values times the office effect, relative to the clean base level’s own average office mix (\(1.0390\)).</div></details>
+<details class="ck"><summary>3. In Figure 4.4 with storms, the random split says the error is a few hundred dollars but next year it is over $800. Why, and which split would you trust?</summary><div>Under a random split the same storms are in both the training and the test set, so territories hit by a storm look expensive in both, and the model seems to predict them well. Next year the storms hit other territories, which no model of past storms can predict. The out-of-time split tests on a year whose storms the model has not seen, so its estimate is close to next year’s error. Trust the out-of-time split.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch3/"><small>&larr; Previous</small><b>Chapter 3 · The Model-Building Process</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 5 · Selection of Model Form</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Goldburd, M., Khare, A., Tevet, D. and Guller, D. <i>Generalized Linear Models for Insurance Rating</i>, CAS Monograph Series No. 5, Second Edition (2025 revision). Casualty Actuarial Society. Chapter 4, §4.1–4.3: combining policy and claim data and the questions to ask in a merge, the error checks and the error-flag and imputation approaches, model degrees of freedom and overfitting (its Figure 7, Figure 4.3 here), train/test and train/validation/test splits, out-of-time validation for wind, using the test set sparingly, and k-fold cross validation. <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">Monograph page</a> and <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF of the 2025 revision</a> at casact.org.</li>
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition. Casualty Actuarial Society, May 2016. Chapters 4 to 6 (exposures, premium, losses) for the adjustments in the Actuarial context box.</li>
+<li>Actuarial Standards Board. ASOP No. 23, <i>Data Quality</i>.</li>
+<li>Figures 4.1 to 4.4 and their data are this site’s own illustrations; the simulations are seeded so they repeat.</li>
+</ul>
+</main>
+</body>
+</html>
