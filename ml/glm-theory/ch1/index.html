@@ -66,18 +66,57 @@ $$\ln(\text{premium}) \;=\; \ln b + \sum_{j=1}^{p} \beta_j.$$
 <div data-fig="plan"></div>
 <figcaption>Pick a level for each rating variable. The table gives each relativity \(r\) and its coefficient \(\beta = \ln r\); the bar adds up the \(\beta\)s, so each variable’s length is its contribution on the log scale. The base rate and relativities are made-up, round numbers for illustration.</figcaption></figure>
 
-<h2 id="s4"><span class="sn">1.4</span>Why not one variable at a time?</h2>
+<h2 id="s4"><span class="sn">1.4</span>Rating factors: how a variable’s levels enter the model</h2>
+<p>A GLM cannot read “SUV” or “15,000 miles” directly; every rating variable has to become one or more numeric columns, the <b>predictors</b> \(x\). How that is done depends on the kind of variable. There are two kinds.</p>
+<p>A <b>categorical</b> variable puts each risk into one of a fixed set of groups, called its <b>levels</b>: vehicle type is one of sedan, SUV, truck or van; vehicle use is one of pleasure or commute. A <b>continuous</b> variable is a measurement on a numeric scale: annual mileage, amount of insurance, the age of a building. We take one example of each kind of treatment, with three rating variables in all: two categorical and one continuous.</p>
+
+<h3>Categorical variables: a base level and indicator columns</h3>
+<p>One level is chosen as the base level, say sedan. The variable’s column is then replaced by one <b>indicator</b> column for every other level, each equal to 1 if the risk is at that level and 0 otherwise. A variable with \(k\) levels therefore becomes \(k - 1\) predictors. Vehicle type, with four levels, becomes three columns; a sedan is recognised by having 0 in all three. The data set with every variable turned into its columns is called the <b>design matrix</b>:</p>
+<div class="bk-fig tbl"><div class="tw"><table><thead><tr><th>Record</th><th>vtype</th><th>use</th><th>miles</th><th>x₁ SUV</th><th>x₂ truck</th><th>x₃ van</th><th>x₄ commute</th><th>x₅ = ln miles</th></tr></thead><tbody>
+<tr><td>1</td><td>SUV</td><td>commute</td><td>15,000</td><td>1</td><td>0</td><td>0</td><td>1</td><td>2.7081</td></tr>
+<tr><td>2</td><td>truck</td><td>pleasure</td><td>8,000</td><td>0</td><td>1</td><td>0</td><td>0</td><td>2.0794</td></tr>
+<tr><td>3</td><td>sedan</td><td>pleasure</td><td>10,000</td><td>0</td><td>0</td><td>0</td><td>0</td><td>2.3026</td></tr>
+<tr><td>4</td><td>van</td><td>commute</td><td>22,000</td><td>0</td><td>0</td><td>1</td><td>1</td><td>3.0910</td></tr>
+</tbody></table></div><figcaption>Four illustrative records. Mileage is measured in thousands of miles, so 15,000 miles gives x₅ = ln 15 = 2.7081.</figcaption></div>
+<p>Each indicator gets its own coefficient. For a risk at a non-base level, its own indicator is 1 and the others are 0, so only its own coefficient survives in the model; for a base-level risk all of them drop out. A level’s coefficient is therefore its effect <em>relative to the base level</em>, and under a log link its relativity is \(e^{\beta}\). The base level should be a level with plenty of data: every other level is measured against it, so a thinly populated base makes every comparison uncertain (the monograph returns to this in §2.4.3).</p>
+
+<h3>Continuous variables: one column, one coefficient</h3>
+<p>A continuous variable enters as a single column with a single coefficient \(\beta\). Under a log link, each one-unit increase in \(x\) adds \(\beta\) to \(\ln\mu\), which multiplies \(\mu\) by \(e^{\beta}\): a constant percentage change per unit. Relative to a base value \(x_0\), the relativity is</p>
+$$r(x) \;=\; e^{\beta (x - x_0)},$$
+<p>an exponential curve that always bends upward when \(\beta > 0\). In insurance it is often more natural to enter the logarithm of the variable instead. With \(\ln x\) as the predictor,</p>
+$$\ln\mu \;=\; \beta_0 + \beta \ln x,$$
+<p>so, exponentiating,</p>
+$$\mu \;=\; e^{\beta_0} \times x^{\beta}, \qquad r(x) \;=\; \left(\frac{x}{x_0}\right)^{\beta},$$
+<p>a power curve. A coefficient near 1 means losses grow in proportion to \(x\); between 0 and 1, they grow but at a decreasing rate, which is the usual shape for insurance variables. The monograph’s example: with logged amount of insurance and a coefficient of 0.62, a $200,000 home has relativity \((200/100)^{0.62} = 1.54\) against a $100,000 base. Either way, one coefficient assumes a straight line on the log scale; variables that do not behave like that, such as driver age, need the techniques of Chapter 5.</p>
+
+<h3>The model with all three variables</h3>
+<p>Take a claim frequency model for risk \(i\) with vehicle type (base sedan), vehicle use (base pleasure) and logged annual mileage \(m_i\) (in thousands). Three rating variables give \(p = 5\) predictors: \(x_{i1}, x_{i2}, x_{i3}\) are the SUV, truck and van indicators, \(x_{i4}\) is the commute indicator and \(x_{i5} = \ln m_i\). Written out in full,</p>
+$$\begin{aligned}\ln \mu_i \;=\; {}& \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} \\ & + \beta_3 x_{i3} + \beta_4 x_{i4} + \beta_5 x_{i5},\end{aligned}$$
+<p>or, in short,</p>
+$$\ln \mu_i \;=\; \beta_0 + \sum_{j=1}^{5} \beta_j x_{ij}.$$
+<p>Exponentiating, again in full first,</p>
+$$\begin{aligned}\mu_i \;=\; {}& e^{\beta_0} \times e^{\beta_1 x_{i1}} \times e^{\beta_2 x_{i2}} \\ & \times e^{\beta_3 x_{i3}} \times e^{\beta_4 x_{i4}} \times m_i^{\beta_5},\end{aligned}$$
+<p>and in short, \(\mu_i = e^{\beta_0} \prod_{j=1}^{5} e^{\beta_j x_{ij}}\). Each indicator factor \(e^{\beta_j x_{ij}}\) equals \(e^{\beta_j}\) when the risk has that level and \(e^0 = 1\) when it does not, so these factors are exactly the relativities of the rating plan in §1.3.</p>
+<p><b>A worked example.</b> Use the monograph’s vehicle-type coefficients (SUV 1.23, truck 0.57, van −0.30, from its Table 4), and suppose the fitted model also gives 0.15 for commute and 0.50 for logged mileage, with a frequency of 0.05 for the base risk: a sedan used for pleasure and driven 10,000 miles. For an SUV used for commuting and driven 15,000 miles, the predictors are \(x = (1, 0, 0, 1, \ln 15)\), and</p>
+$$\begin{aligned}\mu &= 0.05 \times e^{1.23} \times e^{0.15} \times \left(\frac{15}{10}\right)^{0.50}\\[4pt] &= 0.05 \times 3.4212 \times 1.1618 \times 1.2247\\[4pt] &= 0.2434\end{aligned}$$
+<p>claims per car-year: almost five times the base risk, most of it from the vehicle type. Figure 1.3 does the same calculation for any combination and shows how the two treatments of mileage differ.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 1.3</span><b>Three rating factors in one GLM</b></div>
+<div data-fig="factors"></div>
+<figcaption>Pick a vehicle type and use, move the mileage, and switch between logged and unlogged mileage. The table is this risk’s row of the design matrix; the equations add up the linear predictor in full and turn it into relativities. The curve is the mileage relativity against the 10,000-mile base: solid for the form in use, dashed for the other. Vehicle-type coefficients are from the monograph’s Table 4; the other coefficients and the base frequency are illustrative.</figcaption></figure>
+
+<h2 id="s5"><span class="sn">1.5</span>Why not one variable at a time?</h2>
 <p>The obvious way to estimate a relativity is a <b>one-way analysis</b>: compute the frequency (or pure premium) at each level of a variable and divide by the figure at its base level. It ignores every other variable, and that is its flaw. Rating variables are correlated: young drivers live more in cities, expensive cars are driven by older drivers. A one-way relativity for territory then picks up part of the age effect, and the one-way relativity for age picks up part of the territory effect. When the plan multiplies the two, the shared effect is charged twice.</p>
 <p>A GLM fits all the variables at once. It separates each variable’s own effect from the effects of the variables it moves with, so nothing is counted twice. The monograph calls this a primary strength of GLMs over univariate analyses (§2.9).</p>
 
-<figure class="bk-fig"><div class="fh"><span class="fn">Fig 1.3</span><b>One-way relativities double count; a GLM does not</b></div>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 1.4</span><b>One-way relativities double count; a GLM does not</b></div>
 <div data-fig="oneway"></div>
 <figcaption>Ten thousand car-years split evenly between rural and urban territories, with a true claim frequency of 0.06 for rural adults, a true urban relativity of 1.40 and a true young-driver relativity of 2.00, and no interaction. The claim counts are the expected counts, with no random noise, so the true answer is known exactly. Move the slider to put more young drivers in the city. The orange bars are one-way relativities; the teal bars come from a Poisson GLM with a log link and log car-years as an offset, fitted in your browser by iteratively reweighted least squares. Chapter 2 explains each of those terms.</figcaption></figure>
 
-<h2 id="s5"><span class="sn">1.5</span>From data to a plan the market can use</h2>
+<h2 id="s6"><span class="sn">1.6</span>From data to a plan the market can use</h2>
 <p>A model that fits the data well is not yet a rating plan. Regulators limit which variables may be used; the company’s rating systems limit which structures can be programmed; agents and underwriters have to understand what they sell; and the model has to be validated on data it has not seen, then maintained as the world changes. Building a plan is therefore a process with several stages, of which fitting the GLM is only one. Chapter 3 sets out the process; the figure below previews its steps and where the book covers each.</p>
 
-<figure class="bk-fig"><div class="fh"><span class="fn">Fig 1.4</span><b>From objectives to a maintained rating plan</b></div>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 1.5</span><b>From objectives to a maintained rating plan</b></div>
 <div data-fig="journey"></div>
 <figcaption>The ten components of a modelling project as Chapter 3 lists them. Click a step for what it involves and where the book covers it. Documenting the model is the subject of Chapter 8.</figcaption></figure>
 
@@ -91,6 +130,7 @@ $$\ln(\text{premium}) \;=\; \ln b + \sum_{j=1}^{p} \beta_j.$$
 <li>Risks differ, so a single price is not sustainable; a classification plan charges each group of risks for its expected loss.</li>
 <li>The quantities we model are claim frequency, severity, pure premium and loss ratio, all relative to exposure or premium; pure premium = frequency × severity.</li>
 <li>A multiplicative plan is a base rate times one relativity per rating variable. On the log scale it is a sum, which is what a log-link GLM estimates; relativities are exponentiated coefficients.</li>
+<li>A categorical variable with k levels becomes k − 1 indicator columns measured against a base level; a continuous variable is one column with one coefficient, giving a power curve when logged and an exponential curve when not.</li>
 <li>One-way relativities double count the effect of correlated variables; a GLM, fitting all variables at once, does not.</li>
 <li>Fitting the model is one stage of a longer process that ends with a validated, implementable and maintained plan.</li>
 </ul>
@@ -99,10 +139,10 @@ $$\ln(\text{premium}) \;=\; \ln b + \sum_{j=1}^{p} \beta_j.$$
 
 <h2 id="credits">Sources and credits</h2>
 <ul class="bk-credits">
-<li>Goldburd, M., Khare, A., Tevet, D. and Guller, D. <i>Generalized Linear Models for Insurance Rating</i>, CAS Monograph Series No. 5, Second Edition (2025 revision). Casualty Actuarial Society. Chapter 1, the table of contents, the start of Chapter 2 (the target variables), Chapter 3 (the steps in Figure 1.4) and §2.9 (the point illustrated in Figure 1.3). <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF at casact.org</a>.</li>
+<li>Goldburd, M., Khare, A., Tevet, D. and Guller, D. <i>Generalized Linear Models for Insurance Rating</i>, CAS Monograph Series No. 5, Second Edition (2025 revision). Casualty Actuarial Society. Chapter 1, the table of contents, the start of Chapter 2 (the target variables), Chapter 3 (the steps in Figure 1.5), §2.4 (the treatment of categorical and continuous variables in §1.4, including the vehicle-type coefficients of its Table 4 and the amount-of-insurance example) and §2.9 (the point illustrated in Figure 1.4). <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF at casact.org</a>.</li>
 <li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>. Casualty Actuarial Society, 2010. Background on exposure, the basic ratios and multiplicative rating plans, which the monograph assumes.</li>
 <li>Nelder, J. A. and Wedderburn, R. W. M. (1972). Generalized Linear Models. <i>Journal of the Royal Statistical Society, Series A</i>, 135(3), 370–384.</li>
-<li>Figures 1.1 to 1.3 and their numbers are this site’s own illustrations.</li>
+<li>Figures 1.1 to 1.5 and their numbers are this site’s own illustrations, apart from the vehicle-type coefficients in Figure 1.3.</li>
 </ul>
 </main>
 </body>
