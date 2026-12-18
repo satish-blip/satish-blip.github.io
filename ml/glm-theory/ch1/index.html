@@ -40,11 +40,15 @@
 <h3>“A classification plan”</h3>
 <p>A classification plan (or rating plan) prices each risk by starting from a <em>base rate</em> and multiplying it by a <em>relativity</em> for each rating variable: one for the territory, one for the driver’s age, one for the use of the vehicle, and so on. The relativity of a variable’s base level is 1; every other level is priced relative to it. The job of the model is to estimate those relativities from data.</p>
 <div class="bk-note add"><span class="t">Companion · why GLMs and rating plans fit together</span>
-<p>With a logarithmic link function, which Chapter 2 introduces formally, a GLM is linear on the log scale, so it produces exactly this multiplicative structure. If \(b\) is the base rate, \(r_j\) the relativity of the level a risk has on variable \(j\), and \(\beta_j = \ln r_j\) the corresponding model coefficient, then</p>
-$$\text{premium} \;=\; b \times \prod_{j} r_j$$
-<p>is the same statement as</p>
-$$\ln(\text{premium}) \;=\; \ln b + \sum_{j} \beta_j, \qquad r_j = e^{\beta_j}.$$
-<p>A product of relativities becomes a sum of coefficients, and a sum is what a linear model estimates. Figure 1.1 shows both readings of one premium.</p></div>
+<p>With a logarithmic link function, which Chapter 2 introduces formally, a GLM is linear on the log scale, so it produces exactly this multiplicative structure. Suppose the plan has \(p\) rating variables. Let \(b\) be the base rate, \(r_j\) the relativity of the level a risk has on variable \(j\) (for \(j = 1, 2, \ldots, p\)), and \(\beta_j = \ln r_j\) the corresponding model coefficient. Written out in full, the premium is</p>
+$$\text{premium} \;=\; b \times r_1 \times r_2 \times \cdots \times r_p,$$
+<p>or, in short,</p>
+$$\text{premium} \;=\; b \prod_{j=1}^{p} r_j.$$
+<p>Taking logarithms turns the product into a sum. Again in full first:</p>
+$$\ln(\text{premium}) \;=\; \ln b + \beta_1 + \beta_2 + \cdots + \beta_p,$$
+<p>and in short,</p>
+$$\ln(\text{premium}) \;=\; \ln b + \sum_{j=1}^{p} \beta_j.$$
+<p>To go back from a coefficient to its relativity, exponentiate: \(r_j = e^{\beta_j}\). A product of relativities becomes a sum of coefficients, and a sum is what a linear model estimates. Figure 1.1 shows both readings of one premium.</p></div>
 
 <figure class="bk-fig"><div class="fh"><span class="fn">Fig 1.1</span><b>One premium, read two ways</b><span class="src">Companion</span></div>
 <div data-fig="plan"></div>
