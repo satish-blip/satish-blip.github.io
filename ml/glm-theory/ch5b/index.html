@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 5, part 2: transforming continuous variables · GLM theory: a companion to CAS Monograph 5 | Satish Thuwal</title>
+<meta name="description" content="Chapter 5, part 2 of a reading companion to CAS Monograph 5: partial residual plots, binning continuous predictors, polynomial terms, hinge functions and natural cubic splines, with interactive GLM fits in the browser.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/glm-theory/ch5b/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../book.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../book.js"></script>
+<script defer src="fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">GLM theory</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="on pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">GLM theory · Chapter 5, part 2 of 3 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Selection of Model Form: transforming continuous variables</h1>
+<p class="lede">When a continuous predictor’s effect is not a straight line on the log scale: how to see it with a partial residual plot, and four ways to fit the curve: bins, polynomials, hinge functions and natural cubic splines.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 5, §5.4, of <i>Generalized Linear Models for Insurance Rating</i></b>, CAS Monograph No. 5, Second Edition (2025 revision), by Mark Goldburd, Anand Khare, Dan Tevet and Dmitriy Guller, © Casualty Actuarial Society. The partial residual of its Equations 13 and 14, the age-of-construction example of its Figures 8 to 12 and Tables 6 and 7, and the pros and cons of each method follow the monograph; the wording, the simulated data and the interactive figures are this site’s own. The original is free to read at casact.org: <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">monograph page</a>, <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF</a>.</p>
+
+<h2 id="s4"><span class="sn">5.4</span>Transformation of variables</h2>
+<p>Deciding to include a variable is not the end of the story. Often it must be <b>transformed</b> so that the model fits the data well. Continuous and categorical variables each raise their own questions; this part deals with continuous ones, and part 3 with grouping categorical ones (§5.5).</p>
+<p>Recall from §2.4.1 that a continuous variable entered in a log-link model, usually logged, gets one coefficient. The model then assumes a straight-line relationship between the logged variable and the log of the expected target. Many variables do not behave like that: their effect rises and then falls, or flattens out, and no straight line can follow it. Such a variable needs a more flexible form.</p>
+<p>The running example is a severity model for businessowners buildings (all perils together) with <b>age of construction</b>, the building’s age in years (1 for a new building), as one predictor. Write \(x = \ln(\text{age})\). Suppose the model with \(x\) entered as a straight line gives it the coefficient \(\beta\). The model’s linear predictor, written out with its other terms, is</p>
+$$\ln \mu_i \;=\; \beta_0 + \beta\,x_i + \beta_2 x_{i2} + \cdots + \beta_p x_{ip},$$
+<p>so each unit increase in \(\ln(\text{age})\) changes the log of expected severity by \(\beta\). In real terms the expected severity of a building of a given age, relative to a new one (age 1, \(x = 0\)), is \(\text{age}^{\beta}\), because \(e^{\beta \ln(\text{age})} = \text{age}^{\beta}\). In the monograph’s data the fitted coefficient is \(-0.314\), so a 20-year-old building would have \(20^{-0.314} = 0.39\) times the severity of a new one. That is the best straight line on the log scale. But is a straight line the right shape?</p>
+
+<h3 id="s41"><span class="sn">5.4.1</span>Detecting non-linearity with partial residual plots</h3>
+<p>The <b>partial residual</b> of record \(i\) for predictor \(x_j\) is</p>
+$$r_i \;=\; (y_i - \mu_i)\,g'(\mu_i) \;+\; \beta_j\,x_{ij},$$
+<p>where \(g'(\mu_i)\) is the derivative of the link function at the fitted value. For a log link, \(g(\mu) = \ln \mu\) has derivative \(g'(\mu) = 1/\mu\), so</p>
+$$r_i \;=\; \frac{y_i - \mu_i}{\mu_i} \;+\; \beta_j\,x_{ij}.$$
+<p>Read it in two steps. The first term takes the ordinary residual, actual minus predicted, and divides it by \(\mu_i\). Dividing by \(\mu_i\) puts it on the scale of the linear predictor: for a small difference, \((y - \mu)/\mu \approx \ln y - \ln \mu\), a difference of logs. (This first term is the <b>working residual</b> of §6.3.2.) The second term adds back \(\beta_j x_{ij}\), the part of the linear predictor that \(x_j\) is responsible for. So a partial residual is the actual outcome with everything in the prediction <em>except</em> \(x_j\)’s part taken away: hence “partial”. Its scatter contains both what the model leaves unexplained and what \(x_j\)’s term is meant to explain. Plotting the partial residuals against \(x_j\), with the line \(\beta_j x_j\) on top, shows how well that line does.</p>
+<p>With many thousands of records a plot of every point is an unreadable cloud, so the records are sorted by \(x_j\), grouped, and each group’s average partial residual is plotted. (With weights, the averages should use the working weights of §6.3.2; for a gamma model with a log link those weights are all equal.) Figure 5.6 does this for a simulated data set built to behave like the monograph’s.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 5.6</span><b>A partial residual plot for building age</b></div>
+<div data-fig="partial"></div>
+<figcaption>Simulated: 20,000 building claims, ages 1 to 60, gamma-distributed with a log link, and a second predictor (frame construction, factor about 1.35). The model enters \(x = \ln(\text{age})\) as a straight line. The points are the average partial residuals of 40 groups of 500 claims; the orange line is the fitted \(\beta x\). The equations rebuild one record’s partial residual. The partial residual is a first-order approximation, so where the line is far from the truth the points lie somewhat closer to the line than the truth does: read the pattern, not the exact distance. Start with a new building, then a middle-aged one, then switch on the true shape.</figcaption></figure>
+
+<p>The points miss the line in a systematic way: the model over-predicts the newest buildings, under-predicts the middle ages and over-predicts again for the oldest. In the monograph’s data the same happens: over-prediction up to \(\ln(\text{age}) = 2.5\) (age 12), under-prediction between 2.5 and 3.25, over-prediction beyond. The line is the best straight line, but clearly not the best fit. We need something more flexible. Three common fixes are binning the variable, adding polynomial terms, and using piecewise linear functions; a fourth, natural cubic splines, combines ideas from the second and third. Figure 5.7 fits all of them to the same data.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 5.7</span><b>Four ways to bend the line</b></div>
+<div data-fig="shapes"></div>
+<figcaption>The data of Figure 5.6, at a chosen size. For each method a gamma GLM with a log link is fitted in your browser; the table gives the age terms’ estimates, standard errors and p-values, and the plot the partial residuals (now with every age term added back) and the fitted age effect. Go through the methods in order: straight line, 10 bins, polynomials (try five terms with the axis extended), one hinge, two hinges and the spline. Then reduce the claims and move the break points.</figcaption></figure>
+
+<h3 id="s42"><span class="sn">5.4.2</span>Binning continuous predictors</h3>
+<p>One fix is to stop treating the variable as continuous. Create a new categorical variable whose levels are intervals of the original one, called <b>bins</b>, and enter it like any categorical variable: one coefficient for each non-base bin, applying to every risk in that bin. In the monograph’s example, building age is cut into ten bins with roughly equal numbers of records, ages 1 to 10 as the base level. The fitted coefficients show the same shape as the partial residuals: severity rises for buildings over ten years old, peaks at 15 to 17 years and then gradually falls.</p>
+<p>Binning frees the model from any assumed shape, since each level floats freely. But it has costs. In general, giving a variable many parameters goes against <b>parsimony</b>, keeping the model no more complex than the data need (§4.3). And there are two specific drawbacks:</p>
+<ul>
+<li><b>The estimates need not be continuous.</b> The GLM does not know that the bins are in order: each estimate is made independently of the others, so random noise can make neighbours inconsistent. In the monograph’s results, severity falls after 17 years, yet the 21 to 23 bin’s coefficient (0.589) is slightly above the 18 to 20 bin’s (0.561). There is no reason to believe that break in the pattern is real; it is most likely noise. For a variable such as building replacement cost, where expected losses should rise steadily with the value, a binned model can produce reversals that make no sense, such as a $300,000 building priced below a $250,000 one. Entering it as a continuous variable (perhaps transformed) makes a steady, <b>monotonic</b> relationship much easier to ensure. Within a binned model, the fix is to merge the offending bins (here into one bin for ages 18 to 23) or to smooth the pattern by hand when selecting factors.</li>
+<li><b>Variation within a bin is ignored.</b> Every building aged 1 to 10 is given the same severity, which may not be true. Splitting the bin into smaller ones would thin the data, making each estimate less credible and more prone to noise. A transformed continuous variable gives every age its own factor without that loss of credibility.</li>
+</ul>
+
+<h3 id="s43"><span class="sn">5.4.3</span>Adding polynomial terms</h3>
+<p>A second fix is to add powers of the variable, its square, cube and so on, as extra predictors alongside it, each with its own coefficient. With \(x\) and \(x^2\), the age part of the linear predictor is</p>
+$$\beta_1 x + \beta_2 x^2,$$
+<p>a parabola, which can rise and then fall. In the monograph’s model the fitted curve is \(4.749x - 0.866x^2\), which peaks where its slope \(4.749 - 2 \times 0.866\,x\) is zero, at \(x = 4.749/1.732 = 2.742\), an age of \(e^{2.742} = 15.5\) years. Adding \(x^3\) gives a curve that can also level off, which the points suggest at the oldest ages; the monograph’s fit is \(12.683x - 3.697x^2 + 0.329x^3\). The more terms, the more flexible the curve. For a plot like Figure 5.7, the partial residual adds back every term belonging to the variable:</p>
+$$r_i \;=\; \frac{y_i - \mu_i}{\mu_i} \;+\; \beta_1 x_i + \beta_2 x_i^2 + \beta_3 x_i^3.$$
+<p>Two drawbacks. First, <b>interpretation</b>: the shape is very hard to see from the coefficients alone, so the curve has to be plotted. Second, polynomials tend to behave <b>erratically at the edges</b> of the data, more so the higher the power. With five terms in the monograph’s example, the curve turns sharply upward near the oldest buildings and would give unreasonably high predictions for buildings older than those in the data.</p>
+
+<h3 id="s44"><span class="sn">5.4.4</span>Using piecewise linear functions</h3>
+<p>A third fix is to break the line at one or more points and let its slope change at each break. In the partial residuals, severity rises to a peak at about \(x = 2.75\) and then falls. A line that rises up to 2.75 and falls after it should fit. To allow that, add the new variable</p>
+$$h(x) \;=\; \max(0,\; x - 2.75),$$
+<p>called a <b>hinge function</b>. It is 0 for buildings with \(x \le 2.75\) and rises one for one with \(x\) above it. With both \(x\) and \(h(x)\) in the model, the age part of the linear predictor is \(\beta_1 x + \beta_2 \max(0, x - 2.75)\):</p>
+<ul>
+<li>for \(x \le 2.75\), \(h(x) = 0\) and the slope is \(\beta_1\);</li>
+<li>for \(x &gt; 2.75\), both terms change with \(x\) and the slope is \(\beta_1 + \beta_2\).</li>
+</ul>
+<p>So \(\beta_2\) is the <em>change</em> in slope at the break. In the monograph’s Table 6, \(\beta_1 = 1.225\) (standard error 0.163) and \(\beta_2 = -2.269\) (standard error 0.201), both with p-values below 0.0001: the slope is \(+1.225\) for newer buildings and \(1.225 + (-2.269) = -1.044\) for older ones. Since the points suggest the decline levels off at the far right, a second break at \(x = 3.6\) can be added. In Table 7 its coefficient is \(+1.170\) (standard error 0.443, p-value 0.0082): a positive change in slope, which nearly straightens out the decline. The evidence for that second change is strong but weaker than for the first, perhaps only because it rests on fewer, older buildings. Because the levelling off makes sense, the modeller may keep it.</p>
+<p>Hinge functions can fit a very wide range of shapes, their coefficients are easy to interpret as changes in slope, and their p-values measure the evidence for each change. Their main drawback is that <b>the break points must be chosen by the modeller</b>: usually guessed from the partial residual plot, then adjusted to improve a measure of fit such as the deviance (Chapter 6). The GLM itself cannot estimate them. (Chapter 10 describes MARS, a variant of the GLM that places hinge functions automatically.) A smaller drawback is that the fitted line, though continuous, has corners: its slope jumps at each break instead of changing smoothly.</p>
+
+<h3 id="s45"><span class="sn">5.4.5</span>Natural cubic splines</h3>
+<p>A more advanced method combines polynomials with break points: the <b>natural cubic spline</b>. The break points are called <b>knots</b>. Between knots the curve is a cubic polynomial; at each knot the pieces join so that the curve, its slope and its curvature all match. Its properties:</p>
+<ul>
+<li>The curve and its first and second derivatives are continuous, so it looks completely smooth, with no visible corners.</li>
+<li>Before the first knot and after the last, the curve is restricted to a straight line. This prevents the wild edge behaviour of ordinary polynomials.</li>
+<li>Because it has knots, it handles complicated shapes, with several rises and falls, better than a single polynomial.</li>
+</ul>
+<p>Like polynomials, its coefficients cannot be interpreted on their own; the curve must be plotted. The mathematics is beyond this book; see Hastie, Tibshirani and Friedman (2009, §5.2.1) or Harrell (2015, §2.4.4).</p>
+
+<details class="lay uh"><summary><small>Under the hood</small>A basis for the natural cubic spline</summary><div>
+<p>Each method above works by turning one variable \(x\) into several columns of the design matrix, a <b>basis</b>, and letting the GLM fit one coefficient per column. For a natural cubic spline with knots \(\xi_1 &lt; \xi_2 &lt; \cdots &lt; \xi_K\), one convenient basis (Hastie, Tibshirani and Friedman, eq. 5.4–5.5) is \(N_1(x) = 1\), \(N_2(x) = x\) and, for \(k = 1, \dots, K - 2\),</p>
+$$N_{k+2}(x) \;=\; d_k(x) - d_{K-1}(x), \qquad d_k(x) \;=\; \frac{(x - \xi_k)_+^3 - (x - \xi_K)_+^3}{\xi_K - \xi_k},$$
+<p>where \((u)_+ = \max(0, u)\). Each \(d_k\) is a cubic that starts at its knot; taking differences of them cancels the \(x^3\) and \(x^2\) terms beyond the last knot, which is what makes the curve straight there. \(N_1\) is the intercept already in the model, so \(K\) knots add \(K - 1\) columns. Figure 5.7 uses five knots, so four age columns. A hinge function is the same idea with \((u)_+\) to the first power, which is why its curve has corners: \(\max(0, x - c)\) is continuous but its slope jumps from 0 to 1 at \(c\).</p></div></details>
+
+<details class="lay ac"><summary><small>Actuarial context</small>Shapes that a rating plan can defend</summary><div>
+<p>Whatever method is used in the model, the rating plan usually shows a table of factors by band, so a fitted curve is converted to factors for, say, each five-year age band. The form chosen affects how defensible that table is. Regulators and agents expect monotone factors where theory says the effect is monotone (amount of insurance, deductible, distance driven), and they question reversals that the data cannot support; a continuous, transformed variable or a constrained curve avoids them. Extrapolation matters too: the rate manual must give a factor for every possible value, including values beyond the data, so the curve is usually capped or held flat past the last well-populated value rather than extended. Under ASOP No. 12, rating variables should reflect a plausible relationship to expected cost; a smooth, explainable shape helps show that.</p></div></details>
+
+<h3>What to take from this part</h3>
+<ul>
+<li>A logged continuous variable assumes a straight line on the log scale. Check it with a partial residual plot, \(r_i = (y_i - \mu_i)/\mu_i + \beta_j x_{ij}\) under a log link, grouped and averaged: a systematic pattern around the line means the wrong shape.</li>
+<li>Binning: no assumed shape, but many parameters, possible reversals between neighbouring bins, and no variation within a bin.</li>
+<li>Polynomials: smooth and few parameters, but hard to read and erratic at the edges, increasingly so with higher powers.</li>
+<li>Hinge functions \(\max(0, x - c)\): each coefficient is a change of slope with its own p-value; the break points are the modeller’s choice, and the curve has corners.</li>
+<li>Natural cubic splines: smooth, flexible, straight beyond the end knots; read from a plot, not the coefficients.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. With the monograph’s Table 6 (slope 1.225, hinge at 2.75 with coefficient −2.269), what is the severity of a 30-year-old building relative to a 10-year-old one?</summary><div>\(x = \ln 30 = 3.4012\) and \(\ln 10 = 2.3026\). Age part at 30: \(1.225 \times 3.4012 - 2.269 \times (3.4012 - 2.75) = 4.1665 - 1.4776 = 2.6889\). At 10 (below the break): \(1.225 \times 2.3026 = 2.8207\). Relativity \(e^{2.6889 - 2.8207} = e^{-0.1318} = 0.877\): the older building is expected to cost about 12% less per claim. Try “One hinge” in Figure 5.7 to see the same shape.</div></details>
+<details class="ck"><summary>2. The quadratic fit \(4.749x - 0.866x^2\) peaks at what building age?</summary><div>The slope \(4.749 - 2 \times 0.866\,x\) is zero at \(x = 4.749/1.732 = 2.742\), so the age is \(e^{2.742} = 15.5\) years, close to the 15 to 17 year peak of the binned model.</div></details>
+<details class="ck"><summary>3. In a binned model the 21–23 bin has coefficient 0.589 and the 18–20 bin 0.561, though the trend is downward. What does that imply, and what could you do?</summary><div>The 21–23 factor is \(e^{0.589 - 0.561} = e^{0.028} = 1.028\) times the 18–20 factor, a reversal of about 3%. With standard errors of about 0.12 each, that difference is well within noise. Merge the two bins into one for ages 18 to 23, smooth the selected factors by hand, or replace the bins with a continuous form (hinges or a spline). Lower the claims in Figure 5.7 with “10 bins” to see reversals appear.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch5/"><small>&larr; Previous</small><b>Chapter 5, part 1 · Target, distribution and variables</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 5, part 3 · Grouping and interactions</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Goldburd, M., Khare, A., Tevet, D. and Guller, D. <i>Generalized Linear Models for Insurance Rating</i>, CAS Monograph Series No. 5, Second Edition (2025 revision). Casualty Actuarial Society. Chapter 5, §5.4: partial residuals (Equations 13 and 14), the businessowners age-of-construction example with its coefficients (Figures 8 to 12, Tables 6 and 7), binning, polynomial terms, hinge functions and natural cubic splines. <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">Monograph page</a> and <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF of the 2025 revision</a> at casact.org.</li>
+<li>Hastie, T., Tibshirani, R. and Friedman, J. (2009). <i>The Elements of Statistical Learning</i>, 2nd edition. Springer. §5.2.1, natural cubic splines and the basis used in Figure 5.7. Cited by the monograph.</li>
+<li>Harrell, F. E. (2015). <i>Regression Modeling Strategies</i>, 2nd edition. Springer. §2.4.4. Cited by the monograph.</li>
+<li>Actuarial Standards Board. ASOP No. 12, <i>Risk Classification</i>.</li>
+<li>Figures 5.6 and 5.7 use this site’s own simulated data, built to resemble the monograph’s example; its numbers differ from the monograph’s tables.</li>
+</ul>
+</main>
+</body>
+</html>
