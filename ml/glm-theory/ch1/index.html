@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 1, Introduction · GLM theory: a companion to CAS Monograph 5 | Satish Thuwal</title>
+<meta name="description" content="Chapter 1 of a reading companion to Generalized Linear Models for Insurance Rating (CAS Monograph 5): why the book exists, who it is for, and interactive figures on rating plans and one-way versus GLM relativities.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/glm-theory/ch1/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../book.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../book.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">GLM theory</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">General insurance playground</span><span class="pn-sh">GLM for pricing</span><a class="on pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">GLM theory · Chapter 1</p>
+<h1>Introduction</h1>
+<p class="lede">Why a book on generalized linear models for insurance rating, who it is written for, and what it expects the reader to bring.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 1 of <i>Generalized Linear Models for Insurance Rating</i></b>, CAS Monograph No. 5, Second Edition (2025 revision), by Mark Goldburd, Anand Khare, Dan Tevet and Dmitriy Guller, © Casualty Actuarial Society. The structure and the ideas follow the monograph; the wording, the worked numbers and the interactive figures are this companion’s. Boxes marked <b>Companion</b> are additions that are not in the monograph. The original is free to read at <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">casact.org</a>.</p>
+
+<h2 id="s1"><span class="sn">1.1</span>A standard tool without a standard text</h2>
+<p>Generalized linear models are not new. The authors open by noting that they have been in use for over thirty years, and that the statistical literature on their theory and on their use for all kinds of practical problems is large. Actuaries, too, have used them to classify risks for a long time. What has changed is the pace: interest and adoption have grown so fast that GLMs now look close to universal in classification ratemaking. In personal lines in particular, and above all at insurers operating at meaningful scale, the GLM is the default tool for building a rating plan.</p>
+<div class="bk-note add"><span class="t">Companion · how old is “over thirty years”?</span>
+<p>The phrase dates from the monograph’s first edition. The framework itself goes back to Nelder and Wedderburn’s 1972 paper “Generalized Linear Models”, which showed that ordinary regression, logistic regression, Poisson regression and several others are special cases of one model, fitted by one algorithm. By today it is past fifty.</p></div>
+<p>Yet, as far as the authors know, there is no single text written for the <em>practising actuary</em> that serves as the definitive reference on using GLMs for classification ratemaking. Textbooks on GLMs teach the statistics; ratemaking texts teach the actuarial framework; few take a reader from one to the other. The monograph sets out to close that gap. Its stated goal is</p>
+<blockquote>“to give the knowledgeable reader all of the additional tools they need to build a market-ready classification plan from raw premium and loss data.”<cite>Goldburd, Khare, Tevet and Guller, Chapter 1</cite></blockquote>
+<p>Every phrase in that sentence carries weight, and the rest of the book can be read as an unpacking of it. Three of them deserve a closer look before we start.</p>
+
+<h3>“A classification plan”</h3>
+<p>A classification plan (or rating plan) prices each risk by starting from a <em>base rate</em> and multiplying it by a <em>relativity</em> for each rating variable: one for the territory, one for the driver’s age, one for the use of the vehicle, and so on. The relativity of a variable’s base level is 1; every other level is priced relative to it. The job of the model is to estimate those relativities from data.</p>
+<div class="bk-note add"><span class="t">Companion · why GLMs and rating plans fit together</span>
+<p>With a logarithmic link function, which Chapter 2 introduces formally, a GLM is linear on the log scale, so it produces exactly this multiplicative structure. If \(b\) is the base rate, \(r_j\) the relativity of the level a risk has on variable \(j\), and \(\beta_j = \ln r_j\) the corresponding model coefficient, then</p>
+$$\text{premium} \;=\; b \times \prod_{j} r_j$$
+<p>is the same statement as</p>
+$$\ln(\text{premium}) \;=\; \ln b + \sum_{j} \beta_j, \qquad r_j = e^{\beta_j}.$$
+<p>A product of relativities becomes a sum of coefficients, and a sum is what a linear model estimates. Figure 1.1 shows both readings of one premium.</p></div>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 1.1</span><b>One premium, read two ways</b><span class="src">Companion</span></div>
+<div data-fig="plan"></div>
+<figcaption>Pick a level for each rating variable. The table gives each relativity \(r\) and its coefficient \(\beta = \ln r\); the bar adds up the \(\beta\)s, so each variable’s length is its contribution on the log scale. The base rate and relativities are made-up, round numbers for illustration, not taken from the monograph.</figcaption></figure>
+
+<h3>“From raw premium and loss data”</h3>
+<p>The reader is to start not from a tidy, ready-made modelling data set but from the insurer’s own records: policies with their exposure and premium, and claims with their counts and amounts. Getting from there to a data set a GLM can use is real work, and the authors give it its own chapter (Chapter 4: combining policy and claim data, modifying the data, and splitting it for testing).</p>
+<p>Why go to the trouble of a multivariate model at all, when one could compute each variable’s relativity directly from the data, one variable at a time? Because rating variables are correlated. Chapter 2 makes the point in its section on correlation among predictors: estimating accurate relativities when rating variables are correlated is <em>a primary strength of GLMs over univariate analyses</em>, since the GLM separates each variable’s own effect from the effects of the variables it moves with, and so counts no information twice (§2.9). Figure 1.2 shows the double counting it avoids.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 1.2</span><b>One-way relativities double count; a GLM does not</b><span class="src">Companion · after §2.9</span></div>
+<div data-fig="oneway"></div>
+<figcaption>Ten thousand car-years split evenly between rural and urban territories, with a true claim frequency of 0.06 for rural adults, a true urban relativity of 1.40 and a true young-driver relativity of 2.00, and no interaction. The claim counts are the expected counts, with no random noise, so the true answer is known exactly. Move the slider to put more young drivers in the city. The orange bars are one-way relativities (frequency at one level of a variable divided by frequency at its base level, ignoring the other variable); the teal bars come from a Poisson GLM with a log link and log car-years as an offset, fitted in your browser by iteratively reweighted least squares. Chapter 2 explains each of those terms.</figcaption></figure>
+
+<h3>“Market-ready”</h3>
+<p>A model that fits the data well is not yet a rating plan someone can sell. It has to satisfy regulators, be programmable in the company’s rating systems, be understood by the agents and underwriters who sell it, be validated on data it has not seen, and then be maintained as the world moves on. The book treats these as part of the job, not as afterthoughts: Chapter 3 lays out the whole model-building process, and later chapters take each step further.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 1.3</span><b>From objectives to a maintained rating plan</b><span class="src">Companion · from Ch 3</span></div>
+<div data-fig="journey"></div>
+<figcaption>The ten components that, according to Chapter 3, any predictive modelling project should include, in the order the monograph lists them. Click a step for a short paraphrase and the sections of the book that cover it. Chapter 8 (documentation) runs alongside the whole process; Chapters 9 and 10 deal with special topics and with extensions of the GLM.</figcaption></figure>
+
+<h2 id="s2"><span class="sn">1.2</span>Who the book is written for</h2>
+<p>The intended reader is a property and casualty (general insurance) actuary who is credentialed or very close to it; in the United States, a member or soon-to-be member of the Casualty Actuarial Society. The authors therefore assume that the reader already knows:</p>
+<ul>
+<li>the material of the earlier CAS examinations;</li>
+<li>the Actuarial Standards of Practice;</li>
+<li>the ratemaking material of Werner and Modlin’s <i>Basic Ratemaking</i> (2010), which the CAS syllabus covers in depth;</li>
+</ul>
+<p>or their international equivalents, for readers outside the United States. Two other kinds of knowledge help but are not required. Knowing the mathematics behind GLMs will make the reading faster, but the book does not depend on it. And although no programming language is needed to <em>read</em> the text, one will be needed to <em>implement</em> the models it describes.</p>
+<div class="bk-note add"><span class="t">Companion · filling the gaps on this site</span>
+<p>If the ratemaking background is rusty, <a href="../../basics/">Actuarial Basics</a> walks through accident, policy, report and calendar years, loss triangles, trend and on-levelling. For the mathematics, the interactive <a href="../../glm/">GLMs for pricing</a> page covers families, link functions, offsets and the fitting algorithm. For implementation without writing code first, the <a href="../../glm-studio/">GLM playground</a> fits Poisson, gamma and Tweedie GLMs to a synthetic motor portfolio and exports the equivalent Python (statsmodels) code.</p></div>
+
+<h2 id="s3"><span class="sn">1.3</span>How the book is organised</h2>
+<p>The monograph puts application ahead of theory, but it does not skip the theory. Chapter 2 is a long chapter on technical foundations, built around examples from insurance: the parts of a GLM, the exponential family and its variance, significance tests, continuous and categorical predictors, weights and offsets, the distributions used for severity, frequency and pure premium, logistic regression, correlated predictors and the limits of GLMs. Chapters 3 to 8 then follow the life of a model: the model-building process, data preparation, the choice of model form, refinement, validation and selection, and documentation. Chapter 9 covers special topics (coverage options, territory modelling, ensembling), and Chapter 10 briefly surveys extensions of the GLM, from mixed models to the elastic net.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 1.4</span><b>The map of the book</b><span class="src">Monograph contents</span></div>
+<ul class="bk-toc" data-fig="toc" data-root="../"></ul>
+<figcaption>Chapter and section titles as printed in the monograph’s table of contents. Open a chapter to see its sections. Chapters appear here one at a time, in order.</figcaption></figure>
+
+<h2 id="s4"><span class="sn">1.4</span>Errors and suggestions</h2>
+<p>The chapter closes with an invitation: readers who find an error or have a suggestion are asked to contact the authors, whose current details are in the CAS directory. The same applies to this companion: if anything here disagrees with the monograph, the monograph is right, and the feedback button on this page is the way to say so.</p>
+
+<hr>
+<h3>What to take from Chapter 1</h3>
+<ul>
+<li>GLMs are the standard tool for classification ratemaking, especially in personal lines and at larger insurers, but there was no single practitioner’s reference for using them; the monograph aims to be that reference.</li>
+<li>The goal is practical and complete: a <em>market-ready</em> classification plan, built from <em>raw</em> premium and loss data.</li>
+<li>A log-link GLM matches the multiplicative form of a rating plan: relativities are exponentiated coefficients (Figure 1.1).</li>
+<li>Its main advantage over one-way analysis is that correlated rating variables are not double counted (Figure 1.2; developed in §2.9).</li>
+<li>The reader is assumed to know basic ratemaking (Werner and Modlin) and the Actuarial Standards of Practice; GLM mathematics and programming help but are not needed to read the book.</li>
+</ul>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../"><small>&larr; Contents</small><b>GLM theory</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 2 · Overview of Technical Foundations</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Goldburd, M., Khare, A., Tevet, D. and Guller, D. <i>Generalized Linear Models for Insurance Rating</i>, CAS Monograph Series No. 5, Second Edition (2025 revision). Casualty Actuarial Society. Chapter 1 (Introduction), the table of contents, Chapter 3 (the components listed in Figure 1.3) and §2.9 (the point illustrated in Figure 1.2). <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF at casact.org</a>.</li>
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>. Casualty Actuarial Society, 2010. Cited by the monograph as assumed background.</li>
+<li>Nelder, J. A. and Wedderburn, R. W. M. (1972). Generalized Linear Models. <i>Journal of the Royal Statistical Society, Series A</i>, 135(3), 370–384.</li>
+<li>Figures 1.1 to 1.3 and their numbers are this site’s own illustrations.</li>
+</ul>
+</main>
+</body>
+</html>

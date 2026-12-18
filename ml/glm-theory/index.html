@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GLM theory: a chapter-by-chapter companion to CAS Monograph 5 | Satish Thuwal</title>
+<meta name="description" content="A book-style, chapter-by-chapter reading companion to Generalized Linear Models for Insurance Rating (CAS Monograph 5, Goldburd, Khare, Tevet and Guller), with interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/glm-theory/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../ml/playground/pg.css">
+<link rel="stylesheet" href="book.css">
+<script defer src="../../ml/assets/core.js"></script>
+<script defer src="book.js"></script>
+<link rel="stylesheet" href="../../play/pnav.css">
+<script defer src="../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../">&larr; Home</a><a class="sect" href="../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../dl/lab/">All models</a><a class="pn-gi" href="../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../word2vec/">Word2vec</a><a class="pn-gi" href="../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">GLM theory</span></summary><div class="pn-m"><a href="../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../ml/distributions/">Distributions</a><span class="pn-hd">General insurance playground</span><span class="pn-sh">GLM for pricing</span><a class="on pn-gi2" href="./" aria-current="page">GLM theory</a><a class="pn-gi2" href="../../ml/glm-studio/">GLM playground</a><a class="pn-gi" href="../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../ml/capital/">Capital</a><a class="pn-all" href="../../play/actuaries/">All actuarial tools</a></div></details><a href="../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">Play · Actuaries · GLM for pricing</p>
+<h1>GLM theory</h1>
+<p class="lede">A chapter-by-chapter reading companion to <i>Generalized Linear Models for Insurance Rating</i>, the Casualty Actuarial Society’s monograph on building an insurance rating plan with GLMs. Read it top to bottom like a book; try every idea in the figures as you go.</p>
+<p class="bk-credit">Adapted from: <b><i>Generalized Linear Models for Insurance Rating</i></b>, CAS Monograph No. 5, Second Edition (2025 revision), by Mark Goldburd, Anand Khare, Dan Tevet and Dmitriy Guller, © Casualty Actuarial Society. Each chapter here follows the matching chapter of the monograph, keeps its order, its mathematics and its examples, and is written in this site’s own words with added interactive figures. It is a study aid, not a substitute: the original is free to read at <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">casact.org</a>.</p>
+<h2 id="contents">Contents</h2>
+<ul class="bk-toc" data-fig="toc" data-root="" data-open="1"></ul>
+<h2 id="how">How to read it</h2>
+<p>Each chapter opens with the credit line, follows the monograph’s sections in order and numbers them the same way, so you can read the two side by side. Boxes marked <b>Companion</b> are additions: background the monograph assumes, a worked number, or a note on where an idea leads. Figures marked Companion are this site’s own; when a figure reproduces one of the monograph’s, it says so and gives the page.</p>
+<p>When you want to try the methods on data, the <a href="../glm-studio/">GLM playground</a> fits the same models to a synthetic motor portfolio, and the <a href="../glm/">GLMs for pricing</a> page in Learn gives a shorter, self-contained introduction.</p>
+<nav class="bk-next" aria-label="Chapters"><a href="../glm-studio/"><small>Try it</small><b>GLM playground</b></a><a class="r" href="ch1/"><small>Start reading &rarr;</small><b>Chapter 1 · Introduction</b></a></nav>
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits"><li>Goldburd, M., Khare, A., Tevet, D. and Guller, D. <i>Generalized Linear Models for Insurance Rating</i>, CAS Monograph Series No. 5, Second Edition (2025 revision). Casualty Actuarial Society. Chapter and section titles in the contents are the monograph’s.</li></ul>
+</main>
+</body>
+</html>
