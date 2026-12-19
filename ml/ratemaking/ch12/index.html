@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 12, Credibility · Ratemaking: a companion to Werner and Modlin | Satish Thuwal</title>
+<meta name="description" content="Classical and Bühlmann credibility, Bayesian analysis, and how to choose and build complements of credibility for first dollar and excess ratemaking, with interactive figures: a companion to Werner and Modlin's Basic Ratemaking.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/ratemaking/ch12/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../../glm-theory/book.css">
+<link rel="stylesheet" href="../rm.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../../glm-theory/book.js"></script>
+<script defer src="../rm.js"></script>
+<script defer src="../ch12/fig.js"></script>
+<script defer src="../ch12/fig2.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">Ratemaking</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="on pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">Ratemaking · Chapter 12 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Credibility</h1>
+<p class="lede">An insurer’s own data are rarely large enough to trust completely. Credibility answers two questions: how much weight the observed experience deserves, and what to blend it with for the rest.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 12 of <i>Basic Ratemaking</i></b>, Fifth Edition (May 2016), by Geoff Werner and Claudine Modlin, © Casualty Actuarial Society, 2016. The order of ideas follows the original, and its examples (Table 12.1, the classical and Bühlmann examples, Charts 12.2 and 12.3, and Tables 12.4 to 12.7 with the complement examples) are used, with credit, in Figures 12.1 to 12.4 and 12.6 to 12.10; the wording and the figures are this site’s own. The original does not number its sections; the numbers here are this companion’s. It is free to read at casact.org: <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF of the Fifth Edition</a>.</p>
+
+<h2 id="s1"><span class="sn">12.1</span>Why credibility, and what a measure of it must do</h2>
+<p>By the <b>law of large numbers</b>, the average experience of many similar, independent risks settles close to its true expected value. One insured’s experience jumps around from year to year; a large group’s is stable and predictable. But the data behind an overall rate level or a class relativity are often not large enough to be fully trusted. The actuary then <b>supplements</b> them with other, related information.</p>
+<p>Three names are used throughout the chapter:</p>
+<ul>
+<li>The <b>observed experience</b> (also called the <b>subject experience</b> or <b>base statistic</b>): the estimate from the data being rated, for example this state’s pure premium.</li>
+<li>The <b>related experience</b>, called the <b>complement of credibility</b>: another estimate of the same thing, for example the regional pure premium.</li>
+<li>The <b>credibility</b> \(Z\): the weight given to the observed experience. The complement gets the rest, \(1 - Z\).</li>
+</ul>
+<p>The credibility-weighted estimate is</p>
+$$\text{Estimate} = Z \times \text{Observed experience} + (1 - Z) \times \text{Related experience}.$$
+<p>For example, with \(Z = 0.30\), an observed pure premium of $200 and related experience of $300, the estimate is \(0.30 \times \$200 + 0.70 \times \$300 = \$60 + \$210 = \$270\).</p>
+<p>Assuming the risks are homogeneous, any sensible measure \(Z\) must meet three criteria:</p>
+<ol>
+<li>\(0 \le Z \le 1\): no negative credibility, and no more than full credibility.</li>
+<li>\(Z\) rises as the size of the risk behind the estimate rises (all else equal).</li>
+<li>\(Z\) rises at a <b>decreasing rate</b>: doubling the data does not double the credibility.</li>
+</ol>
+<p>The actuarial standard of practice on credibility (ASOP No. 25) defines credibility as “a measure of the predictive value in a given application that the actuary attaches to a particular body of data.” The chapter covers three ways to measure it (classical, Bühlmann, Bayesian), what makes a good complement, and how complements are built for first dollar and excess ratemaking. Credibility inside experience rating plans is left to Chapter 15.</p>
+
+<h2 id="s2"><span class="sn">12.2</span>Methods for measuring credibility</h2>
+<p>Classical credibility and Bühlmann credibility both compute an explicit \(Z\). Bayesian analysis instead brings in the related experience through probability, with no explicit \(Z\).</p>
+
+<h3 id="classical">Classical (limited fluctuation) credibility</h3>
+<p>Classical credibility, also called <b>limited fluctuation credibility</b>, is the most widely used method in ratemaking. Its goal is to limit how much random fluctuation in the observations can move the estimate.</p>
+<p><b>The full credibility standard.</b> Let \(Y\) be the number of claims and \(S\) the total losses. The observed experience is <b>fully credible</b> (\(Z = 1\)) when there is a high probability \(p\) that \(S\) lies within a small band \(\pm k\) of its expected value \(E(S)\):</p>
+$$\Pr\big[(1 - k)\,E(S) \le S \le (1 + k)\,E(S)\big] = p.$$
+<p>By the <b>central limit theorem</b>, a sum of many independent claims is close to normally distributed, so the standardised total \(\dfrac{S - E(S)}{\sqrt{\operatorname{Var}(S)}}\) is close to a standard normal variable (mean 0, standard deviation 1). Subtract \(E(S)\) and divide by \(\sqrt{\operatorname{Var}(S)}\) in all three parts of the inequality:</p>
+$$\Pr\left[\frac{(1 - k)E(S) - E(S)}{\sqrt{\operatorname{Var}(S)}} \le \frac{S - E(S)}{\sqrt{\operatorname{Var}(S)}} \le \frac{(1 + k)E(S) - E(S)}{\sqrt{\operatorname{Var}(S)}}\right] = p.$$
+<p>The two bounds simplify to \(-kE(S)/\sqrt{\operatorname{Var}(S)}\) and \(+kE(S)/\sqrt{\operatorname{Var}(S)}\). The normal curve is symmetric, so a central probability \(p\) leaves \((1 - p)/2\) in each tail, and the upper bound must equal the standard normal value with \((1 + p)/2\) below it, written \(z_{(p+1)/2}\):</p>
+$$\frac{k\,E(S)}{\sqrt{\operatorname{Var}(S)}} = z_{(p+1)/2}.$$
+<p>Now three simplifying assumptions: exposures are homogeneous (each has the same expected number of claims); claim counts are <b>Poisson</b>, so \(E(Y) = \operatorname{Var}(Y)\); and every claim has the same size. With a constant claim size \(c\), \(E(S) = c\,E(Y)\) and \(\operatorname{Var}(S) = c^2 \operatorname{Var}(Y) = c^2 E(Y)\), so \(c\) cancels:</p>
+$$\frac{k\,c\,E(Y)}{c\sqrt{E(Y)}} = k\sqrt{E(Y)} = z_{(p+1)/2}.$$
+<p>Divide by \(k\) and square both sides to get the expected number of claims needed for full credibility:</p>
+$$E(Y) = \left(\frac{z_{(p+1)/2}}{k}\right)^2.$$
+<p>For example, take \(p = 90\%\) and \(k = 5\%\). A 90% central band leaves 5% in each tail, so the band’s upper edge is the 95th percentile of the standard normal, \(z_{0.95} = 1.645\):</p>
+$$E(Y) = \left(\frac{1.645}{0.05}\right)^2 = 32.9^2 = 1{,}082 \text{ claims}.$$
+<p>A standard in <b>exposures</b> is the claim standard divided by the expected frequency: at a 5% frequency, \(1{,}082 / 0.05 = 21{,}640\) exposures. The text’s Table 12.1 lists six combinations of \(k\) and \(p\); Figure 12.1 reproduces all of them.</p>
+<p><b>Claim sizes that vary.</b> Dropping the constant-severity assumption (but keeping Poisson counts), the standard is multiplied by one plus the squared <b>coefficient of variation</b> of claim size, \(\sigma_S / \mu_S\), where \(\mu_S\) and \(\sigma_S\) are the mean and standard deviation of a single claim:</p>
+$$E(Y) = \left(\frac{z_{(p+1)/2}}{k}\right)^2 \times \left(1 + \frac{\sigma_S^2}{\mu_S^2}\right).$$
+<p>Removing the other assumptions changes the formula further; Mahler and Dean (2001) give the derivations.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 12.1</span><b>The full credibility standard</b><span class="src">Text’s example</span></div>
+<div data-rfig="fullStd"></div>
+<figcaption>The text’s Table 12.1 (presets k = 5% or 10%, p = 90%, 95% or 99%, frequency 5%), using the z values it prints (1.645, 1.960, 2.575); the 80% option and the severity adjustment are this site’s additions. The exposure standard divides the rounded claim standard by the frequency, as the table does.</figcaption></figure>
+
+<p><b>Partial credibility: the square root rule.</b> If the observed number of claims \(Y\) reaches the full standard \(E(Y)\), \(Z = 1\). Below it, the <b>square root rule</b> applies:</p>
+$$Z = \min\left(\sqrt{\frac{Y}{E(Y)}},\ 1\right).$$
+<p>With 100 claims against a standard of 1,082: \(Z = \sqrt{100 / 1{,}082} = \sqrt{0.0924} = 0.30\). This formula meets all three criteria. The text’s simple example blends an observed pure premium of $200 (on 100 claims) with related experience of $300:</p>
+$$\text{Estimate} = 0.30 \times \$200 + (1 - 0.30) \times \$300 = \$60 + \$210 = \$270.$$
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 12.2</span><b>Classical credibility and the square root rule</b><span class="src">Text’s example</span></div>
+<div data-rfig="classZ"></div>
+<figcaption>The text’s simple example: k = 5%, p = 90%, so N_F = 1,082; an observed pure premium of $200 on 100 claims and related experience of $300. As in the text, Z is rounded to two decimals before blending (unrounded, Z = 0.3040 and the estimate is $269.60). The other standards come from Table 12.1.</figcaption></figure>
+
+<p><b>Strengths and weaknesses.</b> Classical credibility is the most common approach and is generally accepted, its data are readily available, and the computations are simple. Its main weakness is the simplifying assumptions in its derivation (for example, no variation in claim size), which may not hold. It also says nothing about the quality of the complement compared with the latest observations, so judgment is needed.</p>
+
+<details class="lay uh"><summary><small>Under the hood</small>Where (1 + CV²) and the square root come from</summary><div>
+<p><b>The severity factor.</b> Let \(S = X_1 + X_2 + \cdots + X_Y\), with \(Y\) Poisson and the claim sizes \(X_i\) independent of each other and of \(Y\), each with mean \(\mu_S\) and variance \(\sigma_S^2\). For this <b>compound Poisson</b> sum,</p>
+$$E(S) = E(Y)\,\mu_S, \qquad \operatorname{Var}(S) = E(Y)\,\sigma_S^2 + \operatorname{Var}(Y)\,\mu_S^2 = E(Y)\,(\sigma_S^2 + \mu_S^2).$$
+<p>Put these into \(k\,E(S) / \sqrt{\operatorname{Var}(S)} = z\):</p>
+$$\frac{k\,E(Y)\,\mu_S}{\sqrt{E(Y)}\,\sqrt{\sigma_S^2 + \mu_S^2}} = k\sqrt{E(Y)}\,\frac{1}{\sqrt{1 + \sigma_S^2/\mu_S^2}} = z \;\Rightarrow\; E(Y) = \left(\frac{z}{k}\right)^2\left(1 + \frac{\sigma_S^2}{\mu_S^2}\right).$$
+<p><b>The square root rule.</b> A fully credible estimate has its random fluctuation limited to \(\pm k\) with probability \(p\). For a smaller body of data with \(Y\) claims, the standard deviation of the observed pure premium is larger by the factor \(\sqrt{E(Y)/Y}\). Weighting it by \(Z\) scales that standard deviation by \(Z\), so the fluctuation of \(Z \times \text{observed}\) is held to the full-credibility limit when \(Z\sqrt{E(Y)/Y} = 1\), that is \(Z = \sqrt{Y/E(Y)}\).</p></div></details>
+
+<h3 id="buhlmann">Bühlmann (least squares) credibility</h3>
+<p>Bühlmann credibility is also called <b>least squares credibility</b>, because it chooses \(Z\) to minimise the expected squared error between the estimate and the true expected value. Here the complement is the <b>prior mean</b>, the actuary’s assumption about the risk before seeing its data:</p>
+$$\text{Estimate} = Z \times \text{Observed experience} + (1 - Z) \times \text{Prior mean}.$$
+<p>Picture a book of drivers. Each driver has their own true expected loss, their <b>hypothetical mean</b>, which we never see. Two kinds of variation matter:</p>
+<ul>
+<li>The <b>expected value of the process variance (EVPV)</b>: how much one driver’s results bounce around their own mean from year to year, averaged over drivers. It is the noise within a risk.</li>
+<li>The <b>variance of the hypothetical means (VHM)</b>: how much the true means differ from driver to driver. It is the real difference between risks.</li>
+</ul>
+<p>With \(N\) observations of the risk,</p>
+$$Z = \frac{N}{N + K}, \qquad K = \frac{\text{EVPV}}{\text{VHM}}.$$
+<p>More observations raise \(Z\). Noisier risks (large EVPV) lower it, because the observations say less. Risks that really differ (large VHM) raise it, because the observations reveal something the prior mean cannot. In practice \(K\) is hard to find: EVPV and VHM come either from a model (subject to model error) or from data (subject to random fluctuation).</p>
+<p>The text’s example: an observed pure premium of $200 on 21 observations, EVPV = 2.00, VHM = 0.50, prior mean $225.</p>
+$$K = \frac{2.00}{0.50} = 4.00, \qquad Z = \frac{21}{21 + 4.00} = \frac{21}{25} = 0.84,$$
+$$\text{Estimate} = 0.84 \times \$200 + (1 - 0.84) \times \$225 = \$168 + \$36 = \$204.$$
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 12.3</span><b>Bühlmann credibility: the weight that minimises the error</b><span class="src">Text’s example</span></div>
+<div data-rfig="buhl"></div>
+<figcaption>The text’s simple example (N = 21, EVPV 2.00, VHM 0.50, $200 observed, $225 prior mean). The error curve is this site’s addition: the expected squared error of the blended estimate, \(Z^2\,\text{EVPV}/N + (1 - Z)^2\,\text{VHM}\), in the units of the variances.</figcaption></figure>
+
+<p>Since \(K\) is a constant for a given situation, \(Z = N/(N + K)\) meets the three criteria. Unlike classical credibility, it approaches 1 but never reaches it, while the classical \(Z\) reaches 1 at the full standard \(N_F\) and stays there. The text compares the two in its Charts 12.2 and 12.3 (Figure 12.4).</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 12.4</span><b>Classical and Bühlmann credibility by number of observations</b><span class="src">Text’s example</span></div>
+<div data-rfig="zCurves"></div>
+<figcaption>After the text’s Charts 12.2 and 12.3 (classical with N_F = 10,623; Bühlmann with K = 500, 2,000 and 15,000 in Chart 12.2, and labelled 1,500, 5,000 and 15,000 in Chart 12.3). The curves printed in Chart 12.3 match K = 500 and 2,000, not the labelled 1,500 and 5,000; this figure draws the formula for whichever values you pick. The text’s conclusion matches the plotted curves: for small N the curve with the larger K (2,000) tracks the classical one, and for large N the one with the smaller K (500) does. The read-out below the chart shows the K that matches the classical Z exactly at any N.</figcaption></figure>
+
+<p>Many users of classical credibility assume that the risks are homogeneous and that claim sizes do not vary. Under the same assumptions, least squares credibility gives VHM = 0 (every exposure has exactly the same claim distribution), so \(K\) is infinite and \(Z = 0\): no credibility at all for the observed experience. Bühlmann credibility rests on its own assumptions:</p>
+<ul>
+<li>The complement weight \(1 - Z\) is applied to the prior mean.</li>
+<li>The risk parameters and the risk process do not shift over time.</li>
+<li>The EVPV of the sum of \(N\) observations increases with \(N\).</li>
+<li>The VHM of the sum of \(N\) observations increases with \(N\).</li>
+</ul>
+<p>Least squares credibility is less common than classical credibility but is used in the industry and generally accepted. Its main challenge is estimating EVPV and VHM; like classical credibility, its assumptions must be checked for the situation at hand.</p>
+
+<details class="lay uh"><summary><small>Under the hood</small>Why the best weight is N ÷ (N + K)</summary><div>
+<p>Let \(\mu\) be the risk’s hypothetical mean, \(\bar X\) the average of its \(N\) observations, and \(m\) the prior mean (the average of the hypothetical means). Given \(\mu\), \(\bar X\) has mean \(\mu\) and variance \(\text{EVPV}/N\) on average; across risks, \(\mu\) varies around \(m\) with variance VHM. The error of the blended estimate splits into two independent parts:</p>
+$$Z\bar X + (1 - Z)m - \mu = Z(\bar X - \mu) + (1 - Z)(m - \mu).$$
+<p>So the expected squared error is</p>
+$$\text{MSE}(Z) = Z^2\,\frac{\text{EVPV}}{N} + (1 - Z)^2\,\text{VHM}.$$
+<p>Set the derivative to zero: \(2Z\,\text{EVPV}/N - 2(1 - Z)\,\text{VHM} = 0\), so \(Z\,(\text{EVPV}/N + \text{VHM}) = \text{VHM}\), and multiplying top and bottom by \(N/\text{VHM}\):</p>
+$$Z = \frac{\text{VHM}}{\text{VHM} + \text{EVPV}/N} = \frac{N}{N + \text{EVPV}/\text{VHM}} = \frac{N}{N + K}.$$
+<p>That minimum is the point marked in Figure 12.3. Among all estimates that are straight-line blends of \(\bar X\) and \(m\), this one has the smallest expected squared error.</p></div></details>
+
+<h3 id="bayes">Bayesian analysis</h3>
+<p>Bayesian analysis computes no \(Z\) at all, but it needs an assumption about distributions. It starts from a prior estimate and updates it with the new information through <b>Bayes’ theorem</b>, a rule of probability. Least squares credibility, by contrast, brings the new information in through a credibility weight. Because of its probabilistic complexity, Bayesian analysis is used less in practice than Bühlmann credibility. The two are linked: Bühlmann credibility is the weighted least squares line that best approximates the Bayesian estimate, and in certain special cases the two are exactly equal.</p>
+<details class="lay uh"><summary><small>Under the hood</small>A case where Bayes and Bühlmann agree</summary><div>
+<p>Suppose each driver’s claim count per year is Poisson with mean \(\lambda\), and \(\lambda\) varies across drivers as a gamma distribution with shape \(\alpha\) and rate \(\beta\) (prior mean \(\alpha/\beta\)). After \(N\) years with \(n\) claims in total, Bayes’ theorem gives a gamma posterior with shape \(\alpha + n\) and rate \(\beta + N\), so the updated mean is</p>
+$$\frac{\alpha + n}{\beta + N} = \frac{N}{N + \beta}\cdot\frac{n}{N} + \frac{\beta}{N + \beta}\cdot\frac{\alpha}{\beta}.$$
+<p>That is a credibility blend with \(Z = N/(N + \beta)\). And here \(\text{EVPV} = E(\lambda) = \alpha/\beta\) and \(\text{VHM} = \operatorname{Var}(\lambda) = \alpha/\beta^2\), so \(K = \text{EVPV}/\text{VHM} = \beta\): exactly Bühlmann’s \(Z\). For example, with \(\alpha = 2\), \(\beta = 20\) (prior mean 0.10) and 3 claims in 5 years: \(Z = 5/25 = 0.20\), and \(0.20 \times 0.60 + 0.80 \times 0.10 = 0.12 + 0.08 = 0.20\), the same as \((2 + 3)/(20 + 5) = 0.20\).</p></div></details>
+
+<h2 id="s3"><span class="sn">12.3</span>Desirable qualities of a complement of credibility</h2>
+<p>Once \(Z\) is known, the next step is to choose the related experience. The complement can matter more than the observed data: if the observations vary around the truth with a standard deviation as large as their mean, they get very little credibility, and most of the rate comes from the complement. (With Bühlmann credibility the complement should in theory be the prior mean, though actuaries also use other related experience with it.) ASOP No. 25 asks for related experience with frequency, severity or other characteristics that can reasonably be expected to be similar to the subject experience; related experience that cannot be adjusted to meet that should not be used.</p>
+<p>Boor (2004) lists six desirable qualities:</p>
+<ol>
+<li><b>Accurate</b>: the rates it produces have as low an error variance as possible around the future expected losses.</li>
+<li><b>Unbiased</b>: it is not routinely higher or lower than the observed experience; the differences average to zero over time. If they do not, the actuary judges whether the bias is material.</li>
+<li><b>Statistically independent</b> of the base statistic: otherwise an error in the base statistic is compounded rather than offset.</li>
+<li><b>Available</b>: the data to compute it can be had in practice.</li>
+<li><b>Easy to compute</b>: simple to perform and to explain, which matters when a regulator must approve it.</li>
+<li><b>Logically related</b> to the base statistic: an explainable link makes it easier to support.</li>
+</ol>
+<p>Accurate and unbiased are different things. An unbiased statistic varies randomly around the next year’s losses over many years but may never be close; an accurate one may be consistently high or low but is always close. Figure 12.5 shows the difference.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 12.5</span><b>Accurate versus unbiased</b><span class="src">Companion</span></div>
+<div data-rfig="accUnb"></div>
+<figcaption>This site’s illustration with fixed simulated data: a pure premium growing about 3% a year, an unbiased complement with independent noise (centred so that its errors average exactly zero) and a steady complement with a constant bias and 1% noise. Errors are measured relative to the following year’s pure premium.</figcaption></figure>
+
+<h2 id="s4"><span class="sn">12.4</span>Complements for first dollar ratemaking</h2>
+<p><b>First dollar</b> products cover losses from the first dollar (or after a small deductible) up to a limit: personal auto, homeowners, workers compensation, professional liability. Their historical losses are of the same size as the expected losses being estimated. <b>Excess</b> products cover only losses above a high attachment point: personal umbrella, large deductible commercial policies, excess reinsurance (Section 12.5). Boor describes six complements for first dollar ratemaking. They are described here for pure premiums; several also work with loss ratios by replacing exposures with earned premium.</p>
+
+<h3 id="larger">1. Loss costs of a larger group that includes the group being rated</h3>
+<p>Use the experience of a larger group that contains the subject: all states in the region for one state; all primary care physicians for pediatricians; all drivers aged 16 to 19 for 16-year-olds; or a longer period for a short one. The text’s data (adapted from Boor) has the subject experience Rate Group A, Class 1, latest year: $50 on 100 exposures.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 12.6</span><b>Choosing a complement from a larger group</b><span class="src">Text’s example</span></div>
+<div data-rfig="largerGroup"></div>
+<figcaption>The text’s Table 12.4 (pure premiums PP, adapted from Boor 2004) and its comments on each candidate. The subject’s share of each complement and the blend with your Z are this site’s additions.</figcaption></figure>
+
+<p><b>Evaluation.</b> More data means lower process variance than the subject’s. But the subject was split out because it was believed to differ from the larger group, so the larger group is probably a biased estimator; an adjustment may reduce the bias. A complement that excludes the subject is likely independent; one that includes it should not be dominated by it (regional data should not be used for a state that is most of the region). The data are usually available and easy to use, and the risks share something, so the link is logical.</p>
+
+<h3 id="related">2. Loss costs of a larger related group</h3>
+<p>Use a separate but similar large group, for example the contents experience of homeowners (owners) forms as a complement for the contents experience of the condominium form. It is generally biased, by an unknown amount in an unknown direction; adjusting the related experience to match the subject’s exposure to loss (how condos differ from owned homes) reduces the bias. It does not contain the subject experience, so it is independent, which may make it better than the first method. The data are available and the calculation is the same as for the base statistic, though bias adjustments may be hard to explain; closely related groups give a logical relationship.</p>
+
+<h3 id="ratechg">3. Rate change from the larger group applied to present rates</h3>
+<p>To avoid the larger group’s bias, borrow only its <b>indicated change</b> and apply it to the subject’s own current loss cost:</p>
+$$C = \text{Current loss cost of subject} \times \frac{\text{Larger group indicated loss cost}}{\text{Larger group current average loss cost}}.$$
+<p>The text’s example: $200 current for the subject; the larger group is indicated at $330 against a current $300.</p>
+$$C = \$200 \times \frac{\$330}{\$300} = \$200 \times 1.10 = \$220.$$
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 12.7</span><b>Borrowing the larger group’s rate change</b><span class="src">Text’s example</span></div>
+<div data-rfig="rateChg"></div>
+<figcaption>The text’s example ($200 × $330 ÷ $300 = $220). The comparison with using the larger group’s loss cost directly is this site’s addition.</figcaption></figure>
+
+<p><b>Evaluation.</b> Even when the subject and the larger group have different cost levels, this complement is largely unbiased, and with fairly small rate changes it is likely to be accurate over the long term. Independence depends on the subject’s size within the larger group. The data are readily available, the calculation is simple, and it is often logical that the larger group’s change indicates the subject’s.</p>
+
+<h3 id="harwayne">4. Harwayne’s method</h3>
+<p>Harwayne’s method is for related experience whose distribution differs so much that it must be adjusted before blending. The classic case: the subject is one state, and the complement uses other states, whose overall cost levels differ (legal environment, population density). If every risk in another state costs 10% more than the same risk in the subject state, that 10% must come out first. The steps, for class 1 of state A in the text’s Table 12.5:</p>
+<p><b>Step 1.</b> State A’s average pure premium, over its own class mix (100 exposures in class 1, 125 in class 2):</p>
+$$L_A = \frac{100 \times 2.50 + 125 \times 4.00}{100 + 125} = \frac{250 + 500}{225} = 3.33.$$
+<p><b>Step 2.</b> The average pure premiums of states B and C, <b>re-weighted to A’s class mix</b>, so that a difference in mix cannot look like a difference in level:</p>
+$$\hat L_B = \frac{100 \times 3.16 + 125 \times 4.62}{225} = \frac{316.0 + 577.5}{225} = 3.97, \qquad \hat L_C = \frac{100 \times 2.78 + 125 \times 4.00}{225} = \frac{278.0 + 500.0}{225} = 3.46.$$
+<p><b>Step 3.</b> Adjustment factors that bring each state to A’s overall level:</p>
+$$F_B = \frac{L_A}{\hat L_B} = \frac{3.33}{3.97} = 0.84, \qquad F_C = \frac{L_A}{\hat L_C} = \frac{3.33}{3.46} = 0.96.$$
+<p><b>Step 4.</b> Adjust the class 1 pure premiums of B and C:</p>
+$$\hat L_{1,B} = 3.16 \times 0.84 = 2.65, \qquad \hat L_{1,C} = 2.78 \times 0.96 = 2.67.$$
+<p><b>Step 5.</b> Combine them, weighting by each state’s class 1 exposures \(X_{1,B} = 190\) and \(X_{1,C} = 180\):</p>
+$$C = \frac{\hat L_{1,B} X_{1,B} + \hat L_{1,C} X_{1,C}}{X_{1,B} + X_{1,C}} = \frac{2.65 \times 190 + 2.67 \times 180}{190 + 180} = \frac{503.5 + 480.6}{370} = 2.66.$$
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 12.8</span><b>Harwayne’s method</b><span class="src">Text’s example</span></div>
+<div data-rfig="harwayne"></div>
+<figcaption>The text’s Table 12.5 and its five steps (each step rounded to two decimals as printed; exact arithmetic gives 2.664). The state cost-level sliders and the unadjusted complement are this site’s additions, to show what the method removes.</figcaption></figure>
+
+<p><b>Evaluation.</b> The complement is unbiased because it adjusts for distributional differences, and multi-state data make it reasonably accurate if there are enough countrywide data. It comes from other states, so it is mostly independent. The data are usually available, but the computations are time-consuming and complicated, which can make the logical relationship harder to explain.</p>
+
+<h3 id="trended">5. Trended present rates</h3>
+<p>When there is no larger group, the current rates can serve as the best available proxy, after two adjustments. First, the insurer may not have implemented what was indicated last time (Chapter 13 discusses why), so the rates are restated to the prior <b>indication</b>. Second, loss costs have moved since (inflation, distributional shifts, safety advances), so the rates are trended, usually with the trend from the latest indication, from the <b>target</b> effective date of the current rates to the target effective date of the new ones. The target date, not the actual date, is used because the prior analysis assumed it, and rates may stay in force for shorter or longer than planned.</p>
+$$C = \text{Present rate} \times \text{Loss trend factor} \times \frac{\text{Prior indicated loss cost}}{\text{Loss cost implemented with last review}}.$$
+<p>The text’s example: a present average rate of $200; 5% annual loss trend; the last review indicated +10% with a target effective date of 1 January 2011, but +6% was implemented, effective 1 February 2011; the next change is proposed for 1 January 2013. The trend period runs from 1 January 2011 to 1 January 2013, two years:</p>
+$$C = \$200 \times 1.05^2 \times \frac{1.10}{1.06} = \$200 \times 1.1025 \times 1.0377 = \$229.$$
+<p>With the loss ratio approach the same idea gives a complement for the indicated rate change factor:</p>
+$$C = \frac{\text{Loss trend factor}}{\text{Premium trend factor}} \times \frac{\text{Prior indicated rate change factor}}{\text{Prior implemented rate change factor}}.$$
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 12.9</span><b>Trended present rates</b><span class="src">Text’s example</span></div>
+<div data-rfig="trendPres"></div>
+<figcaption>The text’s example ($200 × 1.05² × 1.10 ÷ 1.06 = $228.82, which the text shows as $229). The other presets and the actual-date option are this site’s.</figcaption></figure>
+
+<p><b>Evaluation.</b> Accuracy depends on the process variance of the historical loss costs, so it is used mainly with voluminous data. It is unbiased, since purely trended loss costs are unbiased. Independence depends on the data: if the last review used 2007 to 2010 and the subject experience uses 2008 to 2011, the two overlap and are not independent. The data are readily available, the calculation is simple, and it is easy to explain.</p>
+
+<h3 id="competitor">6. Competitors’ rates</h3>
+<p>New or small insurers may find their own data too thin and use competitors’ rates: a competitor with many more exposures has less process error. But manual rates also reflect marketing, judgment and regulation, which add inaccuracy, and competitors’ underwriting and claim practices differ, which creates bias that is hard to measure. They are independent of the insurer’s data. The calculation is simple, but the data can be hard or slow to obtain. A similar competitor’s rates are logically related and generally accepted by regulators, and this is often the only viable choice.</p>
+
+<details class="lay ac"><summary><small>Actuarial context</small>Normalising before blending relativities</summary><div>
+<p>Credibility is applied to many kinds of estimate, as the text’s appendices show: Appendix A blends the indicated rate change with the trended present rates complement; Appendix B blends a statewide ex-catastrophe pure premium with a regional one; Appendix C blends with the countrywide indicated change; and Appendix E blends indicated pure premium relativities with current relativities. When blending relativities, normalise both sets first so each averages 1.00 over the same exposure distribution; otherwise the blend shifts the overall level, which belongs in the overall indication of Chapter 8.</p></div></details>
+
+<h2 id="s5"><span class="sn">12.5</span>Complements for excess ratemaking</h2>
+<p>Excess layers have few, volatile claims, so the complement often matters more than the subject experience. Actuaries therefore predict excess losses from losses <b>below</b> the attachment point. Excess losses can also be slow to develop (liability lines), and inflation in excess layers is usually higher than in total limits losses (Chapter 11’s leveraged trend). Boor gives four methods: increased limits analysis, lower limits analysis, limits analysis and fitted curves. The first three use increased limits factors (ILFs, Chapter 11).</p>
+<p>Notation: \(A\) is the attachment point, \(L\) the excess insurer’s limit, so the layer runs from \(A\) to \(A + L\); \(\text{ILF}_x\) is the increased limits factor for limit \(x\) (Table 12.6: $100K 1.00, $250K 1.75, $500K 2.50, $750K 3.00, $1M 3.40).</p>
+
+<h3 id="ilfm">Increased limits analysis</h3>
+<p>If ground-up losses are available up to the attachment point (not truncated below the layer), let \(L_A\) be the losses capped at \(A\). Capping at \(A\) gives \(\text{ILF}_A\) units of basic losses; the layer adds \(\text{ILF}_{A+L} - \text{ILF}_A\) more:</p>
+$$C = L_A \times \frac{\text{ILF}_{A+L} - \text{ILF}_A}{\text{ILF}_A} = L_A \times \left(\frac{\text{ILF}_{A+L}}{\text{ILF}_A} - 1.0\right).$$
+<p>The text’s example prices $250,000 excess of $500,000 with $2,000,000 of losses capped at $500,000:</p>
+$$C = \$2{,}000{,}000 \times \left(\frac{3.00}{2.50} - 1.0\right) = \$2{,}000{,}000 \times 0.20 = \$400{,}000.$$
+<p><b>Evaluation.</b> If the subject’s size-of-loss distribution differs from the one behind the ILFs (often industry data), the result is biased; even so, it is often the best estimate available. Its error comes from the choice of ILFs (parameter error) rather than process error, so it tends to be independent of the base statistic’s error. It needs ILFs and untruncated ground-up losses. It is more logically related to the losses below the attachment point than to the layer itself, which can be controversial.</p>
+
+<h3 id="lowerl">Lower limits analysis</h3>
+<p>If losses capped at \(A\) are too sparse, use losses capped at a lower limit \(d\), often the basic limit:</p>
+$$C = L_d \times \frac{\text{ILF}_{A+L} - \text{ILF}_A}{\text{ILF}_d}.$$
+<p>The first method is the special case \(d = A\). The text’s example: $1,500,000 of losses capped at $250,000, same layer:</p>
+$$C = \$1{,}500{,}000 \times \frac{3.00 - 2.50}{1.75} = \$1{,}500{,}000 \times 0.2857 = \$428{,}571.$$
+<p><b>Evaluation.</b> It is hard to say whether this is more or less accurate. Differences in size-of-loss distributions are magnified when losses are capped lower, which suggests more bias, but lower-capped losses are more stable. Its error is generally independent of the base statistic’s. Basic limits losses are coded for statistical reporting, and losses capped at the attachment point matter for accounting, but another lower limit may be less available. It is no harder to compute and draws the same criticism: it is more related to lower-limit losses than to the layer.</p>
+
+<h3 id="limits">Limits analysis</h3>
+<p>Primary insurers sell many limits: some policies stop below the attachment point, others extend beyond the layer. Reinsurers often lack the full loss distribution, so they estimate each limit’s losses from premium and an expected loss ratio, and apply an ILF analysis to each limit \(d\) separately:</p>
+$$C = LR \times \sum_{d > A} P_d \times \frac{\text{ILF}_{\min(d,\,A+L)} - \text{ILF}_A}{\text{ILF}_d},$$
+<p>where \(LR\) is the total limits loss ratio and \(P_d\) the total premium of policies with limit \(d\). A policy with limit \(d \le A\) never reaches the layer. A policy with \(A &lt; d \le A + L\) has the share \((\text{ILF}_d - \text{ILF}_A)/\text{ILF}_d\) of its losses in the layer, and one with \(d &gt; A + L\) the share \((\text{ILF}_{A+L} - \text{ILF}_A)/\text{ILF}_d\). In the text’s Table 12.7, at a 60% loss ratio, the $750K policies have \((3.00 - 2.50)/3.00 = 16.7\%\) of their $120,000 of losses in the layer ($20,040), and the $1M policies \((3.00 - 2.50)/3.40 = 14.7\%\) of $45,000 ($6,615): $26,655 in total. The table rounds the shares to 0.1% before multiplying; exact shares give $20,000 + $6,618 = $26,618.</p>
+<p><b>Evaluation.</b> It is biased and inaccurate to the same extent as the two previous methods, and it adds the assumption that the expected loss ratio does not vary by limit. It is more time-consuming but straightforward, and may be the only method a reinsurer can use. It draws the same criticism: it is not based on actual losses in the layer.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 12.10</span><b>Excess complements from increased limits factors</b><span class="src">Text’s example</span></div>
+<div data-rfig="excessC"></div>
+<figcaption>The text’s Tables 12.6 and 12.7 and its two examples ($400,000 and $428,571 for $250K excess of $500K). Other layers, lower limits and the exact-share option are this site’s additions.</figcaption></figure>
+
+<h3 id="fitted">Fitted curves</h3>
+<p>Actual loss data are volatile, especially in the tail. Fitting a curve (a probability distribution with density \(f(x)\)) to the data smooths the volatility and extends it to higher limits. The share of the curve’s total losses that falls in the layer is</p>
+$$\%\ \text{losses in layer } (A, A + L) = \frac{\displaystyle\int_A^{A+L} (x - A)\,f(x)\,dx + L\int_{A+L}^{\infty} f(x)\,dx}{\displaystyle\int_0^{\infty} x\,f(x)\,dx}.$$
+<p>The first integral counts claims that end inside the layer (each contributes \(x - A\)); the second counts claims that go through it (each contributes the full \(L\)); the denominator is the mean claim. Applied to total limits loss costs, the share gives the layer’s expected losses. Equivalently, it is \(\big(E[\min(X, A + L)] - E[\min(X, A)]\big) / E[X]\), the difference of two limited average severities from Chapter 11.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 12.11</span><b>Losses in a layer from a fitted curve</b><span class="src">Companion</span></div>
+<div data-rfig="fitCurve"></div>
+<figcaption>This site’s illustration with a lognormal severity curve: for parameters \(\mu, \sigma\), \(E[\min(X, H)] = e^{\mu + \sigma^2/2}\,\Phi\!\left(\frac{\ln H - \mu - \sigma^2}{\sigma}\right) + H\left[1 - \Phi\!\left(\frac{\ln H - \mu}{\sigma}\right)\right]\), where \(\Phi\) is the standard normal distribution function.</figcaption></figure>
+
+<p><b>Evaluation.</b> If the curve follows the general shape of the data, this complement is less biased and more stable than the other excess methods, and much more accurate when there are few claims in the high layers. But the fit depends heavily on whether large claims are present in the data, so its error is less independent of the base statistic. It is the most complex to compute and may need data that are hard to get; it uses the data most fully and is the most logically related to the layer, but its complexity can make it hard to communicate.</p>
+
+<h2 id="s6"><span class="sn">12.6</span>Credibility when using statistical methods</h2>
+<p>In a multivariate classification analysis with GLMs (Chapter 10), the model’s own diagnostics tell the modeler how far the results can be trusted given the data: standard errors of the parameters, deviance tests (chi-square, F-test) and practical tests such as consistency over time. Other diagnostics check the model’s assumptions (link function, error distribution): deviance residual plots and leverage plots. The modeler uses them in choosing the final structure and rate differentials. Multivariate results are usually <b>not</b> credibility-weighted with traditional one-way estimates. Research on bringing Bayesian ideas into the modelling itself, such as hierarchical models, is beyond the text’s scope; the <a href="../../glm-theory/ch10/">GLM theory book, Chapter 10</a>, shows how a GLMM shrinks thin levels toward the mean much as credibility does.</p>
+
+<h2 id="summary"><span class="sn">12.7</span>Summary</h2>
+<ul>
+<li>Estimate = Z × observed experience + (1 − Z) × related experience. Z lies between 0 and 1, grows with the size of the risk, and grows at a decreasing rate.</li>
+<li>Classical credibility limits random fluctuation: full credibility at \((z_{(p+1)/2}/k)^2\) claims (1,082 for k = 5%, p = 90%), times \(1 + \text{CV}^2\) if claim sizes vary; below that, the square root rule.</li>
+<li>Bühlmann credibility minimises squared error: \(Z = N/(N + K)\) with \(K = \text{EVPV}/\text{VHM}\); it approaches 1 but never reaches it, and gives Z = 0 for identical risks.</li>
+<li>Bayesian analysis updates a prior by Bayes’ theorem with no explicit Z; in special cases it equals Bühlmann.</li>
+<li>A good complement is accurate, unbiased, independent, available, easy to compute and logically related. Accurate and unbiased are not the same.</li>
+<li>First dollar complements: larger group, larger related group, larger group’s rate change applied to present rates, Harwayne’s method, trended present rates, competitors’ rates. Excess complements: increased limits analysis, lower limits analysis, limits analysis, fitted curves.</li>
+<li>Whatever the method, understand and document its simplifying assumptions.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. How many claims, and how many exposures at a 5% frequency, are needed for full credibility with k = 10% and p = 95%?</summary><div>\((1.960 / 0.10)^2 = 19.6^2 = 384.16\), so 384 claims, and \(384 / 0.05 = 7{,}680\) exposures (Table 12.1). Set k = 10% and p = 95% in Figure 12.1.</div></details>
+<details class="ck"><summary>2. In the Bühlmann example, what is the estimate if VHM is 0.25 instead of 0.50?</summary><div>\(K = 2.00 / 0.25 = 8\), \(Z = 21 / (21 + 8) = 0.724\), and the estimate is \(0.724 \times \$200 + 0.276 \times \$225 = \$206.90\). Halving the spread between risks lowers the credibility of the observations. Set VHM to 0.25 in Figure 12.3.</div></details>
+<details class="ck"><summary>3. Price $250K excess of $500K by the lower limits method from $1,000,000 of losses capped at the basic limit of $100K.</summary><div>\(\$1{,}000{,}000 \times (3.00 - 2.50) / 1.00 = \$500{,}000\). Use the “Basic limit as d” preset in Figure 12.10.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch11/"><small>&larr; Previous</small><b>Chapter 11 · Special Classification</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 13 · Other Considerations</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition, May 2016. Casualty Actuarial Society. Chapter 12: the order of ideas, the credibility criteria, the classical and Bühlmann methods and examples, Table 12.1, Charts 12.2 and 12.3, the complements of credibility and their evaluations, Tables 12.4 to 12.7 and the complement examples. <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF at casact.org</a>.</li>
+<li>Actuarial Standards Board, ASOP No. 25, “Credibility Procedures Applicable to Accident and Health, Group Term Life, and Property/Casualty Coverages”, 1996, quoted by the text.</li>
+<li>Boor, J. “The Complement of Credibility”, 2004, the source of the six qualities, the complement methods and the Table 12.4 data, cited by the text.</li>
+<li>Mahler, H. C. and Dean, C. G. “Credibility”, 2001, cited by the text for the general full credibility formulas.</li>
+<li>Figures 12.5 and 12.11, the error curve of Figure 12.3, the derivations in the Under the hood notes (compound Poisson variance, the least squares Z, the Poisson-gamma example) and the Actuarial context note are this site’s own.</li>
+</ul>
+
+</main>
+</body>
+</html>
