@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Appendix B, Homeowners Indication · Ratemaking: a companion to Werner and Modlin | Satish Thuwal</title>
+<meta name="description" content="Appendix B of a companion to Werner and Modlin's Basic Ratemaking: a homeowners pure premium indication with catastrophe loads, amount of insurance years, reinsurance cost and exposure-based expenses, with interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/ratemaking/appb/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../../glm-theory/book.css">
+<link rel="stylesheet" href="../rm.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../../glm-theory/book.js"></script>
+<script defer src="../rm.js"></script>
+<script defer src="../appb/fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">Ratemaking</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="on pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">Ratemaking · Appendix B <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Homeowners Indication</h1>
+<p class="lede">The second worked filing prices homeowners insurance with the pure premium method. It adds three things the auto example did not need: catastrophe losses, handled in two different ways; the cost of reinsurance; and fixed expenses measured per house rather than per premium dollar. Everything ends in one number: an average rate of $850.76 per house-year.</p>
+<p class="bk-credit">Adapted from: <b>Appendix B of <i>Basic Ratemaking</i></b>, Fifth Edition (May 2016), by Geoff Werner and Claudine Modlin, © Casualty Actuarial Society, 2016. All the data and results here are the text’s exhibits (its PP Indication, Non-Modeled Cat, AIY Projection, Reinsurance, Loss Development, Loss Trend, ULAE Ratio and Expense exhibits), used with credit in the tables and in Figures B.1 to B.5. The explanations, the figures and their extra settings are this site’s own. The original does not number its sections; the numbers here are this companion’s. It is free to read at casact.org: <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF of the Fifth Edition</a>.</p>
+
+<p><b>The setting.</b> The same company sells homeowners insurance in State XX. All policies are <b>annual</b>. New rates take effect on <b>1 January 2017</b> and stay in effect for <b>one year</b>. The exposure unit is the <b>house-year</b>: one home insured for one year. The experience is accident years 2011 to 2015, valued at <b>31 March 2016</b>. Appendix A (Auto Indication) explained the shared steps in detail; this appendix explains what is new and points back for the rest.</p>
+
+<h2 id="s1"><span class="sn">B.1</span>The pure premium indication</h2>
+<p>The <b>pure premium method</b> (Chapter 8) builds the rate up from the cost per exposure. It does not need premium at current rate level, which is one reason to choose it. In words: the rate must pay for expected losses and LAE, reinsurance and fixed expenses per exposure, and still leave the variable expense and profit shares of premium.</p>
+$$\text{Indicated rate} = \frac{\text{Pure premium} + \text{Net reinsurance cost per exposure} + \text{Fixed expense per exposure}}{1 - \text{Variable expense provision} - \text{Profit provision}}.$$
+<p><b>Non-catastrophe losses (columns 1 to 7).</b> Homeowners losses are split. <b>Non-catastrophe</b> (non-cat) losses are the ordinary fires, thefts and water damage that happen every year. <b>Catastrophe</b> (cat) losses come from rare events, such as a hurricane, that hit many homes at once; a few years of data cannot say how often they happen, so they are priced separately (Sections B.2 and B.3). For the non-cat part, each accident year’s reported losses and paid ALAE are developed, trended and loaded for ULAE, then divided by the <b>earned exposures</b>:</p>
+$$\text{Projected non-cat pure premium} = \frac{\text{Reported loss and ALAE} \times \text{Development factor} \times \text{Loss trend factor} \times \text{ULAE factor}}{\text{Earned exposures}}.$$
+<p>For 2011: \(\$5{,}161{,}624 \times 1.0000 \times 1.1939 \times 1.012 = \$6{,}236{,}412\), and \(\$6{,}236{,}412 \div 12{,}760 = \$488.75\).</p>
+<div class="tw"><table class="pt"><thead><tr><th>Accident year</th><th>Earned exposures</th><th>Projected loss and LAE</th><th>Pure premium</th></tr></thead><tbody>
+<tr><td>2011</td><td>12,760</td><td>$6,236,412</td><td>$488.75</td></tr>
+<tr><td>2012</td><td>12,766</td><td>$5,717,511</td><td>$447.87</td></tr>
+<tr><td>2013</td><td>12,805</td><td>$4,802,025</td><td>$375.01</td></tr>
+<tr><td>2014</td><td>12,834</td><td>$5,859,265</td><td>$456.54</td></tr>
+<tr><td>2015</td><td>13,411</td><td>$7,727,993</td><td>$576.24</td></tr>
+<tr><td>Total</td><td>64,576</td><td>$30,343,206</td><td>$469.88</td></tr>
+</tbody></table></div>
+<p>The selected non-cat pure premium is the total divided by the total, \(\$30{,}343{,}206 \div 64{,}576 = \$469.88\), an exposure-weighted average of the five years.</p>
+<p><b>Credibility (rows 9 to 13).</b> The state had only 683 claims, against the full credibility standard of 1,082 (classical credibility, as in Appendix A). By the square-root rule,</p>
+$$Z = \min\!\left(\sqrt{\frac{683}{1{,}082}},\; 1\right) = 79.5\%.$$
+<p>The complement is the <b>regional</b> non-cat pure premium, $585.75:</p>
+$$\text{Credibility-weighted pure premium} = Z \times \text{State} + (1 - Z) \times \text{Regional} = 79.5\% \times \$469.88 + 20.5\% \times \$585.75 = \$493.63.$$
+<p><b>Adding the cats (rows 14 to 16).</b> The <b>non-modeled cat</b> pure premium, $29.11, comes from Section B.2. The <b>modeled cat</b> pure premium, $74.57, comes from a hurricane catastrophe model: a computer simulation of many possible hurricane seasons, run on the company’s homes, whose average loss is used as the expected cost. The total pure premium is \(\$493.63 + \$29.11 + \$74.57 = \$597.31\).</p>
+<p><b>The rate (rows 17 to 22).</b> Add the net reinsurance cost of $15.68 (Section B.4) and the fixed expense of $77.83 per exposure (Section B.8). The variable expense provision is 13.8% and the profit and contingency provision 5.0%, so the variable permissible loss ratio is \(100\% - 13.8\% - 5.0\% = 81.2\%\), and</p>
+$$\text{Indicated rate} = \frac{\$597.31 + \$15.68 + \$77.83}{81.2\%} = \frac{\$690.82}{0.812} = \$850.76.$$
+<p>The text selects this rate. It is an <b>average rate per house-year</b>, not a percentage change; dividing it by the current average premium would give the change (Chapter 8).</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig B.1</span><b>The homeowners indication, live</b><span class="src">Text’s example</span></div>
+<div data-rfig="bIndic"></div>
+<figcaption>The text’s PP Indication exhibit, recomputed from its inputs with its rounding (factors to 4 decimals, dollars per exposure to the cent, credibility to 0.1%). The sliders are this site’s; the non-modeled cat load, reinsurance cost, fixed expense and variable expense stay at the text’s values.</figcaption></figure>
+
+<h2 id="s2"><span class="sn">B.2</span>Non-modeled catastrophes</h2>
+<p>Cats that the hurricane model does not cover are priced from the company’s own history, over a long period: here <b>twenty years</b>, 1996 to 2015, because cat years are so uneven that five years could hold none, or one very large one.</p>
+<p>The losses cannot simply be divided by house-years. Over twenty years, inflation makes each claim more expensive, so a ratio of cat losses to house-years would drift upward for reasons that have nothing to do with how often catastrophes happen. Instead the text divides by the <b>amount of insurance years</b> (AIY): the total amount of insurance on all policies in force during the year, in thousands of dollars. Amounts of insurance rise with building costs, so the ratio adjusts itself for inflation.</p>
+$$\text{Cat-to-AIY ratio} = \frac{\text{Cat losses and ALAE}}{\text{AIY in \$000s}},$$
+<p>the cat loss per $1,000 of insurance. For 1996, \(\$4{,}412 \div 1{,}752{,}020 = 0.003\); for 2005, \(\$2{,}668{,}809 \div 2{,}927{,}850 = 0.912\). The simple average of the twenty ratios is 0.110. Then</p>
+$$\text{Provision per \$1{,}000 of AIY} = 0.110 \times 1.012 = 0.111,$$
+$$\text{Non-modeled cat pure premium} = 0.111 \times \$262.21 = \$29.11,$$
+<p>where 1.012 is the ULAE factor (Section B.7) and $262.21 thousand is the projected average amount of insurance per house in the period the rates apply (Section B.3).</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig B.2</span><b>Twenty years of cat losses</b><span class="src">Text’s example</span></div>
+<div data-rfig="bCat"></div>
+<figcaption>The text’s Non-Modeled Cat exhibit. The text averages all 20 years; the other choices of years are this site’s, to show how much the load depends on them. Each step is rounded as in the text (ratios to 3 decimals, the load to the cent).</figcaption></figure>
+
+<h2 id="s3"><span class="sn">B.3</span>Projecting the amount of insurance</h2>
+<p>The cat provision is per $1,000 of insurance, so it must be multiplied by the average amount of insurance per house <b>when the new rates apply</b>. For each year from 2011 to 2015, the text divides AIY by earned exposures: $208.88 thousand per house in 2011, rising to $239.22 thousand in 2015. It fits an <b>exponential curve</b> to these five points (as in Appendix A’s trend fits) and extends it to 2016, 2017 and 2018: $248.97, $257.69 and $266.72 thousand.</p>
+<p>Annual policies written evenly through 2017 are in force from 1 January 2017 to 31 December 2018. The text takes the average of the projected values for 2017 and 2018:</p>
+$$\text{Projected average AIY} = \frac{\$257.69 + \$266.72}{2} = \$262.21 \text{ thousand}.$$
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig B.3</span><b>Projecting the average amount of insurance</b><span class="src">Text’s example</span></div>
+<div data-rfig="bAiy"></div>
+<figcaption>The text’s AIY Projection exhibit. The fit uses the ratios as the text prints them and reproduces its fitted values. The straight-line and flat projections are this site’s comparisons.</figcaption></figure>
+
+<h2 id="s4"><span class="sn">B.4</span>Reinsurance</h2>
+<p>Because one hurricane can damage thousands of the company’s homes at once, the company buys <b>catastrophe reinsurance</b>: another insurer pays part of very large losses in return for a premium. The contract starts on 1 January 2017 and lasts twelve months. Reinsurance is not free on average: the reinsurer expects to pay back less than it charges, and the difference is a cost the rates must cover.</p>
+<div class="tw"><table class="pt"><thead><tr><th>Reinsurance exhibit</th><th>Value</th></tr></thead><tbody>
+<tr><td>Expected recoveries (from the cat model, an average year)</td><td>$458,673</td></tr>
+<tr><td>Cost of reinsurance (expected ceded premium)</td><td>$673,248</td></tr>
+<tr><td>Net cost of reinsurance</td><td>$214,575</td></tr>
+<tr><td>Latest year’s exposures (2015)</td><td>13,411</td></tr>
+<tr><td>Expected exposure growth (company goal)</td><td>1.0% a year</td></tr>
+<tr><td>Projection period (1 July 2015 to 1 July 2017)</td><td>2.0 years</td></tr>
+<tr><td>Projected exposures</td><td>13,681</td></tr>
+<tr class="rm-hl"><td>Net reinsurance cost per exposure</td><td>$15.68</td></tr>
+</tbody></table></div>
+$$\text{Projected exposures} = 13{,}411 \times 1.010^{2.0} = 13{,}681, \qquad \frac{\$214{,}575}{13{,}681} = \$15.68.$$
+<p>The projection period runs from the midpoint of the latest year to the midpoint of the reinsurance contract. The cost is spread over the exposures expected while the contract is in force, because that is when it is paid for.</p>
+
+<h2 id="s5"><span class="sn">B.5</span>Loss development</h2>
+<p>The method is Appendix A’s chain ladder, here on <b>countrywide</b> reported losses and paid ALAE (non-cat). The link ratio averages and selections are:</p>
+<div class="tw"><table class="pt"><thead><tr><th>Average</th><th>15–27</th><th>27–39</th><th>39–51</th><th>51–63</th></tr></thead><tbody>
+<tr><td>All years</td><td>1.0346</td><td>1.0138</td><td>1.0044</td><td>1.0029</td></tr>
+<tr><td>Latest 3</td><td>1.0288</td><td>1.0130</td><td>1.0052</td><td>1.0029</td></tr>
+<tr><td>Latest 4</td><td>1.0305</td><td>1.0156</td><td>1.0044</td><td></td></tr>
+<tr><td>Excluding high and low</td><td>1.0362</td><td>1.0130</td><td>1.0043</td><td>1.0012</td></tr>
+<tr><td>Geometric</td><td>1.0346</td><td>1.0137</td><td>1.0044</td><td>1.0029</td></tr>
+<tr class="rm-hl"><td>Selected</td><td>1.0362</td><td>1.0130</td><td>1.0043</td><td>1.0012</td></tr>
+</tbody></table></div>
+<p>After 63 months the text selects 1.0000: the only later link ratios are 0.9999 and 1.0007 (63 to 75 months) and 1.0000 (for 2009, to the next valuation, which the text labels 85 months). The age-to-ultimate factors are cumulative products, rounded at each step:</p>
+$$1.0012 \times 1.0000 = 1.0012, \quad 1.0043 \times 1.0012 = 1.0055, \quad 1.0130 \times 1.0055 = 1.0186, \quad 1.0362 \times 1.0186 = 1.0555.$$
+<p>Accident years 2015, 2014, 2013, 2012 and 2011 are 15, 27, 39, 51 and 63 months old, so they get 1.0555, 1.0186, 1.0055, 1.0012 and 1.0000. Homeowners property claims are reported and settled quickly, so development is small compared with liability lines.</p>
+
+<h2 id="s6"><span class="sn">B.6</span>Loss trend</h2>
+<p>The method is Appendix A’s two-step trend, except that the text fits the <b>pure premium</b> directly (paid losses and ALAE per exposure, regional, 12 months ending each quarter), not frequency and severity separately. Fits over 24 down to 4 points give 1.0%, 2.1%, 2.4%, 3.4%, 4.8%, 6.0% and 6.8% a year. The text selects <b>2.0%</b> as the current trend and <b>4.0%</b> as the projected trend.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig B.4</span><b>Pure premium trend fits</b><span class="src">Text’s example</span></div>
+<div data-rfig="bFit"></div>
+<figcaption>The text’s Loss Trend exhibit 1 (regional paid pure premium including ALAE). The fits reproduce all seven of the text’s fitted trends.</figcaption></figure>
+
+<p>Step 1 runs from each accident year’s average accident date (1 July) to 1 July 2015 at 2.0%. Step 2 runs at 4.0% from 1 July 2015 to the average accident date of the new policies. Annual policies written evenly during 2017 cover accidents from 1 January 2017 to 31 December 2018, so that date is <b>1 January 2018</b>, 2.5 years on (the auto example’s six-month policies gave 30 September 2017).</p>
+$$\text{Loss trend factor}(2011) = 1.020^{4.00} \times 1.040^{2.5} = 1.0824 \times 1.1030 = 1.1939.$$
+<p>The other years: 1.1705, 1.1476, 1.1251 and 1.1030.</p>
+
+<h2 id="s7"><span class="sn">B.7</span>ULAE ratio</h2>
+<p>As in Appendix A, from three calendar years of countrywide paid amounts: paid ULAE of $1,140,700 against paid losses and ALAE of $96,572,178, 1.2% (the yearly ratios are 1.1%, 0.8% and 1.6%). The ULAE factor is 1.012. It is applied to non-cat losses (Section B.1) and to the non-modeled cat provision (Section B.2).</p>
+
+<h2 id="s8"><span class="sn">B.8</span>Expenses</h2>
+<p>Here the text uses the <b>exposure-based projection method</b> (Chapter 7): <b>fixed</b> expenses are measured <b>per exposure</b>, since they do not depend on the size of the premium, and <b>variable</b> expenses as a <b>ratio to premium</b>. Each category is split with a selected fixed share; fixed amounts are divided by exposures (earned or written, state or countrywide, as for premium in Appendix A) and variable amounts by premium.</p>
+<div class="tw"><table class="pt"><thead><tr><th>Category</th><th>Fixed share</th><th>Fixed per exposure 2013 / 2014 / 2015</th><th>Variable ratio, selected</th></tr></thead><tbody>
+<tr><td>General (countrywide, earned)</td><td>75%</td><td>$29.51 / $30.04 / $31.44</td><td>1.1%</td></tr>
+<tr><td>Other acquisition (countrywide, written)</td><td>75%</td><td>$34.22 / $35.28 / $37.45</td><td>1.3%</td></tr>
+<tr><td>Taxes, licenses and fees (state, written)</td><td>25%</td><td>$3.92 / $3.91 / $3.90</td><td>1.3%</td></tr>
+<tr><td>Commission and brokerage (state, written)</td><td>0%</td><td>$0.00 / $0.00 / $0.00</td><td>10.1%</td></tr>
+<tr class="rm-hl"><td>Total</td><td></td><td>$67.65 / $69.23 / $72.79</td><td>13.8%</td></tr>
+</tbody></table></div>
+<p>For example, 2015 general expenses were $2,432,343; 75% of that, $1,824,257, divided by 58,027 countrywide earned exposures is $31.44. The selected variable ratios are the latest year’s, to respond to trends.</p>
+<p><b>Trending the fixed expense.</b> Fixed expenses per house grow with wages and prices. The text weights two published indices by the share of expenses that are salaries (50%, from the company’s Insurance Expense Exhibit):</p>
+$$\text{Expense trend} = 4.8\% \times 50\% + 1.9\% \times (100\% - 50\%) = 3.35\% \approx 3.4\%,$$
+<p>where 4.8% is the annual change over two years in the <b>Employment Cost Index</b> for finance, insurance and real estate (excluding sales), and 1.9% in the <b>Consumer Price Index</b>. Each calendar year is trended from its average written date (1 July) to that of the 2017 policies (1 July 2017), 4, 3 and 2 years:</p>
+$$\$72.79 \times 1.034^{2.00} = \$72.79 \times 1.0692 = \$77.83.$$
+<p>The projections are $77.33, $76.53 and $77.83; the text selects the latest year’s, <b>$77.83</b>.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig B.5</span><b>Projecting fixed expense per exposure</b><span class="src">Text’s example</span></div>
+<div data-rfig="bExp"></div>
+<figcaption>The text’s Expense exhibits 1 and 2. The trend is rounded to 0.1% and factors to 4 decimals, as in the text. The effect on the indicated rate holds every other input at the text’s value.</figcaption></figure>
+
+<details class="lay ac"><summary><small>Actuarial context</small>What a reviewer would check</summary><div>
+<p><b>Cats.</b> Cat losses are removed from the experience period and replaced by long-term loads; otherwise a quiet five years would make rates too low and a stormy one too high. The modeled and non-modeled loads must not overlap: losses the hurricane model covers must be left out of the twenty-year history.</p>
+<p><b>Reinsurance and cats together.</b> The modeled cat pure premium is the expected gross loss, before any recovery. The rate adds only the <b>net</b> cost of reinsurance (premium ceded less expected recoveries), so the expected recoveries are not counted twice.</p>
+<p><b>The complement.</b> A regional pure premium is a natural complement for a state with too few claims, but it should be adjusted for any known differences (for example, the region’s mix of construction or amounts of insurance) and trended to the same period (Chapter 12).</p>
+<p><b>Countrywide development.</b> Using countrywide triangles gives more stable link ratios than one state’s data, at the cost of assuming the state develops like the countrywide book.</p></div></details>
+
+<h2 id="summary"><span class="sn">B.9</span>Summary</h2>
+<ul>
+<li>The pure premium method builds an average rate: (pure premium + net reinsurance cost + fixed expense per exposure) ÷ (1 − variable expense − profit) = $690.82 ÷ 0.812 = $850.76 per house-year.</li>
+<li>Non-cat losses give $469.88 per exposure; with 683 claims the credibility is 79.5% and the regional $585.75 fills the rest: $493.63.</li>
+<li>Cats are priced from long-term views: a hurricane model ($74.57) and twenty years of other cat losses per $1,000 of insurance (0.111 × $262.21 = $29.11). Dividing by amount of insurance removes inflation from the twenty-year average.</li>
+<li>Reinsurance adds its net cost, $214,575 over 13,681 projected exposures, $15.68.</li>
+<li>Fixed expenses are trended per exposure at 3.4% (wages and prices) to $77.83; variable expenses are 13.8% of premium.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. Why divide cat losses by the amount of insurance rather than by house-years?</summary><div>Over twenty years, inflation raises the cost of rebuilding a home, so the same storm costs more later. Amounts of insurance rise with those costs too, so cat losses per $1,000 of insurance stay comparable across years, while losses per house-year would drift up. See Figure B.2.</div></details>
+<details class="ck"><summary>2. What would the non-cat pure premium be with full credibility, and the rate?</summary><div>With 1,082 claims or more, \(Z = 100\%\) and the state’s $469.88 is used alone. The total pure premium falls to \(\$469.88 + \$29.11 + \$74.57 = \$573.56\) and the rate to \((\$573.56 + \$15.68 + \$77.83) \div 0.812 = \$821.51\). Pick “Fully credible” in Figure B.1.</div></details>
+<details class="ck"><summary>3. Why is the projected loss trend period 2.5 years here but 2.25 years in the auto example?</summary><div>Both start at 1 July 2015. Annual policies written during 2017 cover accidents through 31 December 2018, an average accident date of 1 January 2018; six-month auto policies cover accidents only through 30 June 2018, an average of 30 September 2017.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../appa/"><small>&larr; Previous</small><b>Appendix A · Auto Indication</b></a><span class="r"><small>Next · coming soon</small><b>Appendix C · Medical Malpractice Indication</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition, May 2016. Casualty Actuarial Society. Appendix B: all exhibits, data and selections. <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF at casact.org</a>.</li>
+<li>The figures’ extra settings, the Actuarial context notes and the check questions are this site’s own.</li>
+</ul>
+
+</main>
+</body>
+</html>
