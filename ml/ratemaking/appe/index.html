@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Appendix E, Univariate Classification Example · Ratemaking: a companion to Werner and Modlin | Satish Thuwal</title>
+<meta name="description" content="Appendix E of a companion to Werner and Modlin's Basic Ratemaking: class relativities for six classes by the pure premium and loss ratio approaches, with credibility and a base rate offset, as interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/ratemaking/appe/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../../glm-theory/book.css">
+<link rel="stylesheet" href="../rm.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../../glm-theory/book.js"></script>
+<script defer src="../rm.js"></script>
+<script defer src="../appe/fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">Ratemaking</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="on pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">Ratemaking · Appendix E <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Univariate Classification Example</h1>
+<p class="lede">The indications in Appendices A to D set the overall rate level. This appendix sets how rates differ <b>between</b> classes. It works one rating variable, six classes, through the two traditional one-way methods of Chapter 9: the pure premium approach and the loss ratio approach, each with credibility and a base rate offset.</p>
+<p class="bk-credit">Adapted from: <b>Appendix E of <i>Basic Ratemaking</i></b>, Fifth Edition (May 2016), by Geoff Werner and Claudine Modlin, © Casualty Actuarial Society, 2016. All the data and results here are the text’s two exhibits (Pure Premium and Loss Ratio), used with credit in the tables and in Figures E.1 and E.2. The explanations, the figures and their extra settings are this site’s own. The original does not number its sections; the numbers here are this companion’s. It is free to read at casact.org: <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF of the Fifth Edition</a>.</p>
+
+<p><b>The setting.</b> An auto insurer has six classes, J, K, L, M, N and P, with <b>J as the base class</b> (relativity 1.00). The data cover several years. Development and trend are assumed to affect all classes alike, so they cancel out of the relativities and are left out. Both approaches use the same losses: $3,915,854 of reported loss and ALAE.</p>
+<div class="tw"><table class="pt"><thead><tr><th>Class</th><th>Earned exposures</th><th>Premium at current rate level</th><th>Reported loss and ALAE</th><th>Claims</th><th>Current relativity</th></tr></thead><tbody>
+<tr><td>J</td><td>16,520</td><td>$1,114,932</td><td>$878,200</td><td>826</td><td>1.00</td></tr>
+<tr><td>K</td><td>11,328</td><td>$917,284</td><td>$740,940</td><td>652</td><td>1.15</td></tr>
+<tr><td>L</td><td>1,266</td><td>$166,314</td><td>$136,830</td><td>124</td><td>1.95</td></tr>
+<tr><td>M</td><td>12,836</td><td>$1,162,236</td><td>$888,582</td><td>866</td><td>1.35</td></tr>
+<tr><td>N</td><td>4,200</td><td>$1,056,318</td><td>$753,156</td><td>736</td><td>3.50</td></tr>
+<tr><td>P</td><td>11,538</td><td>$666,978</td><td>$518,146</td><td>490</td><td>0.85</td></tr>
+<tr><td>Total</td><td>57,688</td><td>$5,084,062</td><td>$3,915,854</td><td>3,694</td><td></td></tr>
+</tbody></table></div>
+
+<h2 id="s1"><span class="sn">E.1</span>Pure premium approach</h2>
+<p><b>Indicated relativities.</b> Each class’s <b>pure premium</b> is its loss and ALAE per earned exposure; dividing by the all-class pure premium gives its <b>indicated relativity</b> to the average:</p>
+$$\text{Indicated relativity}(K) = \frac{\$740{,}940 \div 11{,}328}{\$3{,}915{,}854 \div 57{,}688} = \frac{\$65.41}{\$67.88} = 0.9636.$$
+<p><b>Comparing like with like.</b> The current relativities are relative to class J, not to the average. To compare them with the indications, they are <b>normalized</b>: divided by their exposure-weighted average, 1.2802 (the text notes that premium at base class rates would be a better weight, with exposures as a stand-in). Class K’s current 1.15 becomes \(1.15 \div 1.2802 = 0.8983\).</p>
+<p><b>Credibility.</b> Full credibility takes 11,050 exposures: the standard of 663 claims (a 99% chance of being within 10% of the true value, assuming every claim costs the same, since \((2.576 / 0.10)^2 = 663\)) divided by an expected frequency of 6%. By the square-root rule, class L gets \(\sqrt{1{,}266 / 11{,}050} = 0.34\) and class N \(\sqrt{4{,}200 / 11{,}050} = 0.62\); the other four are fully credible. The complement is the class’s normalized current relativity. (The all-class average, 1.0000, is another common complement, but the classes differ too much for it here.)</p>
+$$\text{Credibility-weighted relativity}(L) = 0.34 \times 1.5922 + 0.66 \times 1.5232 = 1.5467.$$
+<p><b>Back to the base class and select.</b> Each is divided by class J’s value, 0.7831, so J is 1.0000 again: L becomes \(1.5467 \div 0.7831 = 1.9751\), and the text selects 1.98 (two decimals). The selections are 1.00, 1.23, 1.98, 1.30, 3.42 and 0.84.</p>
+<p><b>The base rate offset.</b> The exposure-weighted average relativity falls from 1.2802 to 1.2776. If nothing else changed, total premium would change by \(1.2776 \div 1.2802 - 1 = -0.2\%\). To keep the change <b>revenue neutral</b>, the base rate is multiplied by \(1 \div (1 - 0.2\%)\), and every class’s change becomes</p>
+$$\text{Change with offset} = \frac{1 + \text{Relativity change}}{1 + \text{Average change}} - 1, \qquad \text{for K: } \frac{1.23 / 1.15}{0.998} - 1 = +7.2\%.$$
+<p>Class J’s relativity does not move, but its premium rises 0.2% through the base rate.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig E.1</span><b>Pure premium approach</b><span class="src">Text’s example</span></div>
+<div data-rfig="ePP"></div>
+<figcaption>The text’s Pure Premium exhibit, with its rounding (relativities to 4 decimals, credibility to 2, selections to 2). Highlighted rows are partly credible. The credibility slider and the all-class complement are this site’s.</figcaption></figure>
+
+<h2 id="s2"><span class="sn">E.2</span>Loss ratio approach</h2>
+<p>The loss ratio approach compares each class’s losses with the premium it pays now. A class with a higher loss ratio than average is undercharged <b>relative to the other classes</b>, and its relativity should rise in proportion.</p>
+<p><b>Premium at current rate level.</b> The premium must be restated at today’s rates <b>class by class</b>. If past rate changes differed by class, an overall parallelogram adjustment (Chapter 5) would leave each class at the wrong level.</p>
+<p><b>Indicated change.</b> With loss ratios rounded to 0.1% as in the text:</p>
+$$\text{Indicated change} = \frac{\text{Class loss ratio}}{\text{All-class loss ratio}} - 1, \qquad \text{for K: } \frac{80.8\%}{77.0\%} - 1 = +4.9\%.$$
+<p><b>Credibility.</b> Here credibility is measured in claims, against the standard of 663 claims: class K gets \(\sqrt{652 / 663} = 0.99\), L 0.43 and P 0.86. The complement is <b>no change</b> (0%): \(0.43 \times 6.9\% = 3.0\%\) for L.</p>
+<p><b>New relativities.</b> Each current relativity is moved by its credibility-weighted change, \((1 + 3.0\%) \times 1.95 = 2.0085\) for L, then all are divided by class J’s new value (1.0230) to put J back at 1.0000. The selections are 1.00, 1.18, 1.96, 1.31, 3.17 and 0.84.</p>
+<p><b>The offset.</b> The premium-weighted average of the relativity changes is −2.3%, so the base rate is multiplied by \(1 \div (1 - 2.3\%)\). Class N falls 7.3%; class K rises 5.0%; class J rises 2.4%.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig E.2</span><b>Loss ratio approach</b><span class="src">Text’s example</span></div>
+<div data-rfig="eLR"></div>
+<figcaption>The text’s Loss Ratio exhibit, with its rounding (loss ratios and changes to 0.1%, credibility to 2 decimals, relativities to 4, selections to 2). Highlighted rows are partly credible. The credibility slider is this site’s.</figcaption></figure>
+
+<details class="lay ac"><summary><small>Actuarial context</small>Why the two approaches disagree</summary><div>
+<p>The two exhibits select different relativities from the same losses: class K 1.23 against 1.18, class N 3.42 against 3.17. Three things differ. The credibility is measured differently (exposures at an assumed 6% frequency against actual claim counts). The complements differ (normalized current relativity against no change), although both say “keep what we have” when data are thin. And the loss ratio approach uses each class’s <b>actual premium</b>, which also reflects the class’s mix of other rating variables; the pure premium approach assumes every class has the same mix (Chapter 9). Neither one-way method removes the distortion when classes are correlated with other variables; that is the reason for the multivariate methods of Chapter 10 and Appendix F.</p></div></details>
+
+<h2 id="summary"><span class="sn">E.3</span>Summary</h2>
+<ul>
+<li>Pure premium approach: indicated relativity = class pure premium ÷ all-class pure premium; compare it with the current relativities normalized to an average of 1.</li>
+<li>Loss ratio approach: indicated change = class loss ratio ÷ all-class loss ratio − 1, applied to the current relativity; premium must be at current rate level class by class.</li>
+<li>Thin classes are credibility-weighted with a complement (normalized current relativity, or no change), then everything is rebased to the base class and rounded.</li>
+<li>The base rate is offset by the average relativity change (−0.2% and −2.3% here), so the class changes are revenue neutral.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. Why must the current relativities be normalized in the pure premium approach?</summary><div>The indicated relativities are relative to the all-class average (they average 1.0000), while the current ones are relative to class J. Dividing the current ones by their average, 1.2802, puts both on the same footing, so their difference is a real change and not a change of base.</div></details>
+<details class="ck"><summary>2. Class J’s relativity stays 1.00 in both exhibits. Why does its premium change?</summary><div>The base rate is offset to keep total premium unchanged: by \(1 \div 0.998\) (+0.2%) in the pure premium exhibit and by \(1 \div 0.977\) (+2.4%) in the loss ratio exhibit. Every class, the base included, pays the new base rate.</div></details>
+<details class="ck"><summary>3. What does class N’s selection become if every class is fully credible in the pure premium approach?</summary><div>Its indicated relativity, 2.6417, divided by class J’s 0.7831, is 3.3734, so 3.37 instead of 3.42. Pick “Every class fully credible” in Figure E.1.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../appd/"><small>&larr; Previous</small><b>Appendix D · Workers Compensation Indication</b></a><span class="r"><small>Next · coming soon</small><b>Appendix F · Multivariate Classification Example</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition, May 2016. Casualty Actuarial Society. Appendix E: both exhibits, data and selections. <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF at casact.org</a>.</li>
+<li>The figures’ extra settings, the Actuarial context note and the check questions are this site’s own.</li>
+</ul>
+
+</main>
+</body>
+</html>
