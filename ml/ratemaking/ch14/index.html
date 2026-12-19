@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 14, Implementation · Ratemaking: a companion to Werner and Modlin | Satish Thuwal</title>
+<meta name="description" content="Chapter 14 of a companion to Werner and Modlin's Basic Ratemaking: non-pricing solutions, the expense fee, base rates by extension of exposures and by approximation, capping, transition rules and new products, with 9 interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/ratemaking/ch14/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../../glm-theory/book.css">
+<link rel="stylesheet" href="../rm.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../../glm-theory/book.js"></script>
+<script defer src="../rm.js"></script>
+<script defer src="../ch14/fig.js"></script>
+<script defer src="../ch14/fig2.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">Ratemaking</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="on pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">Ratemaking · Chapter 14 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Implementation</h1>
+<p class="lede">The earlier chapters measured whether current rates are adequate and how they should vary between risks. This chapter turns those results into a rating manual that can be used: what to do when the equation does not balance, how to set the expense fee and the base rate, how to soften large changes, and how to price a product with no data of its own.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 14 of <i>Basic Ratemaking</i></b>, Fifth Edition (May 2016), by Geoff Werner and Claudine Modlin, © Casualty Actuarial Society, 2016. The order of ideas follows the original, and its examples (the simple example, Tables 14.1 to 14.13, the flat premium example, the transition rule example and the new product adjustments) are used, with credit, in Figures 14.1 to 14.5, 14.7 and 14.9; the wording and the figures are this site’s own. The original does not number its sections; the numbers here are this companion’s. It is free to read at casact.org: <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF of the Fifth Edition</a>.</p>
+
+<h2 id="s1"><span class="sn">14.1</span>An example imbalance</h2>
+<p>The <b>fundamental insurance equation</b> says that, for a given set of rates, premium should pay for everything it has to cover:</p>
+$$\text{Premium} = \text{Losses} + \text{LAE} + \text{UW expenses} + \text{UW profit}.$$
+<p>Chapters 4 to 8 projected each part for the future policy period. This chapter asks what to do when the projected premium at current rates does not match the sum of the costs and the target profit. It uses the <b>simple example</b> from earlier chapters:</p>
+<ul>
+<li>Expected loss and loss adjustment expense (LAE) per exposure: \(L + E_L = \$180\).</li>
+<li>Fixed expense per exposure written: \(E_F = \$20\).</li>
+<li>Variable expense (such as premium tax), a share of each premium dollar: \(V = 15\%\).</li>
+<li>Target underwriting profit, a share of premium: \(Q_T = 5\%\).</li>
+</ul>
+<p>The indicated average premium per exposure is the cost in dollars divided by the share of premium left after variable expense and profit (Chapter 7):</p>
+$$\bar P_I = \frac{(L + E_L) + E_F}{1 - V - Q_T} = \frac{\$180 + \$20}{1 - 0.15 - 0.05} = \frac{\$200}{0.80} = \$250.$$
+<p>If current rates give an average premium of only $235, the equation is out of balance. The company can lower its costs (non-pricing solutions), raise its rates, or both.</p>
+
+<h2 id="s2"><span class="sn">14.2</span>Non-pricing solutions</h2>
+<p><b>Cut expenses.</b> The company may reduce the marketing budget or staffing. At a premium of $235, the equation balances if the fixed expense falls from $20 to $8,</p>
+$$\$235 \times (1 - 0.15 - 0.05) - \$180 = \$188 - \$180 = \$8,$$
+<p>or if the variable expense falls from 15% to 10%:</p>
+$$1 - 0.05 - \frac{\$180 + \$20}{\$235} = 1 - 0.05 - 0.851 = 0.099 \approx 10\%.$$
+<p>(The exact answer is 9.9%; the text rounds it to 10%.) If the actuary projects such a reduction, the indication should be redone with the new expenses.</p>
+<p><b>Cut expected losses.</b> There are several ways:</p>
+<ul>
+<li><b>Change the mix of insureds</b>: tighten underwriting rules, or non-renew policies whose premium is far below their expected cost. Both losses and premium change; the action helps if losses fall by more than premium. The actuary then redoes both projections.</li>
+<li><b>Reduce the coverage</b>, a <b>coverage level change</b>: for example, a homeowners policy that excludes mold losses. If covered losses go down and rates do not, it works like a rate increase. In the simple example, expected loss and LAE must fall from $180 to \(\$188 - \$20 = \$168\).</li>
+<li><b>Better loss control</b>: for example, a workers compensation insurer may lower average severity with proactive medical management and return-to-work programmes for disability claims likely to grow.</li>
+</ul>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 14.1</span><b>An imbalance and the non-pricing ways back to balance</b><span class="src">Text’s example</span></div>
+<div data-rfig="imbalance"></div>
+<figcaption>The text’s simple example: \(L + E_L = \$180\), \(E_F = \$20\), \(V = 15\%\), \(Q_T = 5\%\) and a current average premium of $235. Each fix solves the profit equation at the current premium for one cost, holding the others fixed.</figcaption></figure>
+
+<h2 id="s3"><span class="sn">14.3</span>Pricing solutions</h2>
+<p>The usual response is to change the rates, or to accept a profit below target until rates can be changed. Chapter 13 gave reasons a company may not charge the indicated $250. If $235 is the most it can charge for now, it in effect accepts an underwriting profit of</p>
+$$\frac{\$235 - \$180 - \$20 - 0.15 \times \$235}{\$235} = \frac{\$235 - \$180 - \$20 - \$35.25}{\$235} = \frac{-\$0.25}{\$235} = -0.1\%.$$
+<p>Because hitting the target matters, most companies change the rates to reach the balance, or at least get closer. The rest of the chapter shows how, first for an existing product and then for a new one.</p>
+
+<h2 id="s4"><span class="sn">14.4</span>New rates for an existing product</h2>
+<p>To produce the final rates for an existing product, the company must:</p>
+<ol>
+<li>select an overall average premium target for the future policy period (Chapter 8);</li>
+<li>finalise the structure of the rating algorithm;</li>
+<li>select the final rate differentials for each rating variable (Chapters 9 to 11, adjusted for the reasons of Chapter 13);</li>
+<li>calculate the fixed expense fee and any other dollar additives;</li>
+<li>derive the base rate that achieves the overall target.</li>
+</ol>
+<p>This section works through steps 4 and 5.</p>
+
+<h3 id="algo">The example rating algorithm</h3>
+<p>A <b>rating algorithm</b> (Chapter 2) says exactly how to combine the base rate, the rate differentials, the fees and any other additive premium into the premium for one risk. The part of the premium that depends on the risk’s characteristics (the base rate times the differentials) is called <b>variable premium</b>. The part that comes from expense fees and other dollar additives is called <b>flat</b> or <b>additive premium</b>.</p>
+<p>The example has a base rate \(B\), two multiplicative rating variables \(R1\) and \(R2\), two discounts \(D1\) and \(D2\) that are added together, subtracted from 1 and then multiplied in, and an additive fee \(A\) per exposure. With \(X\) for exposures, subscript \(P\) for “proposed”, and \(i, j, k, m\) for the levels of \(R1, R2, D1, D2\), the proposed premium for the risks in one cell is</p>
+$$P_{P,ijkm} = \big[\, B_P \times R1_{P,i} \times R2_{P,j} \times (1 - D1_{P,k} - D2_{P,m}) + A_P \,\big] \times X_{ijkm}.$$
+<p>For some lines, such as homeowners, \(X_{ijkm}\) can simply be 1 per policy. Real rating algorithms vary a lot by company and product (how much is multiplicative and how much additive), so the formulas below must be adapted to the algorithm being priced. The company relied on this information to select the proposed differentials (the text’s Table 14.1):</p>
+<div class="tw"><table class="pt"><thead><tr><th>Variable and level</th><th>Current</th><th>Indicated</th><th>Competitor</th><th>Proposed</th></tr></thead><tbody>
+<tr><td>R1, level 1</td><td>0.8000</td><td>0.9000</td><td>0.9200</td><td>0.9000</td></tr>
+<tr><td>R1, level 2 (base)</td><td>1.0000</td><td>1.0000</td><td>1.0000</td><td>1.0000</td></tr>
+<tr><td>R1, level 3</td><td>1.2000</td><td>1.2500</td><td>1.2500</td><td>1.2500</td></tr>
+<tr><td>R2, level A (base)</td><td>1.0000</td><td>1.0000</td><td>1.0000</td><td>1.0000</td></tr>
+<tr><td>R2, level B</td><td>1.0500</td><td>0.9000</td><td>0.9500</td><td>0.9500</td></tr>
+<tr><td>R2, level C</td><td>1.2000</td><td>1.3000</td><td>1.3500</td><td>1.3000</td></tr>
+<tr><td>D1 discount, Y (N gets 0%)</td><td>5.0%</td><td>4.0%</td><td>5.0%</td><td>5.0%</td></tr>
+<tr><td>D2 discount, Y (N gets 0%)</td><td>10.0%</td><td>2.5%</td><td>7.5%</td><td>5.0%</td></tr>
+</tbody></table></div>
+
+<h3 id="fee">The fixed expense fee</h3>
+<p>If fixed expenses are charged through a fee per exposure, the fee is based on the average fixed expense per exposure. But the company pays variable expenses and expects its target profit on <b>all</b> premium, the fee included. So the fee is grossed up exactly as losses are in the indication, by dividing by the <b>variable permissible loss ratio</b> \(1 - V - Q_T\):</p>
+$$A_P = \frac{E_F}{1 - V - Q_T} = \frac{\$20}{1 - 0.15 - 0.05} = \frac{\$20}{0.80} = \$25.$$
+<p>The $25 fee holds the $20 of fixed expense and $5 for the variable expense and profit on those $20 (the text’s Table 14.2). Three practical points:</p>
+<ul>
+<li>If the fee is charged <b>per policy</b> instead of per exposure, divide it by the average number of exposures per policy before it is combined with per-exposure variable premium in the formulas below: both must be on the same basis.</li>
+<li>The \(V\) used for the fee may differ from the one in the indication: some companies, for example, pay no agent commission on the fee.</li>
+<li>With the premium-based expense method of Chapter 7, fixed expense comes as a ratio. Multiply it by the projected average premium first: \(8\% \times \$250 = \$20\), then \(\$20 / 0.80 = \$25\) (Table 14.3).</li>
+</ul>
+<p>Other additive premium, such as homeowners endorsements priced separately and added to the policy’s variable premium, is grossed up in the same way.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 14.2</span><b>Building the expense fee</b><span class="src">Text’s example</span></div>
+<div data-rfig="expFee"></div>
+<figcaption>Tables 14.2 and 14.3 of the text. The commission split and the “no commission on the fee” option are this site’s illustration of the text’s remark that some companies do not apply commission to the flat fee.</figcaption></figure>
+
+<h3 id="nochange">The base rate when the differentials do not change</h3>
+<p>Once the target, the differentials and the fee are chosen, the base rate is what remains: it is set so that the proposed average premium hits the target. Whether the pure premium method gave a target average premium or the loss ratio method gave a target change, the goal is the same.</p>
+<p>With only variable premium and no change in differentials, the base rate moves in proportion to the average premium (subscript \(C\) for “current”):</p>
+$$B_P = B_C \times \frac{\bar P_P}{\bar P_C}.$$
+<p>With flat premium, only the variable part moves with the base rate:</p>
+$$B_P = B_C \times \frac{\bar P_P - A_P}{\bar P_C - A_C}.$$
+<p>The text’s example: a 5.0% overall increase is targeted, flat premium is 10% of the current average premium, and the flat premium does not change. Per $100 of current premium, the variable part must grow from $90 to \(\$105 - \$10 = \$95\), so</p>
+$$\frac{B_P}{B_C} = \frac{\$95}{\$90} = 1.0556, \qquad \text{and as a check} \quad 90\% \times 5.56\% + 10\% \times 0.0\% = 5.0\%.$$
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 14.3</span><b>Flat premium and the base rate change</b><span class="src">Text’s example</span></div>
+<div data-rfig="flatBase"></div>
+<figcaption>The text’s example: a 5.0% target with 10% flat premium that does not change needs a 5.56% base rate change. The other settings are this site’s.</figcaption></figure>
+
+<h3 id="ext">The base rate when differentials change: extension of exposures</h3>
+<p>When the differentials change, the average differential changes too, and the base rate must absorb that. The text gives three ways: <b>extension of exposures</b> (the most direct and accurate, but it needs detailed data), and two approximations for when that is not practical.</p>
+<p>Extension of exposures (Chapter 5 used it to rerate premium at current rate level) rerates every policy, or every distinct combination of rating levels, with the proposed differentials, the proposed fee and a placeholder base rate called the <b>seed</b>, \(B_S\). The seed is only a means to an end; in practice it is often the current base rate, or the current base rate times the selected overall change. The proposed premium of a cell at the seed is</p>
+$$P_{S,ijkm} = \big[\, B_S \times R1_{P,i} \times R2_{P,j} \times (1 - D1_{P,k} - D2_{P,m}) + A_P \,\big] \times X_{ijkm}.$$
+<p>Add these over all cells of a distribution (normally the latest in-force business) and divide by total exposures \(X\):</p>
+$$\bar P_S = \frac{\sum_i \sum_j \sum_k \sum_m \big[\, B_S \times R1_{P,i} \times R2_{P,j} \times (1 - D1_{P,k} - D2_{P,m}) + A_P \,\big] \times X_{ijkm}}{X}.$$
+<p>\(B_S\) and \(A_P\) are the same in every cell, so they come out of the sum:</p>
+$$\bar P_S = B_S \times \frac{\sum_i \sum_j \sum_k \sum_m R1_{P,i} \times R2_{P,j} \times (1 - D1_{P,k} - D2_{P,m}) \times X_{ijkm}}{X} + A_P.$$
+<p>For lines priced by coverage or by individual exposure, this is done at that level: in personal auto, for example, the base rate applies to each car and coverage. The text’s Table 14.4 has 36 cells and 869,500 exposures. Its first cell, 10,000 exposures at levels 1, A, Y, Y, rerates to</p>
+$$10{,}000 \times (\$215 \times 0.90 \times 1.00 \times (1 - 0.05 - 0.05) + \$25) = 10{,}000 \times (\$174.15 + \$25) = \$1{,}991{,}500.$$
+<p>All 36 cells add up to $214,616,746.63, so \(\bar P_S = \$214{,}616{,}746.63 / 869{,}500 = \$246.83\), below the $250 target. The base rate could be found by trial and error. But the formula for \(\bar P_P\) is the same as the one for \(\bar P_S\) with \(B_P\) in place of \(B_S\). Subtract \(A_P\) from both and divide one by the other: the sum cancels, leaving</p>
+$$\frac{\bar P_P - A_P}{\bar P_S - A_P} = \frac{B_P}{B_S}, \qquad\text{so}\qquad B_P = B_S \times \frac{\bar P_P - A_P}{\bar P_S - A_P}.$$
+<p>With no fee this is simply \(B_P = B_S \times \bar P_P / \bar P_S\). In the example (Table 14.5):</p>
+$$B_P = \$215 \times \frac{\$250 - \$25}{\$246.83 - \$25} = \$215 \times \frac{\$225}{\$221.83} = \$218.07.$$
+<p>With the loss ratio method the target is a change \(\Delta\) in average premium, so first \(\bar P_P = (1 + \Delta) \times \bar P_C\). The text takes \(\bar P_C = \$242.13\) and \(\Delta = 3.25\%\), which gives \(1.0325 \times \$242.13 = \$250.00\) and the same $218.07 (Table 14.6). (The $242.13 is what current rates, a $210 base rate and the $25 fee give on this distribution.)</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 14.4</span><b>Extension of exposures with a seed base rate</b><span class="src">Text’s example</span></div>
+<div data-rfig="extExp"></div>
+<figcaption>The text’s Tables 14.4 and 14.5. The text multiplies each cell’s differentials and rounds the product to 4 decimals before rerating (for example \(1.25 \times 0.95 \times 0.90 = 1.06875\), used as 1.0688); “as the text” does the same and reproduces its $214,616,746.63. Either way the average is $246.83 and the base rate $218.07.</figcaption></figure>
+
+<h3 id="approx">Approximation 1: the average rate differential</h3>
+<p>The detailed data may not be available. Write \(\bar S_P\) for the exposure-weighted average of the whole proposed differential:</p>
+$$\bar S_P = \frac{\sum_i \sum_j \sum_k \sum_m R1_{P,i} \times R2_{P,j} \times (1 - D1_{P,k} - D2_{P,m}) \times X_{ijkm}}{X}.$$
+<p>Then \(\bar P_P = B_P \times \bar S_P + A_P\), so</p>
+$$B_P = \frac{\bar P_P - A_P}{\bar S_P}.$$
+<p>Without cell-level data, \(\bar S_P\) is approximated. For a purely multiplicative algorithm, the approximation is the product of each variable’s exposure-weighted average differential. Here the discounts are additive, so their averages are subtracted from 1 first:</p>
+$$\tilde S_P = \frac{\sum_i X_i \, R1_{P,i}}{X} \times \frac{\sum_j X_j \, R2_{P,j}}{X} \times \left( 1 - \frac{\sum_k X_k \, D1_{P,k}}{X} - \frac{\sum_m X_m \, D2_{P,m}}{X} \right).$$
+<p>From the text’s Table 14.7: R1 has 152,500, 570,000 and 147,000 exposures at levels 1, 2, 3, so its average is \((152{,}500 \times 0.90 + 570{,}000 \times 1.00 + 147{,}000 \times 1.25) / 869{,}500 = 1.0247\). Likewise R2 averages 1.0257 (235,000, 480,000 and 154,500 exposures), D1 averages \(156{,}625 \times 5\% / 869{,}500 = 0.90\%\) and D2 \(153{,}625 \times 5\% / 869{,}500 = 0.88\%\). So</p>
+$$\tilde S_P = 1.0247 \times 1.0257 \times (1 - 0.0090 - 0.0088) = 1.0323, \qquad B_P = \frac{\$250 - \$25}{1.0323} = \$217.96.$$
+<p>This differs from $218.07 because averaging each variable on its own ignores how the levels of one variable are spread across the levels of another: the <b>distributional bias</b> of Chapters 9 and 10. The example data are not very dependent, but real data can be. Weighting by <b>variable premium at current rate level and at base level</b> instead of exposures reduces the bias. “At current rate level” must be done class by class (the parallelogram method on fully aggregated data is not suitable). “At base level” means removing each non-base level’s current differential: for multiplicative factors, divide that level’s variable premium by its current differential. That is feasible for a purely multiplicative algorithm; with additive parts as well it becomes so hard that the effort is better spent gathering the data for extension of exposures.</p>
+
+<h3 id="chg">Approximation 2: the change in the average rate differential</h3>
+<p>The first approximation needs the average proposed differential of every variable. If the variable premium is purely multiplicative, the actuary can instead estimate the <b>change</b> in the average differential and look only at the variables that change. Split the target into its variable and additive parts, with changes \(\Delta_V\) and \(\Delta_A\):</p>
+$$\bar P_P = (1 + \Delta) \times \bar P_C = (1 + \Delta_V) \times (\bar P_C - A_C) + (1 + \Delta_A) \times A_C.$$
+<p>The last term is the proposed additive premium \(A_P\), so</p>
+$$1 + \Delta_V = \frac{\bar P_P - A_P}{\bar P_C - A_C} = \frac{(1 + \Delta) \times \bar P_C - A_P}{\bar P_C - A_C}.$$
+<p>The variable premium per exposure is the base rate times the average differential, \(B \times \bar S\), so its change is the product of the base rate change and the change in the average differential:</p>
+$$1 + \Delta_V = \frac{B_P}{B_C} \times \frac{\bar S_P}{\bar S_C}.$$
+<p>Put the two together and solve for the base rate change \(\Delta_B\), with \(1 + \Delta_S = \bar S_P / \bar S_C\):</p>
+$$1 + \Delta_B = \frac{B_P}{B_C} = \frac{(1 + \Delta) \times \bar P_C - A_P}{\bar P_C - A_C} \times \frac{1}{1 + \Delta_S}.$$
+<p>The last factor, \(1 / (1 + \Delta_S)\), is the <b>off-balance factor</b>: the adjustment to the base rate that balances the changes in the differentials. Extension of exposures gives \(\Delta_S\) exactly. Otherwise, for a multiplicative algorithm, it is approximated as a product over the variables \(w\) that change:</p>
+$$1 + \Delta_S \approx \prod_w (1 + \Delta_{S,w}).$$
+<p>Ideally each variable’s change is weighted by current variable premium: for R1,</p>
+$$1 + \Delta_{S,R1} = \frac{\sum_i \dfrac{R1_{P,i}}{R1_{C,i}} \times (\bar P_{C,i} - A_C)}{\sum_i (\bar P_{C,i} - A_C)},$$
+<p>which is just the change in current variable premium caused by R1’s new differentials. Variable premium can be hard to get (above all at current rate level) and awkward with additive parts, so exposures are often used instead, accepting the same distributional bias. The two discounts are combined into one multiplicative variable, \(1 - D1 - D2\), and</p>
+$$1 + \Delta_{S,R1} \approx \frac{\bar R1_P}{\bar R1_C}, \qquad 1 + \Delta_{S,(1 - D1 - D2)} \approx \frac{1 - \bar D1_P - \bar D2_P}{1 - \bar D1_C - \bar D2_C},$$
+<p>where each bar is an exposure-weighted average, for example \(\bar R1_C = \sum_i R1_{C,i} X_i / X\). From the text’s Table 14.8:</p>
+$$1 + \Delta_S = \frac{1.0247}{0.9987} \times \frac{1.0257}{1.0631} \times \frac{1 - 0.0090 - 0.0088}{1 - 0.0090 - 0.0177} = 1.0260 \times 0.9648 \times \frac{0.9822}{0.9733} = 1.0260 \times 0.9648 \times 1.0091 = 0.9989.$$
+<p>With a current base rate of $210 and the fee staying at $25 (Table 14.9):</p>
+$$1 + \Delta_B = \frac{\$250 - \$25}{\$242.13 - \$25} \times \frac{1}{0.9989} = \frac{\$225}{\$217.13} \times \frac{1}{0.9989} = 1.0374, \qquad B_P = \$210 \times 1.0374 = \$217.85.$$
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 14.5</span><b>Three ways to the base rate</b><span class="src">Text’s example</span></div>
+<div data-rfig="baseCmp"></div>
+<figcaption>Tables 14.5, 14.7, 14.8 and 14.9 of the text. The slider is this site’s: it moves exposures between the four corner cells (levels 1A, 3A, 1C and 3C) of the no-discount group, which leaves every one-way exposure total unchanged, so only the dependence between R1 and R2 changes. \(\bar P_C\) is recomputed from the moved data at the current $210 base rate.</figcaption></figure>
+
+<details class="lay uh"><summary><small>Under the hood</small>Why a product of averages is not the average of a product</summary><div>
+<p>Take two multiplicative variables only. Write \(E[\,\cdot\,]\) for the exposure-weighted average over all risks. The exact average differential is \(E[R1 \times R2]\); the approximation is \(E[R1] \times E[R2]\). By the definition of covariance,</p>
+$$E[R1 \times R2] = E[R1] \times E[R2] + \operatorname{Cov}(R1, R2).$$
+<p>So the approximation is exact when the covariance is zero, which happens when the levels of R1 are spread the same way within every level of R2 (independence). If high R1 goes with high R2 (positive covariance), the true average is larger, the approximated base rate is too high, and the rates overshoot the target; negative covariance does the reverse. That is what the slider in Figure 14.5 shows. Weighting by variable premium at base level instead of exposures reduces, but does not remove, this error.</p></div></details>
+
+<h3 id="other">Other considerations</h3>
+<p><b>Minimum premium.</b> Some rating algorithms set a minimum premium so that, risk by risk, the premium covers the fixed expenses plus some minimum expected loss. Companies with a minimum premium usually have no additive fee. The minimum raises total premium by</p>
+$$\text{Effect} = \frac{\text{Premium with the minimum}}{\text{Premium without the minimum}} - 1,$$
+<p>and to offset it the base rate that would otherwise apply is multiplied by</p>
+$$\text{Offset factor} = \frac{1}{1 + \text{Effect}}.$$
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 14.6</span><b>A minimum premium and its offset</b><span class="src">Companion</span></div>
+<div data-rfig="minPrem"></div>
+<figcaption>This site’s 2,000 policies, with lognormal premiums (median $400) before the minimum. The text gives the formulas but no numbers. The repeat option is a companion addition: lowering the base rate pushes a few more policies under the minimum, so the one-step offset falls slightly short.</figcaption></figure>
+
+<p><b>Limiting the premium effect of one variable.</b> The actuary may cap the premium effect of the new differentials of one variable, for example so that no territory gets too large an increase for marketing reasons (Chapter 13). Capping one level lowers the average differential, so the base rate must rise to keep the overall target; how much depends on the size of the cap and how many insureds it affects.</p>
+<p>The text’s example targets a 15.0% overall change, and no level of the variable may rise more than 20%. Level 2 is the base level. First, without capping (Table 14.10): the premium-weighted average change in the differentials is</p>
+$$\frac{\$138{,}000 \times 12.50\% + \$659{,}000 \times 0\% + \$203{,}000 \times 4.17\%}{\$1{,}000{,}000} = 2.57\%, \qquad \text{off-balance factor} = \frac{1}{1.0257} = 0.9749.$$
+<p>Each level’s total change is its differential change × the off-balance factor × the overall change: for level 1, \(1.1250 \times 0.9749 \times 1.15 - 1 = 26.13\%\), above the cap; level 2 gets 12.11% and level 3 16.79%.</p>
+<p><b>Capping a non-base level</b> (Table 14.11). Find the level 1 relativity \(X\) whose change is exactly 20%:</p>
+$$\frac{X}{0.8000} \times 0.9749 \times 1.15 = 1.20 \quad\Rightarrow\quad X = \frac{1.20}{0.9749 \times 1.15} \times 0.8000 = 0.8563.$$
+<p>Level 1 then pays \(\$138{,}000 \times 1.20 = \$165{,}600\) instead of $174,059, a shortfall of $8,459. Levels 2 and 3 were to pay \(\$738{,}805 + \$237{,}084 = \$975{,}889\); raising the base rate by \(1 + \$8{,}459 / \$975{,}889 = 1.0087\) recovers it. But the base rate also applies to level 1, which would then exceed 20%, so its relativity is divided by the same factor: \(0.8563 / 1.0087 = 0.8489\). The final base rate offset is \(0.9749 \times 1.0087\), and the overall change is still 15.0%.</p>
+<p><b>Capping the base level</b> (Tables 14.12 and 14.13). With selected relativities 0.65, 1.00 and 1.05, the average change is −5.13%, the off-balance factor \(1 / 0.9487 = 1.0541\), and the base level’s change \(1.0541 \times 1.15 - 1 = 21.22\%\). The base level’s relativity is fixed at 1, so the base rate itself is cut by \(1.2000 / 1.2122 = 0.9899\). The shortfall is \((21.22\% - 20.00\%) \times \$659{,}000 = \$8{,}040\), recovered from levels 1 and 3, which were to pay \(\$135{,}916 + \$215{,}322 = \$351{,}238\): their relativities rise by \(1 + \$8{,}040 / \$351{,}238 = 1.0229\), and by a further \(1 / 0.9899\) to undo the base rate cut on their premium, \(1.0229 / 0.9899 = 1.0333\) in all. The new relativities are \(0.65 \times 1.0333 = 0.6716\) and \(1.05 \times 1.0333 = 1.0850\); the base rate offset is \(1.0541 \times 0.9899\).</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 14.7</span><b>Capping the change for one level</b><span class="src">Text’s example</span></div>
+<div data-rfig="capLevel"></div>
+<figcaption>Tables 14.10 to 14.13 of the text (no additive premium). “As the text” rounds the relativity changes and total changes to 0.01%, the factors to 4 decimals and premiums to whole dollars, which reproduces its figures; “exact” does not round. Other overall changes and caps are this site’s.</figcaption></figure>
+
+<p><b>Premium transition rules.</b> Even with each variable capped, one insured can get a large change when several variables change at once. To lower the chance that customers shop around, or because a law limits renewal increases, a company may use a <b>premium transition rule</b>: a maximum (and/or minimum) change in premium at one renewal. With a 15% cap, an insured due a 20% increase gets 15% at the first renewal and the rest,</p>
+$$\frac{1.20}{1.15} - 1 = 4.3\%,$$
+<p>at the second. Points to consider:</p>
+<ul>
+<li><b>The limits</b> themselves: scenario testing (Chapter 13) helps choose them.</li>
+<li><b>Only company-initiated changes</b> are usually limited. If the risk changed (the insured bought a newer car), the effect of that change is neutralised, for example by measuring the change as new premium on the new characteristics divided by old premium on the new characteristics.</li>
+<li><b>The length of the transition</b> depends on the size of the changes and the rule. Long transitions risk overlapping with the next rate change, so they are best avoided.</li>
+<li><b>The average premium</b> is lower (or higher) while changes are held back, so the base rate may need adjusting. The actuary decides whether the target, say $250, should hold over the whole period the rates are in effect or by the end of the transition. If the cap applies equally to increases and decreases and the changes are spread evenly, this does not matter; usually it does.</li>
+</ul>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 14.8</span><b>A premium transition rule</b><span class="src">Companion</span></div>
+<div data-rfig="transRule"></div>
+<figcaption>The one-insured panel reproduces the text’s 20% increase capped at 15% (15%, then 4.3%). The book of 1,000 renewals, with full changes drawn from a normal distribution, is this site’s illustration of the text’s point about the average premium during the transition.</figcaption></figure>
+
+<p><b>The expected distribution.</b> Every method above assumes a distribution of business for the period the rates will apply, normally the latest in-force distribution (adjusted if the company plans to non-renew some policies). This assumes the rate change will not change the portfolio. A small, uniform change to all homeowners insureds will barely move the mix. A non-standard auto insurer making a large change that varies widely by age may lose many of the insureds with big increases, so the actual average premium change can differ from the one measured. If all risks are equally profitable, the lost premium is matched by lost costs and overall adequacy is unaffected; if not, the shift changes the adequacy of the rates. Standard actuarial techniques miss this; the price optimisation of Chapter 13 addresses it by modelling the effect on demand.</p>
+
+<details class="lay ac"><summary><small>Actuarial context</small>Documenting the off-balance</summary><div>
+<p>Rate filings and internal reviews usually show the steps of this section side by side: the selected overall change, the change in each variable’s average differential, the resulting off-balance factor, any capping adjustments and the final base rate. Showing them makes it easy to check that the selected overall change is what the final manual will actually produce on the in-force book, and it is the natural place to state which distribution and which weights (exposures or premium) were used.</p></div></details>
+
+<h2 id="s5"><span class="sn">14.5</span>New rates from bureau or competitor rates</h2>
+<p>A brand-new product usually has no data to project the parts of the fundamental insurance equation. The company then relies on its own similar products, on competitors’ similar products (if their information is public), or on a rating bureau. With data from a related product or a bureau, rates can be calculated directly with the pure premium approach. More often the company must use a competitor’s or bureau’s rates as a guide, which needs a copy of the rating manual or the bureau filing. The competitor’s underwriting guidelines may not be public: if it varies premium a lot through underwriting criteria, the manual will not show how, and judgment has to fill the gap.</p>
+<p>The company should also find the competitor’s expense levels and profitability, normally from recent rate filings or annual statement data, to estimate the profit it can expect by copying. Copying exactly does not guarantee the same results, because the companies operate differently and their portfolios differ; the company should judge a range of better or worse outcomes. Typical adjustments to the competitor’s manual:</p>
+<ul>
+<li><b>Different fixed expenses</b>: scale the competitor’s fee. If fixed expenses will be 10% lower and the competitor’s fee is $25, use \(\$25 \times (1 - 0.10) = \$22.50\).</li>
+<li><b>Different variable expenses</b>: multiply the base rate and the fee by the competitor’s variable permissible loss ratio divided by the company’s. With a commission 5 points higher, a competitor variable expense of 15% and a 5% profit for both,
+$$\frac{1 - 0.15 - 0.05}{1 - 0.20 - 0.05} = \frac{0.80}{0.75} = 1.067.$$</li>
+<li><b>Different expected losses</b>: if inexperience in settling claims is expected to make costs 5% to 10% higher than the competitor’s, raise the base rate by 5% to 10%.</li>
+<li><b>A different target segment</b>: to write more business in a territory, lower that territory’s differential, then offset the change in the average territorial differential through the base rate.</li>
+</ul>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 14.9</span><b>Pricing a new product from a competitor’s manual</b><span class="src">Text’s example</span></div>
+<div data-rfig="newProd"></div>
+<figcaption>The $25 fee, the 10% fixed expense and 5-point commission examples, the 15% variable expense and 5% profit, and the 5% to 10% loading are the text’s. The competitor’s $200 base rate and the three territories (30%, 50% and 20% of exposures, relativities 0.90, 1.00 and 1.20) are this site’s.</figcaption></figure>
+
+<h2 id="s6"><span class="sn">14.6</span>Communicating and monitoring</h2>
+<p>Before the rates are implemented, the actuary communicates their expected effect to key stakeholders such as regulators and company management.</p>
+<ul>
+<li><b>A new product for new insureds</b>: regulators may only need the source of the rates (competitor or bureau) and the reasons for any judgmental adjustments. Management will want the expected profitability and the competitive position.</li>
+<li><b>Changes to an existing book</b>: management may want to know the main assumptions and selections, but above all the effect on competitive position, volume and profitability. The actuary typically prepares competitive comparisons (such as percent wins) under current and final rates and a policyholder dislocation analysis, in total and by key segments (Chapter 13). Ideally management has seen these before the rates are final; this step confirms the final set. Marketing, sales and customer service use them to prepare for reactions to large increases, or to advertise to segments that become more competitive.</li>
+<li><b>Forecasting</b>: some companies model conversion and retention rates by risk after the change, then project the losses, premium and expenses of the business they expect to keep and win, which gives the expected profitability.</li>
+<li><b>Regulators</b>, depending on the jurisdiction, may want considerable detail on the methods and assumptions behind the indications and selections, and the expected dislocation too.</li>
+</ul>
+<p>Finally, the actuary should plan how to <b>monitor</b> the actual effect against the expected one: close rates, retention rates, the distribution of business and claim frequencies. Comparing them quickly shows any strong differences, so the company can find the cause and act.</p>
+
+<h2 id="summary"><span class="sn">14.7</span>Summary</h2>
+<ul>
+<li>If rates are inadequate, the company can cut expected expenses or losses (non-pricing solutions), or change its rates; at $235 against an indicated $250, the simple example earns −0.1%.</li>
+<li>The fixed expense fee is the average fixed expense divided by the variable permissible loss ratio: \(\$20 / 0.80 = \$25\). Other additive premium is grossed up the same way.</li>
+<li>The base rate is what remains once the target, the differentials and the fee are chosen. With flat premium only the variable part moves: a 5.0% target with 10% unchanged flat premium needs a 5.56% base rate change.</li>
+<li>Extension of exposures rerates every cell with a seed base rate and scales it: \(B_P = B_S \times (\bar P_P - A_P) / (\bar P_S - A_P) = \$218.07\). The two approximations give $217.96 and $217.85; they ignore the dependence between rating variables.</li>
+<li>The off-balance factor \(1 / (1 + \Delta_S)\) balances the changes in the differentials. Minimum premiums, caps on one variable and premium transition rules all need offsetting adjustments to keep the overall target.</li>
+<li>New products are priced from related data, a competitor’s manual or bureau rates, adjusted for differences in expenses, losses and target segments. The expected effect of a rate change is communicated to management and regulators and then monitored.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. With a seed of $210 instead of $215, what does extension of exposures give?</summary><div>At $210 the cells average \(\$25 + 210 \times 1.0318 = \$241.67\) (the exact average differential on the text’s data is about 1.0318), so \(B_P = \$210 \times \$225 / \$216.67 = \$218.07\), the same as before. The variable premium is proportional to the seed, so the seed cancels. Pick “Seed = current base rate $210” in Figure 14.4.</div></details>
+<details class="ck"><summary>2. In Table 14.11, why is the capped level 1 relativity divided by 1.0087?</summary><div>The shortfall from capping is recovered by raising the base rate 0.87%, but the base rate also applies to level 1. Without the division, level 1’s change would be \(1.20 \times 1.0087 - 1 = 21.0\%\), above the cap. See Figure 14.7.</div></details>
+<details class="ck"><summary>3. A company copies a competitor whose variable expense is 15%, but its own commission will be 5 points lower (profit 5% for both). What factor applies to the competitor’s base rate and fee?</summary><div>\((1 - 0.15 - 0.05) / (1 - 0.10 - 0.05) = 0.80 / 0.85 = 0.941\): the company keeps more of each premium dollar, so it can charge about 5.9% less for the same losses. Set the commission to −5 points in Figure 14.9.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch13/"><small>&larr; Previous</small><b>Chapter 13 · Other Considerations</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 15 · Commercial Lines Rating Mechanisms</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition, May 2016. Casualty Actuarial Society. Chapter 14: the order of ideas, the simple example, Tables 14.1 to 14.13, the flat premium, minimum premium, transition rule and new product examples, and the communication and monitoring guidance. <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF at casact.org</a>.</li>
+<li>Figures 14.6 and 14.8 (book panel), the dependence slider of Figure 14.5, the competitor base rate and territories of Figure 14.9, the Under the hood and Actuarial context notes, and the check questions are this site’s own.</li>
+</ul>
+
+</main>
+</body>
+</html>
