@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Appendix D, Workers Compensation Indication · Ratemaking: a companion to Werner and Modlin | Satish Thuwal</title>
+<meta name="description" content="Appendix D of a companion to Werner and Modlin's Basic Ratemaking: an industry workers compensation loss cost indication with payroll trend, experience mods, benefit level changes and fee schedules, and a company deviation, with interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/ratemaking/appd/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../../glm-theory/book.css">
+<link rel="stylesheet" href="../rm.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../../glm-theory/book.js"></script>
+<script defer src="../rm.js"></script>
+<script defer src="../appd/fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">Ratemaking</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="on pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">Ratemaking · Appendix D <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Workers Compensation Indication</h1>
+<p class="lede">Workers compensation is priced differently. An advisory organization pools the whole industry’s data and publishes <b>loss costs</b>: the expected losses and LAE per unit of payroll, with no expenses or profit. Each insurer then turns them into its own rates. This appendix follows both steps: the industry indication (+10.8%) and one company’s rate change (+7.5%).</p>
+<p class="bk-credit">Adapted from: <b>Appendix D of <i>Basic Ratemaking</i></b>, Fifth Edition (May 2016), by Geoff Werner and Claudine Modlin, © Casualty Actuarial Society, 2016. All the data and results here are the text’s exhibits (its Premium, Indemnity, Medical, LAE, Indication and Company exhibits), used with credit in the tables and in Figures D.1 to D.3. The explanations, the figures and their extra settings are this site’s own. The original does not number its sections; the numbers here are this companion’s. It is free to read at casact.org: <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF of the Fifth Edition</a>.</p>
+
+<p><b>The setting.</b> Workers compensation pays injured employees two kinds of benefit: <b>indemnity</b>, which replaces lost wages, and <b>medical</b>, which pays for treatment. The exposure base is <b>payroll</b>. The data are industry-wide, five accident years (2012 to 2016) valued at <b>31 December 2016</b>. Industry data are more stable than one insurer’s; a single company might need more years. Policies are annual, and the revised loss costs take effect on <b>1 July 2017</b> for one year.</p>
+
+<h2 id="s1"><span class="sn">D.1</span>Premium</h2>
+<p>The indication compares losses with <b>loss cost premium</b>: the premium the industry would collect if every insurer charged exactly the current advisory loss costs, with the historical experience modifications, and nothing for expenses or profit. It is already at the current loss cost level (by extension of exposures, Chapter 5). Two adjustments bring it to the new period.</p>
+<p><b>Payroll (exposure) trend.</b> Payroll rises with wages, so the same workforce brings more premium each year. Each year is brought to the 2016 wage level by chaining the later years’ payroll changes, then to the future level by 3% a year for two years, \(1.03^{2} - 1 = 6.1\%\):</p>
+$$\text{Wage level factor}(2015) = 1 + 3.5\% = 1.035, \qquad \text{Wage level factor}(2014) = (1 + 4.2\%) \times 1.035 = 1.078,$$
+$$\text{Exposure trend factor}(2012) = 1.152 \times 1.061 = 1.222.$$
+<p><b>Experience modification.</b> Large employers’ premiums are adjusted by their own experience (Chapter 15). The historical average mod differed by year (0.991 in 2012, 0.957 in 2016); the mod expected in the new period is 0.970. Premium is restated at that level by multiplying by 0.970 and dividing by the year’s mod:</p>
+$$\text{Projected loss cost premium} = \text{Loss cost premium} \times \text{Exposure trend factor} \times \frac{\text{Expected mod}}{\text{Historical mod}}.$$
+<p>For 2012: \(\$3{,}900{,}972{,}841 \times 1.222 \times 0.970 \div 0.991 = \$4{,}665{,}972{,}903\). Over five years, $24.63 billion.</p>
+
+<h2 id="s2"><span class="sn">D.2</span>Indemnity</h2>
+<p><b>Development.</b> Workers compensation claims can stay open for decades, so the triangles run from 12 to 348 months (29 years). The text selects each link ratio as the average excluding the highest and lowest, and a tail factor of 1.000 because indemnity is expected to be fully reported by 348 months. The age-to-ultimate factors at 31 December 2016 are 2.883 (2016, at 12 months), 1.609, 1.290, 1.173 and 1.112 (2012, at 60 months).</p>
+<p><b>Benefit cost level.</b> Indemnity costs change for three reasons: laws that change the benefits, how much benefits are used, and wage inflation (benefits are a share of the injured worker’s wage, up to a maximum). The text combines a <b>benefit level change</b> and a <b>wage inflation effect</b> for each year:</p>
+$$\text{Combined change} = (1 + \text{Benefit level change}) \times (1 + \text{Wage effect}) - 1.$$
+<p>The big event is a <b>law change in 2014</b> that cut indemnity benefits by 30%: \(0.70 \times 1.02 - 1 = -28.6\%\). The wage effect on benefits (about 1% to 2% a year) is much smaller than payroll growth, because the maximum benefit caps what high earners receive. The projected period adds 1% a year for two years, from 1 July 2016 to 1 July 2018, the average accident dates of the latest year and the new policies: 2.0%. The factors are chained from the projected level back:</p>
+$$f(2016) = 1.020, \quad f(2015) = 1.009 \times 1.020 = 1.029, \quad f(2014) = 1.015 \times 1.029 = 1.044,$$
+$$f(2013) = (1 - 28.6\%) \times 1.044 = 0.745, \quad f(2012) = 1.020 \times 0.745 = 0.760.$$
+<p>Losses from 2012 and 2013 were incurred under the old, richer benefits, so they are scaled down. Then</p>
+$$\text{Indemnity loss ratio} = \frac{\text{Reported indemnity} \times \text{Development factor} \times \text{Benefit factor}}{\text{Projected loss cost premium}},$$
+<p>for 2012, \(\$1{,}678{,}705{,}592 \times 1.112 \times 0.760 = \$1{,}418{,}707{,}670\), which is 30.4%. Over five years, <b>34.4%</b>.</p>
+
+<h2 id="s3"><span class="sn">D.3</span>Medical</h2>
+<p><b>Development.</b> Medical development is selected the same way, but medical losses are expected to keep developing after 348 months, so the tail factor is 1.005. The age-to-ultimate factors are 2.811, 1.859, 1.580, 1.443 and 1.360.</p>
+<p><b>Medical cost level.</b> Many, but not all, medical services are paid by a <b>fee schedule</b> set by the state. Medical costs change through the fee schedule and through the “other medical” costs, tracked by the medical component of the Consumer Price Index. The two are weighted by the share of medical losses subject to the fee schedule (75% to 2013, 70% from 2014):</p>
+$$\text{Combined effect} = \text{Fee schedule change} \times \text{Share on schedule} + \text{Other medical change} \times (1 - \text{Share on schedule}).$$
+<p>The fee schedule was cut by 20% in 2014 and raised by 10% in 2016: \(-20\% \times 70\% + 4.0\% \times 30\% = -12.8\%\) and \(10\% \times 70\% + 3.9\% \times 30\% = 8.2\%\). For the projected period, the schedule is expected not to change and other medical to rise 4% a year for two years (8.2%), so \(8.2\% \times 30\% = 2.5\%\). Chaining as before gives factors of 0.983, 0.978, 1.122, 1.109 and 1.025 for 2012 to 2016. The five-year medical loss ratio is <b>57.5%</b>.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig D.1</span><b>Benefit and medical cost level factors</b><span class="src">Text’s example</span></div>
+<div data-rfig="dCost"></div>
+<figcaption>The text’s Indemnity exhibit 2 and Medical exhibit 2, chained and rounded to 3 decimals as in the text. The ratios and indication shown are the full calculation of Section D.5 with every other input at the text’s value. The sliders are this site’s.</figcaption></figure>
+
+<h2 id="s4"><span class="sn">D.4</span>LAE</h2>
+<p><b>ALAE.</b> Paid ALAE is developed to ultimate (tail factor 1.005) and divided by the projected indemnity plus medical losses, because defence costs follow losses more closely than premium. The yearly ratios are 11.8%, 12.7%, 9.1%, 10.7% and 13.8%; the text selects the all-year ratio, <b>11.6%</b>.</p>
+<p><b>ULAE.</b> Calendar year paid ULAE over paid losses was 6.7%, 6.8%, 8.8%, 9.0% and 9.0% from 2012 to 2016 (7.9% over the five years). The text selects <b>9.0%</b>, the latest two years, because the actuary expects them to be more representative of the future.</p>
+
+<h2 id="s5"><span class="sn">D.5</span>The indication</h2>
+<p>ALAE and ULAE are both ratios to loss, so they are added and applied together:</p>
+$$\text{Loss and LAE ratio} = (\text{Indemnity ratio} + \text{Medical ratio}) \times (1 + \text{ALAE ratio} + \text{ULAE ratio}),$$
+$$= (34.4\% + 57.5\%) \times (1 + 11.6\% + 9.0\%) = 91.9\% \times 1.206 = 110.8\%.$$
+<p>Loss cost premium contains no expenses or profit, so it should exactly pay losses and LAE: the <b>target loss ratio is 100%</b>, and</p>
+$$\text{Indicated change in advisory loss costs} = 110.8\% - 100\% = +10.8\%.$$
+<p>A separate study would decide whether the change applies to every class equally.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig D.2</span><b>The industry loss cost indication, live</b><span class="src">Text’s example</span></div>
+<div data-rfig="dIndic"></div>
+<figcaption>The text’s Premium, Indemnity 3, Medical 3 and Indication exhibits, recomputed with the text’s rounding (factors to 3 decimals, dollars to $1, ratios to 0.1%). The development factors stay at the text’s selections; the sliders are this site’s.</figcaption></figure>
+
+<h2 id="s6"><span class="sn">D.6</span>From loss costs to a company’s rates</h2>
+<p>An insurer that uses the advisory loss costs must add its own expenses and profit, and may adjust for how its own losses differ from the industry’s. It does this with a <b>deviation factor</b> applied to every loss cost.</p>
+<div class="tw"><table class="pt"><thead><tr><th>Company exhibit</th><th>Value</th></tr></thead><tbody>
+<tr><td>General expenses; other acquisition; taxes, licenses and fees; commissions</td><td>10.0%; 8.0%; 2.5%; 8.0%</td></tr>
+<tr><td>Target profit</td><td>1.5%</td></tr>
+<tr><td>Total expense and profit (of premium)</td><td>30.0%</td></tr>
+<tr><td>Expense and profit adjustment, \(1 \div (1 - 30\%)\)</td><td>1.429</td></tr>
+<tr><td>Expected loss cost difference (stricter underwriting and claims handling)</td><td>−5.0%</td></tr>
+<tr><td>Proposed deviation, \(1.429 \times 0.950\)</td><td>1.358</td></tr>
+<tr><td>Current deviation</td><td>1.400</td></tr>
+<tr><td>Industry loss cost change</td><td>+10.8%</td></tr>
+<tr class="rm-hl"><td>Company change</td><td>+7.5%</td></tr>
+</tbody></table></div>
+<p>Dividing by \(1 - 30\%\) is the same idea as the variable permissible loss ratio (Chapter 8): if 30% of every premium dollar goes to expenses and profit, the loss cost must be 70% of the rate. The company’s rate per unit of exposure moves from 1.400 times the old loss cost to 1.358 times the new one, which is 10.8% higher:</p>
+$$\text{Company change} = \frac{\text{Proposed deviation}}{\text{Current deviation}} \times (1 + \text{Industry change}) - 1 = \frac{1.358}{1.400} \times 1.108 - 1 = +7.5\%.$$
+<p>This assumes the company’s mix of risks is like the industry’s and that the industry change applies equally to all risks; otherwise the company’s actual change will differ.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig D.3</span><b>From industry loss costs to one company’s rate</b><span class="src">Text’s example</span></div>
+<div data-rfig="dCompany"></div>
+<figcaption>The text’s Company exhibit, rounded to 3 decimals as in the text. The four expense items stay at the text’s 28.5% in total; the sliders are this site’s.</figcaption></figure>
+
+<details class="lay ac"><summary><small>Actuarial context</small>What a reviewer would check</summary><div>
+<p><b>Law changes.</b> The −30% benefit change was estimated in a separate study, and it includes indirect effects: when benefits change, so does how often and how long workers claim. Those estimates are uncertain, and they move the 2012 and 2013 indemnity losses by about 30%.</p>
+<p><b>Premium and losses on the same basis.</b> Premium is trended with full wage growth (6.1% for two years), while indemnity rises only 2.0% because of the maximum benefit. Treating the two as moving together would overstate future losses relative to premium.</p>
+<p><b>Selecting ULAE from two years.</b> Using 9.0% rather than the five-year 7.9% adds about 1 point to the indication; the reason (the latest years are more representative) should be documented.</p>
+<p><b>Deviations.</b> A −5% operational adjustment must be supported by the company’s own data, and regulators usually review deviation filings separately from the loss costs.</p></div></details>
+
+<h2 id="summary"><span class="sn">D.7</span>Summary</h2>
+<ul>
+<li>Advisory loss costs cover losses and LAE only, so the target loss ratio is 100%; the industry indication is (34.4% + 57.5%) × 1.206 − 1 = +10.8%.</li>
+<li>Loss cost premium is restated for future payroll (+6.1%) and the expected experience mod (0.970 against each year’s average).</li>
+<li>Indemnity and medical losses are developed over 29 years and restated at future benefit levels: a 2014 law cut indemnity 30% and the fee schedule 20%.</li>
+<li>ALAE (11.6%) and ULAE (9.0%) are ratios to losses.</li>
+<li>A company adds expenses and profit (÷ 0.70) and its own loss adjustment (× 0.95): deviation 1.358, against 1.400 today, so its rates change by +7.5%.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. Why is the target loss ratio 100% here, not about 70%?</summary><div>The premium in the denominator is loss cost premium, built from advisory loss costs that contain no expenses or profit. It is meant to pay losses and LAE exactly. Expenses and profit are added later, by each company (Section D.6).</div></details>
+<details class="ck"><summary>2. Without the 2014 law change, what would the 2012 indemnity factor be?</summary><div>The 2014 change would be just its wage effect, 2.0%, so the 2014 factor stays 1.044, the 2013 factor becomes \(1.020 \times 1.044 = 1.065\) and the 2012 factor \(1.020 \times 1.065 = 1.086\), not 0.760. Pick “No 2014 law change” in Figure D.1.</div></details>
+<details class="ck"><summary>3. With no industry change, what would the company’s rates do?</summary><div>\(1.358 \div 1.400 - 1 = -3.0\%\): the lower deviation alone cuts rates by 3%. Pick “No industry change” in Figure D.3.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../appc/"><small>&larr; Previous</small><b>Appendix C · Medical Malpractice Indication</b></a><span class="r"><small>Next · coming soon</small><b>Appendix E · Univariate Classification Example</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition, May 2016. Casualty Actuarial Society. Appendix D: all exhibits, data and selections. <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF at casact.org</a>.</li>
+<li>The figures’ extra settings, the Actuarial context notes and the check questions are this site’s own.</li>
+</ul>
+
+</main>
+</body>
+</html>
