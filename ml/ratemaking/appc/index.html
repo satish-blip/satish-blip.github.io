@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Appendix C, Medical Malpractice Indication · Ratemaking: a companion to Werner and Modlin | Satish Thuwal</title>
+<meta name="description" content="Appendix C of a companion to Werner and Modlin's Basic Ratemaking: a medical malpractice loss ratio indication with chain ladder and Bornhuetter-Ferguson development, net trend, all-variable expenses and a negative profit provision, with interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/ratemaking/appc/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../../glm-theory/book.css">
+<link rel="stylesheet" href="../rm.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../../glm-theory/book.js"></script>
+<script defer src="../rm.js"></script>
+<script defer src="../appc/fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">Ratemaking</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="on pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">Ratemaking · Appendix C <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Medical Malpractice Indication</h1>
+<p class="lede">Medical malpractice is long-tailed, has few claims and many large ones, so its data are far noisier than auto or homeowners. This third worked filing shows how the techniques change: development uses two chain ladders and the Bornhuetter-Ferguson method, trend is measured on ultimate values, every expense is treated as variable, and the profit provision is negative. The result is a rate increase of 41.6%.</p>
+<p class="bk-credit">Adapted from: <b>Appendix C of <i>Basic Ratemaking</i></b>, Fifth Edition (May 2016), by Geoff Werner and Claudine Modlin, © Casualty Actuarial Society, 2016. All the data and results here are the text’s exhibits (its LR Indication, Current Rate Level, Loss Development, Net Trend and Expense and ULAE Ratio exhibits), used with credit in the tables and in Figures C.1 to C.3. The explanations, the figures and their extra settings are this site’s own. The original does not number its sections; the numbers here are this companion’s. It is free to read at casact.org: <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF of the Fifth Edition</a>.</p>
+
+<p><b>The setting.</b> The company insures doctors against claims that they harmed a patient. The policies are written on an <b>occurrence</b> basis (Chapter 16): they cover incidents that happen during the policy year, whenever the claim is made. All policies are <b>annual</b>. The new rates take effect on <b>1 May 2016</b> for one year. The experience is five calendar-accident years, 2010 to 2014, valued at <b>30 September 2015</b>; some exhibits use accident years back to 2005.</p>
+
+<h2 id="s1"><span class="sn">C.1</span>The loss ratio indication</h2>
+<p>The method is the loss ratio method of Appendix A, with three differences.</p>
+<ul>
+<li><b>Net trend.</b> Instead of a premium trend and a loss trend, a single <b>net trend</b> factor is applied to the losses (Section C.4). It measures how losses change relative to premium.</li>
+<li><b>Total limits.</b> Companies usually cap each loss at a <b>basic limit</b> so that a few huge claims do not swing the indication (Chapter 11). Basic limits losses were not available here, so total limits losses are used.</li>
+<li><b>ULAE with expenses.</b> ULAE is measured as a percentage of premium and grouped with the underwriting expenses (Section C.5), so the losses carry ALAE only.</li>
+</ul>
+$$\text{Projected loss and ALAE ratio} = \frac{\text{Ultimate loss and ALAE} \times \text{Net trend factor}}{\text{Earned premium} \times \text{Current rate level factor}}.$$
+<p>For 2010: \(\$11{,}673{,}500 \times 1.7902 = \$20{,}897{,}900\) over \(\$14{,}904{,}664 \times 1.2029 = \$17{,}928{,}820\), which is 116.6%.</p>
+<div class="tw"><table class="pt"><thead><tr><th>Accident year</th><th>Premium at current rate level</th><th>Ultimate loss and ALAE</th><th>Net trend factor</th><th>Projected ratio</th></tr></thead><tbody>
+<tr><td>2010</td><td>$17,928,820</td><td>$11,673,500</td><td>1.7902</td><td>116.6%</td></tr>
+<tr><td>2011</td><td>$17,477,520</td><td>$11,200,835</td><td>1.6439</td><td>105.4%</td></tr>
+<tr><td>2012</td><td>$18,376,572</td><td>$6,290,368</td><td>1.5095</td><td>51.7%</td></tr>
+<tr><td>2013</td><td>$19,311,689</td><td>$18,254,793</td><td>1.3862</td><td>131.0%</td></tr>
+<tr><td>2014</td><td>$22,632,277</td><td>$23,371,444</td><td>1.2729</td><td>131.4%</td></tr>
+<tr><td>Total</td><td>$95,726,878</td><td>$70,790,940</td><td></td><td>108.5%</td></tr>
+</tbody></table></div>
+<p>The ratios run from 51.7% to 131.4%: with so few claims, a handful of large ones decides each year. The selected ratio is the five-year total, 108.5%.</p>
+<p><b>A negative profit provision.</b> An insurer’s total profit is its <b>underwriting profit</b> plus its <b>investment income</b> (Chapter 7). Malpractice claims are paid years after the premium is collected, so the premium earns investment income for a long time. The company can accept an underwriting loss and still meet its total return target, so the underwriting profit provision here is <b>−5.0%</b>. With expenses and ULAE of 34.7%,</p>
+$$\text{Permissible loss ratio} = 100\% - \text{Expense and ULAE ratio} - \text{Profit provision} = 100\% - 34.7\% - (-5.0\%) = 70.3\%,$$
+$$\text{Statewide indicated change} = \frac{\text{Loss and ALAE ratio}}{\text{Permissible loss ratio}} - 1 = \frac{108.5\%}{70.3\%} - 1 = +54.3\%.$$
+<p><b>Credibility.</b> The full credibility standard is 683 claims: with classical credibility, and assuming every claim costs the same, 683 claims give a 95% probability that the observed experience is within 7.5% of its expected value, since \((1.96 / 0.075)^2 = 683\). The state had 283 reported claims in accident years 2010 to 2014, so</p>
+$$Z = \min\!\left(\sqrt{\frac{283}{683}},\; 1\right) = 64.4\%.$$
+<p>The complement is the <b>countrywide</b> indicated change, +18.5%:</p>
+$$\text{Credibility-weighted change} = 64.4\% \times 54.3\% + 35.6\% \times 18.5\% = +41.6\%.$$
+<p>The text selects <b>+41.6%</b>.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig C.1</span><b>The malpractice indication, live</b><span class="src">Text’s example</span></div>
+<div data-rfig="cIndic"></div>
+<figcaption>The text’s LR Indication exhibit, recomputed from its inputs with its rounding (trend factors to 4 decimals, the net trend to 0.1%, the five-year ratio to 0.1%). The sliders are this site’s; the ultimate losses stay at the text’s selections and the expense and ULAE ratio at 34.7%.</figcaption></figure>
+
+<h2 id="s2"><span class="sn">C.2</span>Current rate level</h2>
+<p>The parallelogram method of Appendix A, now for <b>annual</b> policies. There were three rate changes:</p>
+<div class="tw"><table class="pt"><thead><tr><th>Group</th><th>Effective</th><th>Change</th><th>Cumulative index</th></tr></thead><tbody>
+<tr><td>A</td><td>before</td><td></td><td>1.0000</td></tr>
+<tr><td>B</td><td>10/01/2011</td><td>−7.6%</td><td>0.9240</td></tr>
+<tr><td>C</td><td>03/01/2014</td><td>+14.6%</td><td>1.0589</td></tr>
+<tr><td>D</td><td>07/01/2015</td><td>+13.6%</td><td>1.2029</td></tr>
+</tbody></table></div>
+<p>With annual policies written evenly, a change on 1 October 2011 touches only the last quarter of 2011’s earned premium, and only as a triangle: the share of 2011 earned at group B’s level is \(\tfrac12 \times 0.25 \times 0.25 = 3.125\%\). So 2011’s average rate level is \(96.875\% \times 1.0000 + 3.125\% \times 0.9240 = 0.9976\), and its factor is \(1.2029 \div 0.9976 = 1.2058\). The factors for 2010 to 2014 are 1.2029, 1.2058, 1.2724, 1.3018 and 1.2391.</p>
+
+<h2 id="s3"><span class="sn">C.3</span>Loss development</h2>
+<p>In a long-tailed line, one method is not enough. The text uses three and then selects.</p>
+<p><b>Two chain ladders.</b> The <b>paid</b> chain ladder develops paid losses and paid ALAE; the <b>reported</b> chain ladder develops reported losses and paid ALAE (Chapter 6). Valuations are every 12 months from 21 months. The link ratios are very unstable (one 21-to-33-month ratio is 174.5), so the text selects the <b>loss-weighted average</b>: the sum of the later column over the sum of the earlier one, for the same accident years. The age-to-ultimate factors at 21 months are huge: 140.51 for paid and 36.38 for reported, because almost nothing has been paid or reported after 21 months.</p>
+<div class="tw"><table class="pt"><thead><tr><th>Age at 30 Sep 2015</th><th>Accident year</th><th>Paid to ultimate</th><th>Reported to ultimate</th><th>Claim counts to ultimate</th></tr></thead><tbody>
+<tr><td>21 months</td><td>2014</td><td>140.5057</td><td>36.3768</td><td>2.6039</td></tr>
+<tr><td>33 months</td><td>2013</td><td>23.6466</td><td>4.9130</td><td>1.4991</td></tr>
+<tr><td>45 months</td><td>2012</td><td>6.3698</td><td>1.9190</td><td>1.1953</td></tr>
+<tr><td>57 months</td><td>2011</td><td>1.6454</td><td>1.1487</td><td>1.0488</td></tr>
+<tr><td>69 months</td><td>2010</td><td>1.1597</td><td>1.0837</td><td>1.0395</td></tr>
+</tbody></table></div>
+<p>Reported <b>claim counts</b> are developed the same way; the ultimate counts are needed for the trend (Section C.4).</p>
+<p><b>Bornhuetter-Ferguson.</b> Multiplying a small, uncertain reported amount by 36 multiplies its noise by 36 too. The <b>Bornhuetter-Ferguson</b> (BF) method (Chapter 6) avoids that for the three latest years: it keeps the losses actually reported and estimates only the unreported part, from an <b>expected loss ratio</b> rather than from the reported amount.</p>
+$$\text{BF ultimate} = \text{Reported} + \text{Expected losses} \times \left(1 - \frac{1}{\text{Reported age-to-ultimate factor}}\right).$$
+<p>The expected loss ratio comes from the older, more mature years. For 2010 and 2011, the selected ultimate over earned premium is 78.3% and 77.3%. Each is restated at 2011’s rate level and cost level, using a BF net trend of 13.3% (Section C.4): \(78.3\% \div 0.9976 \times 1.133 = 88.9\%\), and 77.3% for 2011 itself. Their average, <b>83.1%</b>, is the expected ratio at 2011 levels. It is then moved to each later year’s rate level and cost level. For 2012:</p>
+$$\text{Expected ratio}(2012) = \frac{83.1\%}{0.9454 \div 0.9976} \times 1.133^{1} = \frac{83.1\%}{0.9477} \times 1.133 = 99.4\%,$$
+$$\text{Expected losses} = \$14{,}442{,}449 \times 99.4\% = \$14{,}355{,}794, \qquad 1 - \frac{1}{1.9190} = 47.9\%,$$
+$$\text{BF ultimate}(2012) = \$1{,}954{,}200 + \$14{,}355{,}794 \times 47.9\% = \$1{,}954{,}200 + \$6{,}876{,}425 = \$8{,}830{,}625.$$
+<p>The same steps give $17,477,114 for 2013 and $23,371,444 for 2014.</p>
+<p><b>Selection.</b> The text’s rule: for 2005 to 2011, the average of the paid and reported chain ladders; for 2012 and 2013, the average of the reported chain ladder and BF; for 2014, BF alone. In every year the selection must be at least the amount already reported. That floor bites in 2010: the chain ladder average, $10,830,721, is below the $11,673,500 already reported, so $11,673,500 is selected.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig C.2</span><b>Chain ladder or Bornhuetter-Ferguson?</b><span class="src">Text’s example</span></div>
+<div data-rfig="cBF"></div>
+<figcaption>The text’s Loss Development exhibits 4 to 6, with the BF net trend applied both to the 2010 expected ratio and to the later years, rounded as in the text. Changing the selection feeds the new ultimates into the five-year ratio of Section C.1 (the net trend stays at 8.9%). The other selection rules and the trend slider are this site’s.</figcaption></figure>
+
+<h2 id="s4"><span class="sn">C.4</span>Net trend</h2>
+<p>In a long-tailed line, trends are measured on <b>ultimate</b> losses and claim counts, not on paid losses and closed claims as in short-tailed lines. The text splits the trend in two:</p>
+<ul>
+<li><b>Severity</b>: selected ultimate loss and ALAE divided by ultimate claim counts (reported counts times their development factors). For 2010: \(67 \times 1.0395 = 70\) claims and \(\$11{,}673{,}500 \div 70 = \$166{,}764\).</li>
+<li><b>Adjusted frequency</b>: ultimate claim counts divided by earned premium at current rate level, per $1 million. For 2010: \(70 \div \$17{,}928{,}820 \times 1{,}000{,}000 = 3.90\). Because it divides by premium rather than exposures, its trend already nets off the premium trend.</li>
+</ul>
+$$\text{Net trend} = (1 + \text{Severity trend}) \times (1 + \text{Adjusted frequency trend}) - 1.$$
+<p><b>A circle, and how it is broken.</b> Trends need ultimate losses, but the BF method needs a trend to produce ultimate losses. The text breaks the circle by measuring the BF trend on accident years 2005 to 2011 only, whose ultimates come from the chain ladders. Exponential fits give severity +17.0% and adjusted frequency +8.2% a year; the text selects 10.0% and 3.0%, a BF net trend of \(1.10 \times 1.03 - 1 = 13.3\%\).</p>
+<p>With the BF ultimates in hand, the trend for the indication uses 2005 to 2014 (severity +16.3%, frequency +3.5%) and 2010 to 2014 (+15.2% and −1.0%). The text relies more on the recent period and selects 10.0% and −1.0%, a net trend of \(1.10 \times 0.99 - 1 = 8.9\%\).</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig C.3</span><b>Severity and adjusted frequency trends</b><span class="src">Text’s example</span></div>
+<div data-rfig="cTrend"></div>
+<figcaption>The text’s Net Trend exhibits 1 and 2. The fits reproduce all six of the text’s fitted trends (frequency on the values as printed, to 2 decimals).</figcaption></figure>
+
+<p><b>The trend period.</b> Each accident year is trended from its midpoint (1 July) to the average accident date of the new policies. Annual policies written evenly from 1 May 2016 to 30 April 2017 cover incidents from 1 May 2016 to 30 April 2018, an average of <b>1 May 2017</b>. From 1 July 2010 that is 6.83 years:</p>
+$$\text{Net trend factor}(2010) = 1.089^{6.83} = 1.7902.$$
+<p>The other years: 1.6439, 1.5095, 1.3862 and 1.2729.</p>
+
+<details class="lay uh"><summary><small>Under the hood</small>Why the BF method is steadier</summary><div>
+<p>Write \(R\) for the reported amount, \(f\) for the reported age-to-ultimate factor and \(E\) for the expected losses. The chain ladder ultimate is \(R \times f\); the BF ultimate is \(R + E \times (1 - 1/f)\). Suppose the reported amount is off by \(\Delta\) because one large claim happened to be reported early. Then</p>
+$$\text{Chain ladder error} = \Delta \times f, \qquad \text{BF error} = \Delta \times 1 = \Delta.$$
+<p>For 2014, \(f = 36.38\): a $100,000 surprise in reported losses moves the chain ladder by about $3.6 million but the BF result by only $100,000. The price is that BF leans on the expected ratio: if 83.1% is wrong, the unreported 97.3% of 2014’s losses is wrong with it. That is why the text uses BF only where the chain ladder factor is large, and blends the two for 2012 and 2013.</p></div></details>
+
+<h2 id="s5"><span class="sn">C.5</span>Expense and ULAE ratio</h2>
+<p>Here <b>all</b> underwriting expenses are treated as <b>variable</b> (Chapter 7), and because the line is volatile all expense ratios use <b>countrywide</b> data. General expenses are compared with earned premium, the others with written premium. The text shows three-year ratios but selects the <b>latest year’s</b>, because the ratios have been falling:</p>
+<div class="tw"><table class="pt"><thead><tr><th>Category</th><th>2012</th><th>2013</th><th>2014</th><th>3-year</th><th>Selected</th></tr></thead><tbody>
+<tr><td>General</td><td>7.8%</td><td>7.0%</td><td>6.4%</td><td>7.2%</td><td>6.4%</td></tr>
+<tr><td>Other acquisition</td><td>3.8%</td><td>3.1%</td><td>2.6%</td><td>3.2%</td><td>2.6%</td></tr>
+<tr><td>Taxes, licenses and fees</td><td>2.8%</td><td>2.6%</td><td>2.1%</td><td>2.5%</td><td>2.1%</td></tr>
+<tr><td>Commission and brokerage</td><td>20.8%</td><td>21.3%</td><td>21.2%</td><td>21.1%</td><td>21.2%</td></tr>
+<tr><td>Underwriting expense ratio</td><td></td><td></td><td></td><td></td><td>32.3%</td></tr>
+<tr><td>ULAE ratio (to earned premium, 2010–2014)</td><td></td><td></td><td></td><td></td><td>2.4%</td></tr>
+<tr class="rm-hl"><td>Expense and ULAE ratio</td><td></td><td></td><td></td><td></td><td>34.7%</td></tr>
+</tbody></table></div>
+<p>ULAE is compared with premium rather than with losses: countrywide paid ULAE of $77.8 million over five years against earned premium of $3,194 million, 2.4%. Comparing ULAE with losses would be more natural, but ULAE is a small part of the total here, so the simpler measure is acceptable. No trend is applied: the text assumes expenses and premium will change at the same rate.</p>
+
+<details class="lay ac"><summary><small>Actuarial context</small>What a reviewer would check</summary><div>
+<p><b>Total limits.</b> With total limits losses, one very large verdict can move a year’s ratio by tens of points. A basic limits indication with increased limits factors (Chapter 11), or a large loss procedure, would be steadier.</p>
+<p><b>All-variable expenses.</b> Treating fixed costs as variable overcharges large policies and undercharges small ones (Chapter 7). For a book of similar doctors’ policies the effect on the overall indication is small; it matters more for classification and minimum premiums.</p>
+<p><b>Credibility of 283 claims.</b> The standard of 683 assumes every claim costs the same. Malpractice severities vary enormously, and allowing for that would raise the standard and lower \(Z\) (Chapter 12).</p>
+<p><b>A large change.</b> A +41.6% indication would usually be tempered, capped or phased in, and the regulator would want the reasons (Chapters 13 and 14).</p></div></details>
+
+<h2 id="summary"><span class="sn">C.6</span>Summary</h2>
+<ul>
+<li>Projected ratio = ultimate loss and ALAE × net trend ÷ premium at current rate level; five years give 108.5%.</li>
+<li>Expenses (all variable, countrywide, latest year) and ULAE take 34.7%; the profit provision is −5.0% because investment income is large; the permissible loss ratio is 70.3%, so the state indicates +54.3%.</li>
+<li>With 283 claims against 683, credibility is 64.4%; weighting with the countrywide +18.5% gives +41.6%.</li>
+<li>Development blends paid and reported chain ladders for mature years and uses Bornhuetter-Ferguson where the reported factors are large; no selection falls below reported losses.</li>
+<li>Net trend combines severity and adjusted frequency (claims per premium dollar), measured on ultimates: 13.3% for the BF step (data to 2011), 8.9% for the indication.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. What would the statewide indication be with a profit provision of 0%?</summary><div>The permissible loss ratio becomes \(100\% - 34.7\% - 0\% = 65.3\%\), and \(108.5\% \div 65.3\% - 1 = +66.2\%\). Ignoring investment income would raise the indication by about 12 points. Pick “Profit provision 0%” in Figure C.1.</div></details>
+<details class="ck"><summary>2. Why is 2010’s selected ultimate exactly its reported amount?</summary><div>The average of the paid ($9,010,869) and reported ($12,650,572) chain ladders is $10,830,721, less than the $11,673,500 already reported. The selection may not fall below reported losses, so $11,673,500 is used.</div></details>
+<details class="ck"><summary>3. What does the reported chain ladder give for 2014, and why is it not used?</summary><div>\(\$1{,}298{,}700 \times 36.3768 = \$47{,}242{,}550\), double the BF result of $23,371,444. After 21 months almost nothing is reported, so the factor of 36 magnifies any chance in the reported amount. Pick “Chain ladder only” in Figure C.2 to see the indication it would give.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../appb/"><small>&larr; Previous</small><b>Appendix B · Homeowners Indication</b></a><span class="r"><small>Next · coming soon</small><b>Appendix D · Workers Compensation Indication</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition, May 2016. Casualty Actuarial Society. Appendix C: all exhibits, data and selections. <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF at casact.org</a>.</li>
+<li>The figures’ extra settings, the Under the hood note, the Actuarial context notes and the check questions are this site’s own.</li>
+</ul>
+
+</main>
+</body>
+</html>
