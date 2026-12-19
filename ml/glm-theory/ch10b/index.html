@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 10, part 2: GAMs, MARS and elastic net · GLM theory: a companion to CAS Monograph 5 | Satish Thuwal</title>
+<meta name="description" content="Chapter 10, part 2, of a reading companion to CAS Monograph 5: generalized additive models, MARS hinge functions and elastic net GLMs, with interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/glm-theory/ch10b/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../book.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../book.js"></script>
+<script defer src="fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">GLM theory</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="on pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav>
+<main class="bk" id="main">
+<p class="kicker">GLM theory · Chapter 10, part 2 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Variations on the GLM: GAMs, MARS and Elastic Net</h1>
+<p class="lede">Three more extensions. Generalized additive models and MARS find curved effects by themselves instead of waiting for the modeller to specify them; elastic net GLMs guard against overfitting when there are many candidate predictors, by penalising large coefficients.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 10 (§10.3–10.5) of <i>Generalized Linear Models for Insurance Rating</i></b>, CAS Monograph No. 5, Second Edition (2025 revision), by Mark Goldburd, Anand Khare, Dan Tevet and Dmitriy Guller, © Casualty Actuarial Society. The GAM equations (25 and 26) and the smooth functions of its Figure 28, the MARS output of its Table 14 and Figure 29, and the elastic net objective (Equation 27, footnotes 27 to 30) with the coefficient paths of its Figure 30 follow the monograph; the wording, the worked numbers, the simulated data and the interactive figures are this site’s own. The original is free to read at casact.org: <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">monograph page</a>, <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF</a>.</p>
+
+<h2 id="s3"><span class="sn">10.3</span>Generalized additive models (GAMs)</h2>
+<p>A hallmark of the GLM is that the linear predictor is linear in the predictors. Curved effects can be fitted by adding transformations of a predictor, such as polynomials or hinge functions (§5.4), but those are workarounds that the modeller must specify by hand. A <b>generalized additive model (GAM)</b> handles curves natively. Written out in full, it is</p>
+$$y_i \;\sim\; \text{Exponential}(\mu_i, \phi), \qquad g(\mu_i) \;=\; \beta_0 + f_1(x_{i1}) + f_2(x_{i2}) + \cdots + f_p(x_{ip}),$$
+<p>and the link equation in short form is</p>
+$$g(\mu_i) \;=\; \beta_0 + \sum_{j=1}^{p} f_j(x_{ij}) .$$
+<p>The first part is the GLM’s: the outcome follows an exponential family distribution. The second part has a twist: the terms added up in the linear predictor are no longer \(\beta_j x_{ij}\), straight lines in each predictor, but arbitrary <b>smooth functions</b> \(f_1, \ldots, f_p\), whose shapes the GAM software estimates from the data. “Additive” refers to the predictor being a sum of terms, one per variable, each free of the straight-line constraint. With a log link, as in a GLM, the sum becomes a product and the model is multiplicative.</p>
+<p>A GAM has no single coefficient that summarises a variable’s effect, so effects are read from graphs. The monograph returns to the property severity model of §5.4 with two continuous predictors, log of building age and log of amount of insurance, and fits a log-link GAM. Building age comes out clearly curved: severity rises, peaks at around \(\ln(\text{age}) = 2.8\), that is \(e^{2.8} = 16\) years, and then falls. Amount of insurance comes out nearly straight, though the GAM was free to bend it, which suggests that a linear term in a GLM would do. Figure 10.3 fits the same kind of model to simulated data with known true effects.</p>
+<p>How is a smooth function estimated? One common method, the <b>penalized spline</b>, builds each \(f_j\) from a dozen or so <b>B-splines</b>: small bump-shaped curves, each a piecewise cubic polynomial, spaced evenly across the range of the variable. The function is a weighted sum of the bumps, \(f(x) = \theta_1 B_1(x) + \theta_2 B_2(x) + \cdots + \theta_K B_K(x)\), so the weights \(\theta_k\) are ordinary coefficients and the model is a GLM in disguise. Left alone, that GLM would follow every wiggle of the data. So the fit minimises the deviance <i>plus</i> a <b>roughness penalty</b>:</p>
+$$\text{Deviance} \;+\; \lambda\left[(\theta_1 - 2\theta_2 + \theta_3)^2 + (\theta_2 - 2\theta_3 + \theta_4)^2 + \cdots + (\theta_{K-2} - 2\theta_{K-1} + \theta_K)^2\right] \;=\; \text{Deviance} + \lambda \sum_{k=1}^{K-2} \left(\theta_k - 2\theta_{k+1} + \theta_{k+2}\right)^2 .$$
+<p>Each bracketed term is a second difference, a measure of how sharply the weights bend. The <b>smoothing parameter</b> \(\lambda\) sets the price of bending: as \(\lambda \to \infty\) only weights on a straight line escape the penalty, and the GAM becomes the GLM with a linear term; as \(\lambda \to 0\) the curve is free to chase noise. The <b>effective degrees of freedom</b> measure how flexible the result is, from 1 per variable for a straight line up to the number of bumps. Smoothing parameters must be tuned with care, because too flexible a function overfits; here they are tuned on holdout data.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 10.3</span><b>A GAM’s smooth functions, from straight to wiggly</b></div>
+<div data-fig="gam"></div>
+<figcaption>Simulated property severities (gamma, log link) with a humped effect of log(building age) and a nearly linear effect of log(amount of insurance). Each smooth is a penalized cubic B-spline with 15 basis functions; one λ controls both. Curves are centred on their mean, as in the monograph’s Figure 28. Start with λ → ∞, then tune, then remove most of the penalty.</figcaption></figure>
+<p>GAMs are available in the R packages gam and mgcv and in SAS through PROC GAM. They offer several ways of estimating the smooth functions; the mgcv package, for example, can choose the smoothing parameters automatically.</p>
+
+<h2 id="s4"><span class="sn">10.4</span>MARS models</h2>
+<p><b>Multivariate adaptive regression splines (MARS)</b> handle curves differently. Instead of smooth functions, MARS adds piecewise linear terms, the <b>hinge functions</b> of §5.4.4, \(h(x - c) = \max(x - c,\, 0)\), to an ordinary GLM. In §5.4.4 the hinges were created by hand and their cut points \(c\) chosen by eye from partial residual plots; MARS creates the functions and optimises the cut points automatically.</p>
+<p>Fitted to the monograph’s severity example, MARS returns (in part):</p>
+<div class="tw"><table style="max-width:560px"><thead><tr><th>Term</th><th>Estimate</th><th>Std. error</th><th>p-value</th></tr></thead><tbody>
+<tr><th style="text-align:left">h(log(AoC) − 1.94591)</th><td>1.8977</td><td>0.1976</td><td>&lt;0.0001</td></tr>
+<tr><th style="text-align:left">h(log(AoC) − 2.70805)</th><td>−2.9557</td><td>0.2598</td><td>&lt;0.0001</td></tr>
+<tr><th style="text-align:left">h(log(AoC) − 3.46574)</th><td>1.2980</td><td>0.3457</td><td>0.0002</td></tr>
+<tr><th style="text-align:left">h(log(AOI) − 9.39124)</th><td>0.3949</td><td>0.0359</td><td>&lt;0.0001</td></tr>
+<tr><th style="text-align:left">h(log(AOI) − 13.2124)</th><td>0.0611</td><td>0.0657</td><td>0.3526</td></tr>
+<tr><th style="text-align:left">h(log(AOI) − 15.7578)</th><td>0.7151</td><td>0.2263</td><td>0.0016</td></tr>
+</tbody></table></div>
+<p>Here AoC is the age of construction (building age) and AOI the amount of insurance. Read the building-age terms from left to right. The cut points are \(\ln 7 = 1.94591\), \(\ln 15 = 2.70805\) and \(\ln 32 = 3.46574\), so in years they are 7, 15 and 32. MARS did not keep a plain \(\log(\text{AoC})\) term, so below the first cut point the curve is flat: the model does not distinguish buildings aged 1 to 7 years. Each hinge then changes the slope by its coefficient:</p>
+<ul>
+<li>from 7 to 15 years the slope is \(1.8977\);</li>
+<li>from 15 to 32 years it is \(1.8977 - 2.9557 = -1.0580\);</li>
+<li>above 32 years it is \(-1.0580 + 1.2980 = 0.2400\).</li>
+</ul>
+<p>That is close to the piecewise linear function built by hand in §5.4.4, with cut points at 2.75 and 3.5, plus one more cut point at 1.95. MARS has tuning parameters that control flexibility: a more flexible model creates more cut points and segments more finely, at the risk of chasing noise. Figure 10.4 runs a simplified version of MARS on the data of Figure 10.3, one step at a time.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 10.4</span><b>MARS adds hinge functions step by step</b></div>
+<div data-fig="mars"></div>
+<figcaption>Companion figure, on the data of Figure 10.3. Each step adds the pair of hinges \(h(x - c)\) and \(h(c - x)\), for whichever variable and cut point (searched over the deciles) reduces the gamma deviance most. × marks the cut points, as in the monograph’s Figure 29. GCV is the criterion MARS uses to decide when to stop. Start at step 0, add one pair, then compare the step with the lowest GCV and step 6.</figcaption></figure>
+
+<details class="lay uh"><summary><small>Under the hood</small>How MARS searches, and when it stops</summary><div>
+<p>MARS (Friedman 1991) works in two passes. The <b>forward pass</b> starts from the intercept and repeatedly adds the reflected pair \(h(x_j - c)\), \(h(c - x_j)\) that most improves the fit, searching over every variable \(x_j\), every candidate cut point \(c\), and (if allowed) products with terms already in the model, which is how it finds interactions. It deliberately overshoots. The <b>backward pass</b> then deletes terms one at a time, keeping the model with the best <b>generalized cross-validation</b> score,</p>
+$$\text{GCV} \;=\; \frac{D/n}{\left(1 - C/n\right)^2}, \qquad C \;=\; (\text{number of terms}) + d \times (\text{number of cut points}),$$
+<p>where \(D\) is the deviance (or the residual sum of squares) and \(d\), typically 2 to 3, charges for each cut point chosen by search, because a searched cut point uses up more flexibility than an ordinary coefficient. The denominator grows the penalty as the model grows, so GCV falls while added terms capture real signal and rises once they capture noise. Figure 10.4 shows only a forward pass, with \(d = 3\), and marks where GCV is lowest.</p>
+</div></details>
+
+<p>Beyond curves, MARS has two very useful features:</p>
+<ul>
+<li><b>It selects variables.</b> A GLM gives a coefficient to every predictor it is handed; MARS keeps only those that earn their place (tuning parameters control how many).</li>
+<li><b>It searches for interactions</b>, flexibly: two-way interactions as in §5.6, but also three-way and higher, and interactions between hinge functions.</li>
+</ul>
+<p>Even when the final model must be a standard GLM, MARS is valuable during refinement: run it, look at the hinges and interactions it found, and copy the ones that make sense into the GLM. The terms of the table above can be rebuilt in any GLM in a few lines. Used this way, MARS can reveal transformations and interactions nobody thought to try. But such a deep search can also turn up spurious effects, so every borrowed term needs the checks of Chapters 5 to 7.</p>
+<p>MARS is available as commercial software from Salford Systems, which holds the trademark on the name; the same method is implemented in the R package earth and in SAS as PROC ADAPTIVEREG (from SAS/STAT 13.1).</p>
+
+<h2 id="s5"><span class="sn">10.5</span>Elastic net GLMs</h2>
+<p>With many candidate predictors, overfitting is a real danger for a GLM. A GLM uses every predictor it is given as fully as it can: it finds the coefficients that minimise the deviance on the training data. With too many predictors it starts fitting random noise in the training data and may then predict poorly on new data. Choosing which variables to include is the defence, and with many candidates it is hard.</p>
+<p><b>Elastic net GLMs</b> protect against overfitting even with many predictors. Their model is exactly the GLM’s; only the fitting differs. Instead of minimising the deviance alone, an elastic net minimises the deviance plus a <b>penalty</b> on the size of the coefficients, which keeps the fit from pushing them too far. Written out in full, it minimises</p>
+$$\text{Deviance} \;+\; \lambda\Bigl[\,\alpha\bigl(|\beta_1| + |\beta_2| + \cdots + |\beta_p|\bigr) \;+\; (1 - \alpha)\,\tfrac{1}{2}\bigl(\beta_1^2 + \beta_2^2 + \cdots + \beta_p^2\bigr)\Bigr],$$
+<p>and in short form</p>
+$$\text{Deviance} \;+\; \lambda\left[\alpha \sum_{j=1}^{p} |\beta_j| \;+\; (1 - \alpha)\,\frac{1}{2}\sum_{j=1}^{p} \beta_j^2\right] .$$
+<p>The intercept \(\beta_0\) is not penalised. The first term is the GLM’s deviance; everything after the plus sign is the <b>penalty term</b>. Inside the brackets is a weighted average of the sum of the coefficients’ absolute values and half the sum of their squares, with weight \(\alpha\) between 0 and 1. The two ends are older methods: \(\alpha = 1\) is the <b>lasso</b> (absolute values only) and \(\alpha = 0\) is <b>ridge regression</b> (squares only). What matters is that the bracket grows as the coefficients move away from 0, so larger coefficients cost more.</p>
+<p>Before fitting, every predictor is centred and scaled to standard deviation 1, so that a coefficient of a given size means about the same for every variable and the penalty treats them fairly. Most software reports the coefficients back on the original scales, so this causes no difficulty in use.</p>
+<p>The more important tuning parameter is \(\lambda\), outside the brackets: it sets how severe the penalty is. Raising \(\lambda\) forces the coefficients towards 0, and some less important ones become exactly 0, which removes their variables from the model. The monograph’s Figure 30 plots each coefficient of a five-predictor model against \(\lambda\), decreasing from left to right. At the far left the penalty is so severe that no variable has a non-zero coefficient. Moving right, the strongest variable enters first and grows; then others join; at the far right the coefficients approach the GLM’s maximum likelihood estimates. Figure 10.5 does the same on simulated data.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 10.5</span><b>Elastic net coefficient paths</b></div>
+<div data-fig="elastic"></div>
+<figcaption>Simulated claim counts with five standardized predictors A to E (true coefficients 0.08, −0.06, 0.04, 0 and 0.15 per standard deviation; C and D correlated 0.8). Left: each coefficient along a grid of 31 values of λ, decreasing to the right and ending at λ = 0; the orange line is the current λ. Right: deviance on holdout data along the same grid; the filled dot is its minimum. Start where nothing enters, tune, then go to the GLM, then try ridge.</figcaption></figure>
+
+<p>In practice \(\lambda\) is tuned by cross-validation (§4.3.4). The result usually predicts new data better than a GLM. After all, the GLM is the special case \(\lambda = 0\), so tuning can return the GLM if it really is best; usually a non-zero penalty does better. And a non-zero penalty <b>shrinks</b> the coefficients, the same effect as credibility and as the GLMMs of §10.1. Elastic nets in fact bear direct relationships to many classical credibility models (Miller 2015), so they too bring credibility into the GLM framework.</p>
+<p>Elastic nets have further advantages. They select variables automatically: a variable not important enough to justify its cost under the penalty gets a coefficient of exactly 0. And they behave much better than GLMs with highly correlated predictors (§2.9): the penalty stops the coefficients from “blowing up” in opposite directions; typically one or two of a correlated group are kept, with moderate coefficients. Their main disadvantage is computing cost: fitting an elastic net and tuning \(\lambda\) takes far more time and resources than a GLM, which can make them impractical for very large data sets.</p>
+<p>Elastic nets are implemented in the R package glmnet and in SAS through PROC GLMSELECT (from SAS/STAT 13.1). When the monograph was written, glmnet did not support the gamma or Tweedie distributions; the HDtweedie package provides an elastic net for the Tweedie, and setting its power to \(p = 2\) gives the gamma.</p>
+
+<details class="lay uh"><summary><small>Under the hood</small>Why the lasso gives exact zeros and ridge does not</summary><div>
+<p>Elastic nets are usually fitted one coefficient at a time (coordinate descent) inside the IRLS loop of §2: near the current fit the deviance is approximately a weighted sum of squares, and one coefficient \(\beta_j\) enters it as a parabola \(h\beta_j^2 - s\beta_j\), with \(h = \sum_i W_i x_{ij}^2\) and \(s = 2\sum_i W_i x_{ij} r_i\), where \(r_i\) is the working residual with \(\beta_j\)’s own contribution added back. Adding the penalty and minimising gives</p>
+$$\beta_j \;=\; \frac{\operatorname{sign}(s)\,\max\bigl(|s| - \lambda\alpha,\; 0\bigr)}{2h + \lambda(1 - \alpha)} .$$
+<p>The absolute-value part subtracts a fixed amount \(\lambda\alpha\) from \(|s|\): if the evidence \(|s|\) for the variable is smaller than that, the coefficient is exactly 0 (<b>soft thresholding</b>). The squared part only enlarges the denominator, multiplying the estimate by \(2h/(2h + \lambda(1 - \alpha))\), which shrinks but never reaches 0. That factor has the shape of a credibility weight, \(Z = n/(n + k)\), with \(2h\) playing the part of the volume of data. Figure 10.5 uses exactly this update.</p>
+</div></details>
+
+<h3>What to take from this part</h3>
+<ul>
+<li>A GAM replaces each straight-line term \(\beta_j x_{ij}\) with a smooth function \(f_j(x_{ij})\) estimated from the data; effects are read from graphs, and the smoothing parameters must be tuned to avoid overfitting.</li>
+<li>MARS adds hinge functions with automatically chosen cut points, selects variables, and can find interactions. Its terms can be copied into a GLM, with care for spurious effects.</li>
+<li>An elastic net minimises deviance plus \(\lambda\) times a mix of the lasso and ridge penalties. Tuned by cross-validation, it shrinks coefficients like credibility, drops weak variables (when \(\alpha &gt; 0\)), and copes with correlated predictors; the GLM is the case \(\lambda = 0\).</li>
+<li>All three keep most of the GLM’s interpretability while relaxing one of its limitations.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. In the MARS table, what is the slope of log severity with respect to log(AoC) for buildings older than 32 years, and what does the model say about buildings aged 3 and 6 years?</summary><div>The slope is the sum of all three hinge coefficients: \(1.8977 - 2.9557 + 1.2980 = 0.2400\). Below the first cut point (\(\ln 7\), 7 years) every hinge is 0 and there is no plain \(\log(\text{AoC})\) term, so buildings aged 3 and 6 years get the same building-age effect.</div></details>
+<details class="ck"><summary>2. In one coordinate step of an elastic net, \(s = 40\) and \(2h = 500\). What is the new coefficient when \(\lambda\alpha = 30\) and \(\lambda(1 - \alpha) = 0\)? When \(\lambda\alpha = 50\)?</summary><div>With \(\lambda\alpha = 30\): \(\beta = (40 - 30)/(500 + 0) = 0.02\). With \(\lambda\alpha = 50\): \(|s| = 40 &lt; 50\), so \(\beta = 0\) and the variable drops out. Without any penalty it would be \(40/500 = 0.08\).</div></details>
+<details class="ck"><summary>3. Why does the GAM of Figure 10.3 turn into a GLM with straight-line terms as \(\lambda \to \infty\)?</summary><div>The penalty adds up squared second differences of the spline weights, \((\theta_k - 2\theta_{k+1} + \theta_{k+2})^2\). These are all zero only when the weights lie on a straight line, and B-splines with weights on a straight line add up to a straight-line function. An infinite penalty forbids everything else, leaving \(\beta_0 + \beta_1 x_1 + \beta_2 x_2\): the GLM. The table of Figure 10.3 shows its 3 effective degrees of freedom.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch10/"><small>&larr; Previous</small><b>Chapter 10, part 1 · Mixed models and dispersion models</b></a><a class="r" href="../"><small>End of the book &rarr;</small><b>Back to the contents</b></a></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Goldburd, M., Khare, A., Tevet, D. and Guller, D. <i>Generalized Linear Models for Insurance Rating</i>, CAS Monograph Series No. 5, Second Edition (2025 revision). Casualty Actuarial Society. Chapter 10: GAMs with Equations 25 and 26 and Figure 28 (§10.3), MARS with Table 14 and Figure 29 (§10.4), and elastic net GLMs with Equation 27, footnotes 27 to 30 and Figure 30 (§10.5). <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">Monograph page</a>, <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF</a>.</li>
+<li>Miller, H. (2015). <i>A Discussion on Credibility and Penalised Regression, with Implications for Actuarial Work.</i> Actuaries Institute 2015 ASTIN, AFIR/ERM and IACA Colloquia.</li>
+<li>Friedman, J. H. (1991). “Multivariate Adaptive Regression Splines.” <i>The Annals of Statistics</i> 19(1): 1–67, for the MARS search and the GCV criterion in the Under the hood box.</li>
+<li>Eilers, P. H. C. and Marx, B. D. (1996). “Flexible Smoothing with B-splines and Penalties.” <i>Statistical Science</i> 11(2): 89–121, for the penalized splines of Figure 10.3.</li>
+<li>Figures 10.3 to 10.5 use this site’s own simulated data.</li>
+</ul>
+</main>
+</body>
+</html>
