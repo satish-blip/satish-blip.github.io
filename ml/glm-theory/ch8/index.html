@@ -54,7 +54,7 @@
 <figcaption>Companion figure. A pure premium model on 60,000 simulated policies (territory and young driver, each claim capped at 50,000, exposure as the weight; the same model is rebuilt in Figure 8.2), refitted with the Tweedie power you choose, on its own training data. Bars show fitted minus actual losses for each group. Start with p = 1, where every group balances exactly, then raise p, then make the scoring mistake.</figcaption></figure>
 
 <details class="lay uh"><summary><small>Under the hood</small>Why the totals balance exactly when p = 1</summary><div>
-<p>Recall from §2.6 that a GLM’s coefficients solve one equation for each coefficient: the derivative of the log-likelihood with respect to that coefficient set to zero. For a log link, \(\ln \mu_i = \beta_0 + \beta_1 x_{i1} + \cdots + \beta_p x_{ip}\), so \(\partial \mu_i / \partial \beta_j = \mu_i x_{ij}\). With prior weights \(w_i\) and variance function \(V(\mu) = \mu^{p}\) (§2.7.3), the equation for coefficient \(\beta_j\) is, written out in full,</p>
+<p>Recall from Chapter 2 that a GLM’s coefficients maximise the likelihood. At the maximum, the derivative of the log-likelihood with respect to each coefficient is zero, which gives one equation per coefficient. For a log link, \(\ln \mu_i = \beta_0 + \beta_1 x_{i1} + \cdots + \beta_p x_{ip}\), so \(\partial \mu_i / \partial \beta_j = \mu_i x_{ij}\). With prior weights \(w_i\) and variance function \(V(\mu) = \mu^{p}\) (§2.7.3), the equation for coefficient \(\beta_j\) is, written out in full,</p>
 $$w_1\,\frac{y_1 - \mu_1}{\mu_1^{\,p}}\,\mu_1\,x_{1j} \;+\; w_2\,\frac{y_2 - \mu_2}{\mu_2^{\,p}}\,\mu_2\,x_{2j} \;+\; \cdots \;+\; w_n\,\frac{y_n - \mu_n}{\mu_n^{\,p}}\,\mu_n\,x_{nj} \;=\; 0,$$
 <p>and in short form</p>
 $$\sum_{i=1}^{n} w_i\,(y_i - \mu_i)\,\mu_i^{\,1-p}\,x_{ij} \;=\; 0 .$$
@@ -74,7 +74,7 @@ $$(L_1 - e_1\mu_1) + (L_2 - e_2\mu_2) + \cdots + (L_n - e_n\mu_n) \;=\; 0, \qqua
 <p>In every case it is far easier to send a document that already exists than to rebuild the answers from first principles when your memory of the work has faded. To meet these needs, documentation should:</p>
 <ol>
 <li><b>Include everything needed to reproduce the model, from source data to model output.</b> Someone else, given the documentation and the source data, should arrive at exactly the same coefficients.</li>
-<li><b>Include all assumptions, and the justification for every decision.</b> Not only that the territory base level is B, but why: it has the most exposure (§2.4.2).</li>
+<li><b>Include all assumptions, and the justification for every decision.</b> Not only that the territory base level is B, but why: it has the most exposure (§2.4.3).</li>
 <li><b>Disclose every data issue found, and how it was resolved</b> (Chapter 4).</li>
 <li><b>Discuss any reliance on external models or external stakeholders</b>: a vendor’s territory score, a catastrophe model, loss development factors supplied by the reserving team.</li>
 <li><b>Discuss the model’s performance, structure and shortcomings</b>: the validation results of Chapter 7, and what the model does not capture.</li>
@@ -88,7 +88,7 @@ $$(L_1 - e_1\mu_1) + (L_2 - e_2\mu_2) + \cdots + (L_n - e_n\mu_n) \;=\; 0, \qqua
 
 <p>With everything documented, the rebuild is exact: territory relativities 0.827, 1 and 1.448, a young-driver relativity of 1.675, and a base premium of 307 per year. Leaving out a single decision changes the answer, and each in a different way.</p>
 <ul>
-<li><b>The base level left out.</b> The successor uses territory A as the base, so the territory relativities become 1, 1.210 and 1.751 and the base premium 253, yet every premium is unchanged. A change of base level only re-expresses the same model (§2.4.2), but a reader comparing the two tables would think it had changed.</li>
+<li><b>The base level left out.</b> The successor uses territory A as the base, so the territory relativities become 1, 1.210 and 1.751 and the base premium 253, yet every premium is unchanged. A change of base level only re-expresses the same model (§2.4.3), but a reader comparing the two tables would think it had changed.</li>
 <li><b>The cap left out.</b> About 15 claims above 50,000 return at full size. Their chance location now moves the relativities, and premiums change by up to 12%.</li>
 <li><b>The excluded records left out.</b> The migrated records are kept, coded as territory A. They are really riskier policies, so territory A’s relativity rises from 0.827 to 0.903 and territory A premiums rise by about 7 to 10%.</li>
 <li><b>The exposure treatment left out.</b> Every record is treated as one policy-year. Every premium falls, and territory C’s falls most (to 0.35 of the original), because its policies are mostly part-year and so their losses per record look small.</li>
@@ -147,7 +147,7 @@ large_loss_load &lt;- sum(model_data$loss) / sum(model_data$loss_capped)</pre>
 
 <p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
 
-<nav class="bk-next" aria-label="Chapters"><a href="../ch7/"><small>&larr; Previous</small><b>Chapter 7 · Model validation and selection</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 9 · Other topics</b></span></nav>
+<nav class="bk-next" aria-label="Chapters"><a href="../ch7/"><small>&larr; Previous</small><b>Chapter 7 · Model validation and selection</b></a><a class="r" href="../ch9/"><small>Next &rarr;</small><b>Chapter 9 · Other topics</b></a></nav>
 
 <h2 id="credits">Sources and credits</h2>
 <ul class="bk-credits">

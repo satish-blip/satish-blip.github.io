@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 9: other topics · GLM theory: a companion to CAS Monograph 5 | Satish Thuwal</title>
+<meta name="description" content="Chapter 9 of a reading companion to CAS Monograph 5: why deductibles and other coverage options belong outside the GLM, territory models as offsets, and ensembling, with interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/glm-theory/ch9/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../book.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../book.js"></script>
+<script defer src="fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">GLM theory</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="on pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav>
+<main class="bk" id="main">
+<p class="kicker">GLM theory · Chapter 9 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Other Topics</h1>
+<p class="lede">Three situations where the plain GLM recipe needs care: coverage options such as deductibles, which the insured chooses; territories, which have too many levels for a GLM; and the choice between two equally good models, where the best answer is often to average them.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 9 of <i>Generalized Linear Models for Insurance Rating</i></b>, CAS Monograph No. 5, Second Edition (2025 revision), by Mark Goldburd, Anand Khare, Dan Tevet and Dmitriy Guller, © Casualty Actuarial Society. The argument against estimating coverage options in the GLM (with its footnotes 19 and 20), territory modelling with offsets in both directions, and ensembling (with footnote 21 on geometric averages) follow the monograph; the wording, the worked numbers, the simulated data and the interactive figures (the monograph’s Chapter 9 has none) are this site’s own. The original is free to read at casact.org: <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">monograph page</a>, <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF</a>.</p>
+
+<h2 id="s1"><span class="sn">9.1</span>Modelling coverage options with GLMs (why you probably shouldn’t)</h2>
+<p>The variables in a rating plan are of two broad kinds:</p>
+<ul>
+<li><b>Characteristics of the insured</b> or of the insured property: driver age or vehicle type in motor insurance; construction type or territory in homeowners insurance; industry classification in general liability.</li>
+<li><b>Options chosen by the insured</b>: the deductible, the policy limit, which groups of perils are covered.</li>
+</ul>
+<p>It is tempting to put the options into the GLM with everything else. Doing so sometimes gives results that look wrong, and the deductible is the classic example.</p>
+<p>A <b>deductible</b> \(d\) is the part of each loss the insured pays. If a loss of size \(X\) occurs (the <b>ground-up loss</b>), the insurer pays nothing when \(X \le d\) and \(X - d\) when \(X &gt; d\). In one formula the payment is \((X - d)_+ = \max(X - d,\, 0)\). A higher deductible means less cover, so it should mean a lower premium. How much lower follows from the size distribution of ground-up losses. The <b>loss elimination ratio</b> is the share of expected ground-up losses that the deductible removes:</p>
+$$\text{LER}(d) \;=\; \frac{E[\min(X, d)]}{E[X]} \;=\; 1 - \frac{E[(X - d)_+]}{E[X]} .$$
+<p>Relative to a base deductible \(d_0\), the <b>deductible factor</b> is the ratio of expected payments per ground-up claim, with the claim frequency unchanged:</p>
+$$\text{factor}(d) \;=\; \frac{E[(X - d)_+]}{E[(X - d_0)_+]} \;=\; \frac{1 - \text{LER}(d)}{1 - \text{LER}(d_0)} .$$
+<p>In Figure 9.1, ground-up losses are lognormal with mean 4,000 (and log standard deviation 1.2), and the base deductible is 500. The factors are 0.888 for a deductible of 1,000 and 0.656 for 2,500. This is the <b>pure effect</b> of the deductible: what the same insured would cost with less cover. It splits into a frequency part and a severity part. Fewer claims exceed the deductible: the share of ground-up claims that is paid falls to \(P(X &gt; 1{,}000)/P(X &gt; 500) = 0.816\) and \(0.479\) of the base. But each paid claim is larger on average, because the small claims are gone: the severity factors are \(0.888/0.816 = 1.088\) and \(0.656/0.479 = 1.370\). So in a <i>severity</i> model a higher deductible is expected to have a factor above 1; only in a frequency or pure premium model is a factor above 1 surprising.</p>
+<p>Yet when the deductible is entered as a categorical variable in a pure premium GLM, with the basic deductible as the base level, it is not unusual to get a positive coefficient for a higher deductible, so a factor above 1, and a highly significant one. Taken at face value, it says to charge more for less cover.</p>
+<p>The explanation is that <b>correlation does not imply causation</b>. A GLM coefficient measures association, not the effect of changing the variable. Characteristics that the model does not capture, often called <b>latent variables</b>, may be correlated with the variable in question and flow into its coefficient. Insureds with high deductibles may be systematically worse risks than others in their class:</p>
+<ul>
+<li>Choosing a high deductible may reflect an insured’s appetite for risk, which shows up in other ways too.</li>
+<li>An underwriter who recognises a risk as poor may require a higher deductible as a condition of cover.</li>
+</ul>
+<p>The GLM’s deductible coefficients then carry this <b>selection effect</b> as well as the pure effect. Figure 9.1 simulates it: a hidden risk raises claim frequency, and the setting controls how strongly it drives the choice of deductible.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 9.1</span><b>A deductible in the GLM picks up who chooses it</b></div>
+<div data-fig="deductible"></div>
+<figcaption>Companion figure. 100,000 simulated policies with deductibles of 500 (50%), 1,000 (30%) and 2,500 (20%), a rating class, and a hidden risk the GLMs cannot see. Bars show the deductible factors from three GLMs (pure premium, frequency, severity) and the pure loss elimination factor; in the table, brackets give the pure frequency and severity effects. Start with no selection, then increase it.</figcaption></figure>
+
+<p>Results like these have led some to conclude that GLMs “don’t work” for deductibles. That is not quite fair. The GLM factors may well be predictive, <i>if</i> the aim is to predict the losses of the existing policies. But the aim of pricing is to set rates for policies sold in the future. For most variables, correlation with a latent variable is welcome: if a variable we hold also tells us something about one we do not, so much the better. (An important exception: a variable correlated with a protected class, or with any other characteristic that may not be used in rating. Then the actuary must make sure the model meets all regulatory requirements and actuarial standards of practice.) For an option the insured chooses, it is different. If its factor reflects anything other than pure loss elimination, it changes the incentives. A deductible factor that is too high, or above 1, pushes insureds away from that deductible; the mix of who chooses each option changes, and the past results that produced the factor will not repeat for new policies.</p>
+<p>So factors for coverage options, such as deductible factors, increased limit factors (ILFs) and peril group factors, should be estimated outside the GLM with traditional loss elimination methods, and then entered into the GLM as an <b>offset</b> (§2.6). With \(\text{DF}_i\) the deductible factor of policy \(i\), the GLM is, written out in full,</p>
+$$\ln \mu_i \;=\; \ln \text{DF}_i + \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \cdots + \beta_p x_{ip},$$
+<p>and in short form</p>
+$$\ln \mu_i \;=\; \ln \text{DF}_i + \beta_0 + \sum_{j=1}^{p} \beta_j x_{ij} .$$
+<p>The offset’s coefficient is fixed at 1, so the deductible enters at exactly its loss elimination value, and the other coefficients are estimated given it.</p>
+
+<details class="lay ac"><summary><small>Actuarial context</small>Loss elimination in practice</summary><div>
+<p>Loss elimination ratios are usually estimated from losses on policies with a low deductible, or with no deductible, because a deductible hides the losses below it: on a policy with a 2,500 deductible, a 1,000 loss is never reported. Losses must therefore be adjusted to a common basis (developed and trended) before the ratios are computed, and a fitted size-of-loss distribution can fill in where data are thin. Increased limit factors are the mirror image: they price the losses above a basic limit. Werner and Modlin’s <i>Basic Ratemaking</i> covers both in its chapter on special classification, which also covers territorial ratemaking (§9.2).</p>
+</div></details>
+
+<h2 id="s2"><span class="sn">9.2</span>Territory modelling</h2>
+<p>A <b>territory</b> is a geographic rating unit: a postcode, a county, a grid cell. Territories fit poorly into a GLM. Other variables are continuous or can be grouped into a manageable number of levels (§5.5), but there may be hundreds, thousands or hundreds of thousands of territories, and grouping them into a few levels throws away much of the geographic signal. So territories are modelled with other techniques, such as <b>spatial smoothing</b>, which estimates each area’s risk by borrowing information from nearby areas, so that a thinly populated area is not priced on its own few claims alone. These techniques are beyond the scope of the monograph.</p>
+<p>The classification plan, though, must still take territory into account, because territory is related in complicated ways to the other variables: young drivers may be concentrated in cities, older homes in particular towns. Leave territory out and a correlated variable will <b>proxy</b> for it, picking up part of the territory effect in its own relativity. The solution is to include territory as an offset: give each record its indicated territory loss cost \(T_i\) from the standalone territory model, relative to the average, and fit</p>
+$$\ln \mu_i \;=\; \ln T_i + \beta_0 + \beta_1 x_{i1} + \cdots + \beta_p x_{ip} .$$
+<p>The classification variables are then fitted after territory is accounted for, so they cannot proxy for it.</p>
+<p>It is a two-way street. The territory model should in turn be offset for the classification plan, or the territory estimates will proxy for class (a territory full of young drivers looks costly partly because of its drivers). So the process is iterative: fit each model with the other’s latest output as an offset, and repeat until the answers stop changing. In theory this could be done in one joint fit; in practice the two models are often updated at different times by different teams, so convergence may take years. Figure 9.2 runs the rounds.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 9.2</span><b>Classification and territory models, offsetting each other</b></div>
+<div data-fig="territory"></div>
+<figcaption>Companion figure. 40 simulated territories with known relativities; young drivers (true relativity 1.5) are more or less concentrated in the costly ones. Round 0 is the classification model with no territory offset; each round then refits the territory factors given the class model, and the class model given the new territory factors. Left: the young-driver relativity by round, against a joint GLM with both variables. Right: the territory factors used as the offset, against the truth.</figcaption></figure>
+
+<details class="lay uh"><summary><small>Under the hood</small>Why the rounds converge, and to what</summary><div>
+<p>Each round maximises the likelihood over one set of coefficients (territory or class) with the other held fixed. Neither step can lower the likelihood, so the rounds climb steadily, and they can only stop where neither set can be improved given the other: at the joint maximum, the GLM that fits territory and class together. This scheme is known in statistics as <b>backfitting</b> (or block coordinate ascent). How fast it gets there depends on how strongly the two variables are related: with young drivers spread evenly across territories, one round is enough; the stronger the concentration, the more rounds are needed. In practice the territory model is a smoothing model rather than a GLM with one coefficient per territory, so the limit is close to, not exactly, a joint GLM.</p>
+</div></details>
+
+<h2 id="s3"><span class="sn">9.3</span>Ensembling</h2>
+<p>Suppose two strong modellers, Alice and Bob, are asked to build a homeowners pure premium model independently, from the same data. Their finished models differ, because there is no single right way to build a model: each includes variables the other left out; a continuous variable is grouped into buckets in one model and fitted with a polynomial in the other. Yet on testing they perform equally well: the loss ratio and double lift charts show the same improvement over the current plan, and the Gini indices on the holdout set and in cross-validation are almost the same. Which model is better?</p>
+<p>Most likely the answer is: both. A combination of the two will probably beat either one. A model that combines the predictions of two or more models is an <b>ensemble model</b>. There are many ways to combine models, but a simple and powerful one is the plain average of their predictions. Two well-built models averaged together almost always beat one, and three do better still. This is the <b>ensemble effect</b>. More models generally help, with diminishing returns. Ensembling is a notable exception to the <b>parsimony principle</b> (“keep it simple”): adding models to an ensemble makes it more complex but rarely makes it worse.</p>
+<p>A familiar example is the “guess the number of jelly beans in the jar” game. Any one guess is likely to be well off, but the average of all the guesses is often remarkably close, because some people guess too high and some too low. Models are similar: one over-predicts in one segment and under-predicts in another; a different model has different flaws; averaged, the flaws partly cancel, and the gain can be large.</p>
+<p>There is one condition: the models’ errors should be as <b>uncorrelated</b> as possible, so that the models do not all miss in the same way. (The jelly bean average fails if everyone makes the same mistake.) So if ensembling is the plan, the models are best built by separate people or teams working independently, sharing little or no information. Figure 9.3 shows both cases.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 9.3</span><b>Averaging independently built models</b></div>
+<div data-fig="ensemble"></div>
+<figcaption>Companion figure. A simulated claim frequency with a U-shaped age effect and four other variables. Working independently, Alice, Bob and Carol each miss one variable and shape age differently (buckets, a quadratic, a hinge); sharing ideas, all three use age buckets and miss the same variable. Error is measured against the true frequency, which a simulation knows, on 30,000 holdout policy-years.</figcaption></figure>
+
+<p>When both models are log-link GLMs, the multiplicative form can be kept by taking the <b>geometric average</b> of the predictions instead of the arithmetic one. For two models, written out in full,</p>
+$$\hat\mu_i \;=\; \sqrt{\hat\mu_i^{A}\,\hat\mu_i^{B}}, \qquad \ln \hat\mu_i \;=\; \tfrac{1}{2}\left(\beta_0^{A} + \beta_0^{B}\right) + \tfrac{1}{2}\left(\beta_1^{A} + \beta_1^{B}\right) x_{i1} + \cdots ,$$
+<p>and for \(m\) models in short form</p>
+$$\hat\mu_i \;=\; \Bigl(\prod_{k=1}^{m} \hat\mu_i^{(k)}\Bigr)^{1/m}, \qquad \ln \hat\mu_i \;=\; \frac{1}{m}\sum_{k=1}^{m} \ln \hat\mu_i^{(k)} .$$
+<p>Equivalently, each factor in the ensemble’s rating table is the geometric average of the models’ factors for that level. A variable that a model does not use counts as a factor of 1.00 in that model. For example, if Alice’s young-driver factor is 1.44 and Bob’s is 1.69, the ensemble’s is \(\sqrt{1.44 \times 1.69} = \sqrt{2.4336} = 1.56\).</p>
+
+<details class="lay uh"><summary><small>Under the hood</small>How much averaging helps</summary><div>
+<p>Let two models’ errors on a policy (say, in log terms) be \(e_A\) and \(e_B\), each with mean 0 and variance \(\sigma^2\), and correlation \(\rho\). The average’s error \(\tfrac{1}{2}(e_A + e_B)\) has variance</p>
+$$\tfrac{1}{4}\left(\sigma^2 + \sigma^2 + 2\rho\sigma^2\right) \;=\; \sigma^2\,\frac{1 + \rho}{2} .$$
+<p>With uncorrelated errors (\(\rho = 0\)) the variance halves; with perfectly correlated errors (\(\rho = 1\)) nothing is gained. For \(m\) models with equal variances and equal pairwise correlations, the variance is \(\sigma^2\left(\rho + \frac{1 - \rho}{m}\right)\): it falls towards \(\rho\sigma^2\) as \(m\) grows, never below it. That is the diminishing return, and the reason independence matters more than the number of models. Real models also have systematic errors (bias), which average out only when the models miss in different directions, as Alice, Bob and Carol do in Figure 9.3.</p>
+</div></details>
+
+<h3>What to take from this chapter</h3>
+<ul>
+<li>Coverage options chosen by the insured (deductibles, limits, peril groups) should not be estimated in the GLM: their coefficients pick up selection effects. Estimate them with loss elimination methods and enter them as an offset.</li>
+<li>A deductible’s pure effect lowers frequency and raises severity; its factor relative to a base deductible is \(E[(X - d)_+]/E[(X - d_0)_+]\).</li>
+<li>Territories have too many levels for a GLM: model them separately (for example by spatial smoothing), include the territory loss cost as an offset in the classification model, offset the territory model for the classification plan, and iterate.</li>
+<li>Averaging well-built models usually beats any one of them, provided their errors are not strongly correlated: build them independently. For log-link GLMs, a geometric average keeps the plan multiplicative.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. With a base deductible of 500, expected payments per ground-up claim are 3,000 at a deductible of 500 and 2,600 at 1,000. A pure premium GLM gives the 1,000 deductible a factor of 1.05. Which factor should the rating plan use?</summary><div>The loss elimination factor, \(2{,}600/3{,}000 = 0.867\), entered as an offset. The GLM’s 1.05 most likely mixes the pure effect with the kind of insured who chooses (or is required to take) a 1,000 deductible. Charging 1.05 would charge more for less cover and would change who chooses each deductible in future. Compare the “Strong selection” preset of Figure 9.1.</div></details>
+<details class="ck"><summary>2. Alice’s territory C factor is 1.25, Bob’s is 1.44, and Carol’s model does not use territory. What is territory C’s factor in the geometric-average ensemble of all three?</summary><div>Carol counts as 1.00, so the factor is \((1.25 \times 1.44 \times 1.00)^{1/3} = 1.8^{1/3} = 1.216\).</div></details>
+<details class="ck"><summary>3. Two models each have prediction errors with standard deviation 10%, correlated 0.5. What is the standard deviation of the error of their average? What if they were uncorrelated?</summary><div>The variance is \(\sigma^2 (1 + \rho)/2\), so the standard deviation is \(10\% \times \sqrt{1.5/2} = 10\% \times 0.866 = 8.66\%\). Uncorrelated: \(10\% \times \sqrt{1/2} = 7.07\%\). Compare “Independent modellers” and “Modellers who share ideas” in Figure 9.3.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch8/"><small>&larr; Previous</small><b>Chapter 8 · Model documentation</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 10 · Variations on the GLM</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Goldburd, M., Khare, A., Tevet, D. and Guller, D. <i>Generalized Linear Models for Insurance Rating</i>, CAS Monograph Series No. 5, Second Edition (2025 revision). Casualty Actuarial Society. Chapter 9: coverage options and the deductible example with footnotes 19 and 20 (§9.1), territory modelling with offsets in both directions (§9.2), and ensembling, the jelly bean example and footnote 21 on geometric averages (§9.3). <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">Monograph page</a>, <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF</a>.</li>
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition, Casualty Actuarial Society, 2016: the chapter on special classification (territorial ratemaking, increased limit factors, deductible pricing), for the actuarial context box.</li>
+<li>Figures 9.1 to 9.3 use this site’s own simulated data.</li>
+</ul>
+</main>
+</body>
+</html>
