@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 16, Claims-Made Ratemaking · Ratemaking: a companion to Werner and Modlin | Satish Thuwal</title>
+<meta name="description" content="Chapter 16 of a companion to Werner and Modlin's Basic Ratemaking: report year aggregation, the five principles of claims-made policies, retroactive dates, step factors and tail cover, with 3 interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/ratemaking/ch16/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../../glm-theory/book.css">
+<link rel="stylesheet" href="../rm.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../../glm-theory/book.js"></script>
+<script defer src="../rm.js"></script>
+<script defer src="../ch16/fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">Ratemaking</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="on pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">Ratemaking · Chapter 16 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Claims-Made Ratemaking</h1>
+<p class="lede">In long-tailed liability lines, claims can surface years after the event, so mistakes in pricing show up years too late. A claims-made policy covers claims by the date they are reported, which shortens the forecast an actuary must make. This chapter shows how the two kinds of cover line up, why claims-made prices are less risky, and how to switch between them without gaps or overlaps.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 16 of <i>Basic Ratemaking</i></b>, Fifth Edition (May 2016), by Geoff Werner and Claudine Modlin, © Casualty Actuarial Society, 2016. The order of ideas follows the original, and its examples (the report year grid of Tables 16.1 and 16.2, the numerical example of Tables 16.3 to 16.5, the coverage diagrams of Tables 16.6 to 16.10 and the step factors of Table 16.8) are used, with credit, in Figures 16.1 to 16.3; the wording and the figures are this site’s own. The original does not number its sections; the numbers here are this companion’s. It is free to read at casact.org: <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF of the Fifth Edition</a>.</p>
+
+<h2 id="s1"><span class="sn">16.1</span>Why claims-made cover exists</h2>
+<p>In the 1960s and 1970s, loss trends in many liability lines rose sharply, from high economic and social inflation and from more frequent claims. Professional liability, medical malpractice above all, was hit hardest. Because these are <b>long-tailed</b> lines (Chapter 6), claims take years to be reported and settled, so it took insurers several years to see that their products were badly underpriced. They then cut cover, filed large rate increases, or both. The delay shows how much more <b>pricing risk</b> long-tailed products carry than short-tailed ones.</p>
+<p>The long wait from occurrence to settlement has two parts:</p>
+<ul>
+<li>the <b>reporting lag</b>, from occurrence to report, which drives pure <b>IBNR</b> (incurred but not reported claims). A physician’s error may take years to cause symptoms that lead to a claim;</li>
+<li>the <b>settlement lag</b>, from report to settlement, which drives <b>IBNER</b> (incurred but not enough reported, the future growth of known claims). Ongoing treatment and long court cases can take years.</li>
+</ul>
+<p>To reduce the pricing risk, the industry introduced <b>claims-made</b> cover. Its <b>coverage trigger</b> is the date a claim is <b>reported</b>, not the date the event <b>occurs</b>. The cover itself is the same; what changes is the timing of the pricing decision. For a claims-made policy the actuary projects only the claims reported during next year’s policy period; for an occurrence policy in a long-tailed line, claims reported many years into the future.</p>
+
+<h2 id="s2"><span class="sn">16.2</span>Report year aggregation</h2>
+<p>Arrange claims in a grid: one row per <b>report year</b>, one column per <b>report lag</b> (whole years from occurrence to report). Write \(L(Y, i)\) for the claims reported in year \(Y\) with lag \(i\), so they occurred in year \(Y - i\). For example \(L(2010, 0)\) occurred and was reported in 2010, and \(L(2012, 2)\) was reported in 2012 but occurred in 2010. Each row is a report year, each column a lag, and each diagonal from top left to bottom right one <b>accident year</b>.</p>
+<p>An annual <b>occurrence policy</b> written on 1 January 2010 covers claims that occur in 2010, whenever they are reported: the diagonal</p>
+$$\text{Occurrence policy}(2010) = L(2010,0) + L(2011,1) + L(2012,2) + L(2013,3) + L(2014,4).$$
+<p>With a maximum report lag of \(N\) years, for any year \(Y\):</p>
+$$\text{Occurrence policy}(Y) = \sum_{i=0}^{N} L(Y + i,\, i).$$
+<p>A <b>claims-made policy</b> written on 1 January 2010 covers claims reported in 2010, whatever the lag: the row</p>
+$$\text{Claims-made policy}(2010) = L(2010,0) + L(2010,1) + L(2010,2) + L(2010,3) + L(2010,4),$$
+$$\text{Claims-made policy}(Y) = \sum_{i=0}^{N} L(Y,\, i).$$
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 16.1</span><b>Claims-made is a row, occurrence is a diagonal</b><span class="src">Text’s example</span></div>
+<div data-rfig="cmGrid"></div>
+<figcaption>The text’s Tables 16.1 and 16.2, with a maximum report lag of four years. The other policy years are this site’s.</figcaption></figure>
+
+<h2 id="s3"><span class="sn">16.3</span>The five principles</h2>
+<p>Marker and Mohl (1980) set out five principles that explain how claims-made cover reduces pricing risk:</p>
+<ol>
+<li>A claims-made policy should always cost less than an occurrence policy as long as claim costs are increasing.</li>
+<li>If there is a sudden, unpredictable change in the underlying trends, a claims-made policy priced on the old trend will be closer to the correct price than an occurrence policy priced on the old trend.</li>
+<li>If there is a sudden, unexpected shift in the reporting pattern, the cost of a <b>mature</b> claims-made policy (one that covers claims reported in the policy period whatever their accident date) changes little, if at all, compared with the occurrence policy.</li>
+<li>Claims-made policies have no liability for IBNR, so the risk that reserves prove inadequate is much smaller.</li>
+<li>Claims-made policies earn much less investment income than occurrence policies.</li>
+</ol>
+<p>The text illustrates them with simple assumptions (relaxing them makes the numbers harder to read but does not change the conclusions): exposure is constant; the average loss cost for report year 2010 is $1,000; loss costs rise 5% a report year; all claims are reported within five years, 20% at each lag; and loss costs do not depend on the lag. So each 2010 cell is \(20\% \times \$1{,}000 = \$200\), and each cell of report year \(Y\) is \(\$200 \times 1.05^{\,Y - 2010}\). Then</p>
+$$\text{Claims-made}(2011) = 5 \times \$210.00 = \$1{,}050.00,$$
+$$\text{Occurrence}(2011) = \$210.00 + \$220.50 + \$231.53 + \$243.10 + \$255.26 = \$1{,}160.39.$$
+<p><b>Principle 1.</b> The occurrence policy pays for claims reported up to four years later, at higher cost levels, so it costs more every year (Table 16.3). The actuary pricing a 2011 occurrence policy must project claims that may not be reported until 2015; for the 2011 claims-made policy, only claims reported in 2011. Short projections are more accurate than long ones, so the pricing risk is much smaller.</p>
+<p><b>Principle 2.</b> Suppose the actual trend turns out to be 7% instead of 5% (Table 16.4). The 2011 claims-made cost becomes \(5 \times \$214.00 = \$1{,}070.00\), only \(\$1{,}070.00 / \$1{,}050.00 - 1 = 1.9\%\) above the price; the 2011 occurrence cost becomes $1,230.66, \(\$1{,}230.66 / \$1{,}160.39 - 1 = 6.1\%\) above. Occurrence cover includes claims reported further in the future, which carry more years of the wrong trend. (The text notes that the principle assumes a constant trend; trends that are overstated in one year and understated the next can break it.)</p>
+<p><b>Principle 3.</b> Suppose instead that 5% of claims are reported one year later than expected, all still within five years (Table 16.5). In report year 2010, $50 moves from lag 0 to lag 1, $50 from lag 1 to lag 2, and so on; lags 1 to 3 gain and lose the same amount, so only lag 0 (down to 15%) and lag 4 (up to 25%) change. Every report year’s total, and so the claims-made cost, is unchanged; the 2011 occurrence cost becomes \(\$157.50 + \$220.50 + \$231.53 + \$243.10 + \$319.07 = \$1{,}171.70\), about 1% (\(\$1{,}171.70 / \$1{,}160.39 - 1\)) more.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 16.2</span><b>Principles 1 to 3 in numbers</b><span class="src">Text’s example</span></div>
+<div data-rfig="cmPrinciples"></div>
+<figcaption>Tables 16.3 to 16.5 of the text: report year 2010 costs $1,000, 20% reported at each lag. “As the text” rounds each cell to cents before adding, which reproduces Tables 16.3 and 16.4 exactly and Table 16.5 to within one cent (that table mixes rounding steps). Combinations of surprises are this site’s.</figcaption></figure>
+
+<p><b>Principle 4.</b> For occurrence policies the actuary must estimate both pure IBNR and IBNER. By definition a claims-made policy has no pure IBNR (every covered claim has been reported by the end of the policy period), so only IBNER remains, and the risk of inadequate reserves is much lower.</p>
+<p><b>Principle 5.</b> Insurers hold reserves (unearned premium, case, IBNR and IBNER) and invest them (Chapter 7). A claims-made policy shortens the time from collecting premium to paying claims, so it earns less investment income. When setting the target underwriting profit for a claims-made policy, the actuary should weigh both the lower investment income and the lower pricing risk.</p>
+
+<details class="lay uh"><summary><small>Under the hood</small>Principles 1 and 2 as formulas</summary><div>
+<p>Under the example’s assumptions, write \(c\) for the 2010 cell cost, \(p_i\) for the share reported at lag \(i\) (\(\sum_i p_i = 1\)), \(t\) for the trend and \(k = Y - 2010\). The two costs for year \(Y\) are</p>
+$$\text{CM}(Y) = \sum_{i=0}^{4} 5c\,p_i\,(1+t)^{k} = 5c\,(1+t)^{k}, \qquad \text{Occ}(Y) = \sum_{i=0}^{4} 5c\,p_i\,(1+t)^{k+i} = 5c\,(1+t)^{k} \sum_{i=0}^{4} p_i\,(1+t)^{i}.$$
+<p>Their ratio is \(\sum_i p_i (1+t)^i\), a weighted average of numbers that are all at least 1, and above 1 when \(t > 0\): principle 1. With \(p_i = 0.2\) and \(t = 5\%\) it is \(0.2 \times (1 + 1.05 + 1.1025 + 1.1576 + 1.2155) = 1.1051\), so \(\$1{,}000 \times 1.1051 = \$1{,}105.13\) for 2010. If the true trend is \(t'\) instead of \(t\), the claims-made error for year \(k\) is \(\big((1+t')/(1+t)\big)^{k}\), while each occurrence term \(i\) is off by \(\big((1+t')/(1+t)\big)^{k+i}\): the later lags compound the error for more years, which is principle 2. A shift in \(p_i\) leaves \(\text{CM}(Y)\) unchanged because \(\sum_i p_i = 1\) still holds, but changes the occurrence weights: principle 3.</p></div></details>
+
+<h2 id="s4"><span class="sn">16.4</span>Determining rates</h2>
+<p>Once the expected loss costs are projected, rates are derived with the techniques of the earlier chapters. More detail is in Marker and Mohl (1980).</p>
+
+<h2 id="s5"><span class="sn">16.5</span>Coordinating policies</h2>
+<p>Because the triggers differ, an insured switching from one kind of cover to the other can end up with an <b>overlap</b> (a claim covered twice) or a <b>gap</b> (a claim covered by neither).</p>
+<p><b>Occurrence to claims-made.</b> An insured with occurrence cover in 2010 buys claims-made cover from 2011. The 2010 occurrence policy still covers 2010 accidents reported later, and a full claims-made policy covers everything reported from 2011, so the two overlap. To avoid that, claims-made policies have a <b>retroactive date</b>: they cover only claims that occur on or after it. Setting it at the expiry of the last occurrence policy, 1 January 2011, gives complete cover with no overlap. The <b>first-year</b> claims-made policy (2011) then covers only \(L(2011, 0)\); the <b>second-year</b> policy covers \(L(2012, 0)\) and \(L(2012, 1)\); and so on until a <b>mature</b> claims-made policy in 2015 covers all five lags.</p>
+<p>Each successive policy covers more lags, so it is rated with a <b>step factor</b>, a percentage of the mature claims-made rate. Finding the right factors means estimating the reporting lag and the factors that affect claim costs during it, which gives the share of a mature policy’s cost at each lag. Cumulated, these shares give the steps. The text’s example (Table 16.8):</p>
+<div class="tw"><table class="pt"><thead><tr><th>Claims-made year</th><th>Step factor</th><th>Share of mature cost from lag</th></tr></thead><tbody>
+<tr><td>First</td><td>40%</td><td>0: 40%</td></tr>
+<tr><td>Second</td><td>70%</td><td>1: 30%</td></tr>
+<tr><td>Third</td><td>85%</td><td>2: 15%</td></tr>
+<tr><td>Fourth</td><td>95%</td><td>3: 10%</td></tr>
+<tr><td>Fifth or more</td><td>100%</td><td>4: 5%</td></tr>
+</tbody></table></div>
+<p>So 40% of the cost of a mature policy comes from claims that occurred and were reported in the same year, 70% from claims that occurred in that year or the year before, and so on. (The last column is read off the step factors as differences; it is not a separate table in the text.)</p>
+<p><b>Claims-made to occurrence.</b> An insured with claims-made cover switches to occurrence cover in 2011. Claims that occurred before 2011 but are reported after the last claims-made policy expires are covered by neither: a gap. Insurers offer an <b>extended reporting endorsement</b>, or <b>tail cover</b>, for exactly those claims. The same gap arises when a physician with claims-made cover retires: a tail policy covers claims that occurred while claims-made cover was in force and are reported after the last policy expires.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 16.3</span><b>Switching cover: overlaps, gaps, retroactive dates and tails</b><span class="src">Text’s example</span></div>
+<div data-rfig="cmSwitch"></div>
+<figcaption>The situations of the text’s Tables 16.6, 16.7, 16.9 and 16.10, and the step factors of Table 16.8. The figure assumes occurrence (or claims-made) cover was in force for every year before the switch; the 20%-a-year column is this site’s comparison with the even reporting of Table 16.3.</figcaption></figure>
+
+<details class="lay ac"><summary><small>Actuarial context</small>Where claims-made cover is used</summary><div>
+<p>Claims-made cover is used mainly in professional liability lines, where reporting lags are long. Medical malpractice can be written either way: the indication in Appendix C uses occurrence data. Tail cover is priced from the same report-lag distribution that sets the step factors; because it covers claims from several past years of exposure at once, it is a one-off premium rather than a share of one year’s mature rate.</p></div></details>
+
+<h2 id="summary"><span class="sn">16.6</span>Summary</h2>
+<ul>
+<li>Unexpected inflation and claim frequency in the 1960s and 1970s hurt long-tailed professional liability insurers, who saw the problem only years later. Claims-made cover was introduced to cut that pricing risk.</li>
+<li>Occurrence cover is triggered by the accident date (a diagonal of the report year by lag grid); claims-made cover by the report date (a row). Claims-made policies need a shorter forecast, so they can be priced more accurately.</li>
+<li>The five principles: claims-made costs less while costs rise; it is less hurt by a surprise in trend (1.9% against 6.1% in the example) or in reporting (0% against 1%); it carries no pure IBNR; and it earns less investment income.</li>
+<li>Switching needs care: a retroactive date and step factors (40%, 70%, 85%, 95%, 100% in the example) avoid overlaps when moving to claims-made, and tail cover fills the gap when leaving it.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. Which cells does the third-year claims-made policy cover, with a retroactive date of 1 January 2011?</summary><div>It is the 2013 policy: claims reported in 2013 that occurred on or after 1 January 2011, so \(L(2013, 0)\), \(L(2013, 1)\) and \(L(2013, 2)\). Its step factor in the text’s table is 85%. Pick “Retroactive date” in Figure 16.3.</div></details>
+<details class="ck"><summary>2. With no trend at all, how do the claims-made and occurrence costs compare?</summary><div>They are equal: every cell costs the same, and a row and a diagonal both hold five cells. The gap in principle 1 comes only from rising costs. Pick “No trend” in Figure 16.2.</div></details>
+<details class="ck"><summary>3. Why does a reporting shift not change the cost of a mature claims-made policy in the example?</summary><div>The shift only moves claims between lags. A mature claims-made policy covers every lag of its report year, and with constant exposure the total reported in each year stays the same. Try “Table 16.5” in Figure 16.2.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch15/"><small>&larr; Previous</small><b>Chapter 15 · Commercial Lines Rating Mechanisms</b></a><span class="r"><small>Next · coming soon</small><b>Appendix A · Auto Indication</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition, May 2016. Casualty Actuarial Society. Chapter 16: the order of ideas, Tables 16.1 to 16.10 and the five principles. <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF at casact.org</a>.</li>
+<li>Marker, J.O. and Mohl, J.J. “Rating Claims-Made Insurance Policies”, Casualty Actuarial Society Discussion Paper Program, 1980: the five principles, as quoted by the text.</li>
+<li>The figures’ extra settings, the Under the hood derivation, the Actuarial context note and the check questions are this site’s own.</li>
+</ul>
+
+</main>
+</body>
+</html>
