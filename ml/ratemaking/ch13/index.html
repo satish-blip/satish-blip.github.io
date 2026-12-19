@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 13, Other Considerations · Ratemaking: a companion to Werner and Modlin | Satish Thuwal</title>
+<meta name="description" content="Why charged rates differ from indicated rates: regulatory and operational constraints, cost-benefit analysis, competitive position, close and retention ratios, dislocation, lifetime value, optimized pricing and underwriting cycles, with interactive figures: a companion to Werner and Modlin's Basic Ratemaking.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/ratemaking/ch13/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../../glm-theory/book.css">
+<link rel="stylesheet" href="../rm.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../../glm-theory/book.js"></script>
+<script defer src="../rm.js"></script>
+<script defer src="../ch13/fig.js"></script>
+<script defer src="../ch13/fig2.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">Ratemaking</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="on pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">Ratemaking · Chapter 13 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Other Considerations</h1>
+<p class="lede">An indication is the actuary’s best cost-based estimate of the rate to charge. The rate a company actually charges also depends on regulation, on what its systems and staff can do, and on whether customers will buy at that price.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 13 of <i>Basic Ratemaking</i></b>, Fifth Edition (May 2016), by Geoff Werner and Claudine Modlin, © Casualty Actuarial Society, 2016. The order of ideas follows the original, and its examples (the cost-benefit Tables 13.1 to 13.3, the close ratio, retention and growth examples, the lifetime value Tables 13.16 and 13.17, and the underwriting cycle of Figure 13.19) are used, with credit, in Figures 13.1, 13.5, 13.7 and 13.9; the wording and the figures are this site’s own, and its charts of market data are replaced by this site’s illustrations. The original does not number its sections; the numbers here are this companion’s. It is free to read at casact.org: <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF of the Fifth Edition</a>.</p>
+
+<h2 id="s1"><span class="sn">13.1</span>From indicated rates to charged rates</h2>
+<p>Recall the fundamental insurance equation:</p>
+$$\text{Premium} = \text{Losses} + \text{LAE} + \text{UW expenses} + \text{UW profit}.$$
+<p>Chapters 8 to 12 computed <b>indicated</b> rates: rates expected to cover losses, loss adjustment expense (LAE) and underwriting (UW) expenses and to earn the target underwriting profit. Even when the company is confident in that analysis, it may choose to charge something else. This chapter covers the three main reasons: regulatory constraints, operational constraints and marketing considerations.</p>
+
+<h2 id="s2"><span class="sn">13.2</span>Regulatory constraints</h2>
+<p>Insurance in the U.S. is regulated mainly by the individual states, through state law and state insurance departments, and the scrutiny varies by jurisdiction and product. It is high for personal auto, which most car owners must buy to meet state financial responsibility laws, and for workers compensation, which most employers must buy to protect injured employees. It is lower for lines such as directors and officers insurance, which are often not compulsory and are bought by more sophisticated buyers.</p>
+<p>U.S. insurers generally <b>file</b> their proposed manual rates with the state. Some states must approve the rates before use; others only want a copy on file; in extreme cases the regulator <b>promulgates</b> the rates and allows a set range of deviation. Elsewhere:</p>
+<ul>
+<li><b>Canada</b>: regulated by province. For personal auto, some provinces require approval and others rely on open competition; a few have a government insurer for compulsory liability cover.</li>
+<li><b>United Kingdom</b>: much lighter regulation, relying on competition, but with some restrictions. Under the European Union rules the text describes, insurers had to be able to show that gender relativities in personal auto were proportionate to the underlying risk, and a similar treatment of age was being debated.</li>
+<li><b>Latin America</b>: regulation focuses on rate adequacy (enough premium to meet obligations) more than equity between classes, and rating plans are generally simple; Brazil is an exception, with more rating variables and filing for approval.</li>
+<li><b>Developing markets such as India</b>: heavier regulation of compulsory covers (auto liability), open competition elsewhere, but still simple plans for lack of credible data.</li>
+</ul>
+<p><b>Examples of U.S. constraints.</b></p>
+<ul>
+<li><b>Limits on rate changes</b>, overall or for individual customers: for example, no overall increase above 25%, or no significant number of insureds (or no insured at all) getting more than 30%. An indication beyond the limit will not be approved.</li>
+<li><b>Extra requirements above a threshold</b>, such as written notice to every insured or a public hearing. A company may file a smaller change to avoid them.</li>
+<li><b>Prohibited rating characteristics</b>, even when they predict risk well. Insurance credit scores are widely accepted as strong predictors in personal lines, and companies that may use them charge more for poor scores; but because credit is perceived to correlate with socio-demographic variables, some states limit or ban it.</li>
+<li><b>Prescribed techniques</b>: Washington State, for example, requires multivariate classification analysis for the relativities if credit is used in personal auto; some states prescribe how investment income enters the profit provision.</li>
+<li><b>Differences of opinion</b> with the regulator on assumptions such as the loss trend method or the selected trend. Negotiating them has costs: delayed rates and specialised staff.</li>
+</ul>
+<p>Whatever the indication, a company must charge rates that comply. The rules usually apply to all companies alike. A company can respond by challenging the regulation in court; tightening underwriting guidelines to limit business it believes is underpriced (though some places require personal lines insurers to “take all comers”); steering marketing toward areas where it believes rates are adequate; or replacing a banned variable with an allowed one that captures some of its effect (for example, payment history with the company instead of credit).</p>
+
+<h2 id="s3"><span class="sn">13.3</span>Operational constraints</h2>
+<p>Systems and resources can make an indicated change hard or undesirable. Quotes are generated automatically from programmed rating algorithms. Changing a base rate or a relativity is usually easy; changing the <b>structure</b> of the algorithm can require major systems work. How much depends on the extent of the change (the number of variables and levels, and how they enter the algorithm) and on how many systems it touches (quotation, claims, monitoring and so on). Before the 1990s, for example, many U.S. auto insurers charged one rate for all adults over 30. Analysis showed that risk varied within that group (drivers over 65 were higher risk), but many did not refine their plans at once because of the systems changes needed.</p>
+<p>A new variable may also need data not collected before, obtained from a vendor, a questionnaire or an inspection. Tie-down roofs, for instance, help homes withstand strong winds, but companies had not tracked them; trained inspectors were needed, and without them the discount could not be implemented at once.</p>
+<p><b>Cost-benefit analysis.</b> The cost of a change is the tangible cost of the systems work. The benefit is the extra profit from more accurate rates, including the expected shift in the mix of business they attract. If cost outweighs benefit, the change may not be worth making unless there are intangible benefits. The text’s example: a characteristic separates class A (expected losses and expenses $900 per risk, 50,000 risks) from class B ($1,000, 1,000,000 risks), a 10% difference. Both pay $1,050 today, which includes a 5.2% profit provision, so class A subsidises class B:</p>
+$$\text{Profit}_A = (\$1{,}050 - \$900) \times 50{,}000 = \$7{,}500{,}000 \;(14.3\%), \qquad \text{Profit}_B = (\$1{,}050 - \$1{,}000) \times 1{,}000{,}000 = \$50{,}000{,}000 \;(4.8\%).$$
+<p>The profit percentage is profit divided by premium, for example \(\$7{,}500{,}000 / (\$1{,}050 \times 50{,}000) = 14.3\%\). In total, \(\$57{,}500{,}000\) is 5.2% of premium. Charging class A $950 and class B $1,055 (rates in proportion to cost, about 0.9 to 1, that keep total premium the same on the current mix) leaves total profit at $57,500,000 but removes the cross-subsidy: A earns 5.3% and B 5.2%. If the lower price then attracts 25% more class A risks (62,500) with no change in class B, profit becomes</p>
+$$(\$950 - \$900) \times 62{,}500 + (\$1{,}055 - \$1{,}000) \times 1{,}000{,}000 = \$3{,}125{,}000 + \$55{,}000{,}000 = \$58{,}125{,}000,$$
+<p>an extra \(\$58{,}125{,}000 - \$57{,}500{,}000 = \$625{,}000\) over the period, to be compared with the cost of the change.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 13.1</span><b>Cost-benefit of a new rating variable</b><span class="src">Text’s example</span></div>
+<div data-rfig="costBen"></div>
+<figcaption>The text’s Tables 13.1 to 13.3 (the refined rates are rebalanced to the same total premium on the current mix and rounded to dollars, which gives the text’s $950 and $1,055). The systems cost, the class B shift and the other settings are this site’s additions.</figcaption></figure>
+
+<p>The usual indication ignores the cost of systems changes; counting them can change the rates. A real analysis may include more costs (underwriting staff for the extra class A business) and intangible benefits (goodwill), with rigour in proportion to the costs, benefits and uncertainty involved.</p>
+
+<h2 id="s4"><span class="sn">13.4</span>Marketing considerations</h2>
+<p>So far rates were set as if every policy will be sold. With a fixed number of policies, profit rises with price. But profit is earned only on policies actually sold, and some costs (buildings, for example) are fixed whatever the volume. Demand falls as price rises, so expected profit as a function of price is an <b>arc</b>: it rises until the business lost outweighs the higher price on the business kept, then falls. The text shows this with three sketches (its Figures 13.4 to 13.6); Figure 13.2 draws them from a simple demand curve. This does not make the cost-based indication wrong: it answers a different question, so the final decision should weigh both.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 13.2</span><b>Price, demand and expected profit</b><span class="src">Companion</span></div>
+<div data-rfig="priceDemand"></div>
+<figcaption>This site’s illustration of the text’s Figures 13.4 to 13.6, with demand \(N(P) = 100{,}000\,e^{-e\,(P - 1{,}000)/1{,}000}\) policies at price \(P\), where \(e\) is the price sensitivity. Expected profit is \(N(P)\,(P - c) - F\); setting its derivative to zero gives the best price \(P^* = c + 1{,}000/e\).</figcaption></figure>
+
+<p>Companies usually study <b>new business</b> (prospects now uninsured or with another carrier) and <b>renewal business</b> (existing customers) separately, because they behave and perform differently. What affects a customer’s decision to buy or renew:</p>
+<ul>
+<li><b>Competitors’ prices</b>: the same product much cheaper elsewhere draws customers away.</li>
+<li><b>The overall cost of the product</b>: people shop around more when insurance is a large share of their disposable income.</li>
+<li><b>Rate changes</b>: a large increase (or decrease) on an existing policy prompts customers to look at other options.</li>
+<li><b>The insured’s characteristics</b>: a large established law firm is less price-sensitive than a sole practitioner; young policyholders shop more than older ones.</li>
+<li><b>Satisfaction and brand loyalty</b>: poor claims handling or service sends customers looking.</li>
+</ul>
+<p>These matter more in personal lines; large commercial buyers have less access to competitors’ prices and often value continuity of service.</p>
+
+<h3 id="traditional">Traditional techniques</h3>
+<p>Traditionally the decision-maker weighs the indication against marketing information judgmentally. The information includes competitive comparisons; close ratios, retention ratios and growth; distributional analysis; and dislocation analysis.</p>
+<p><b>Competitive comparisons.</b> Competitors’ premiums can be hard to know exactly, even where rating manuals are filed: commercial insurers adjust manual rates by schedule and experience rating (Chapter 15), and personal lines insurers place risks in underwriting tiers by rules that are not always public. In less regulated markets such as the U.K., rates may change daily, and companies collect prices from brokers, customers or online quoting engines. Companies want to know their competitiveness on average (a <b>base rate advantage</b>) and for segments (new homes, claims-free drivers). They compare premiums on a <b>market basket</b> of sample risks, on all quotes (new business) or on all insureds (renewals), using:</p>
+$$\%\ \text{competitive position} = \frac{\text{Competitor premium}}{\text{Company premium}} - 1.0 \;\text{(or the reciprocal minus 1)},$$
+$$\$\ \text{competitive position} = \text{Competitor premium} - \text{Company premium} \;\text{(or the reverse)},$$
+$$\%\ \text{win} = \frac{\text{Number of risks meeting a criterion (e.g. company premium lower than the competitor’s)}}{\text{Total number of risks}},$$
+<p>and the <b>rank</b> of the company’s premium among several competitors. The text’s Chart 13.7 shows a distribution of the % position averaging −7% (the competitor 7% cheaper on average) but ranging from −60% to over 100%, a sign that the two rating algorithms differ a lot.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 13.3</span><b>Competitive position on a market basket</b><span class="src">Companion</span></div>
+<div data-rfig="compPos"></div>
+<figcaption>This site’s simulated market basket of 2,000 risks (fixed seed). Each competitor premium is the company premium times a common level factor and a risk-specific factor whose spread stands for differences in rating structure; with the structure setting at zero, all risks fall in one bar. The “Like Chart 13.7” preset imitates the text’s average of −7% and wide range.</figcaption></figure>
+
+<p>Segments are often compared through <b>rate relativities</b>, for example age relativities of two companies with vehicle counts by age (Chart 13.8). With today’s complex algorithms this can mislead: one company may have other age-related factors (a retiree discount, an inexperienced operator surcharge), or combine factors additively where the other multiplies. Companies therefore also compare <b>average premiums</b> for the risks sharing a characteristic (Chart 13.9). Even this needs care: introducing one variable (square footage in homeowners, say) can shift the average premium of correlated levels of other variables (territories, amounts of insurance).</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 13.4</span><b>Relativities versus average premiums</b><span class="src">Companion</span></div>
+<div data-rfig="relVsPrem"></div>
+<figcaption>This site’s illustration of the point behind the text’s Charts 13.8 and 13.9: Company A charges a $500 base rate times its age relativity; Company B charges $520 times its relativity, with a 25% surcharge on inexperienced operators and a 15% retiree discount, whose shares by age are this site’s assumptions.</figcaption></figure>
+
+<p><b>Close ratios, retention ratios and growth.</b> The <b>close ratio</b> (hit ratio, quote-to-close ratio, conversion rate) measures how often prospects accept a new business quote:</p>
+$$\text{Close ratio} = \frac{\text{Number of accepted quotes}}{\text{Total number of quotes}}, \qquad \text{e.g.}\ \frac{6{,}000}{25{,}000} = 24\%.$$
+<p>Definitions matter when comparing companies: one that counts every quote will show a lower ratio than one that counts one quote per applicant, if applicants often ask for several (different limits, say). The <b>retention ratio</b> (persistency ratio) measures how often existing insureds renew:</p>
+$$\text{Retention ratio} = \frac{\text{Number of policies renewed}}{\text{Total number of potential renewal policies}}, \qquad \text{e.g.}\ \frac{24{,}000}{30{,}000} = 80\%.$$
+<p>Renewal customers tend to be cheaper to service and to have fewer losses than new ones, so retention is watched closely. Again definitions matter: excluding policies the company itself non-renewed flatters the ratio. Growth combines both:</p>
+$$\%\ \text{policy growth} = \frac{\text{New policies written} - \text{Lost policies}}{\text{Policies at onset of period}} = \frac{\text{Policies at end of period}}{\text{Policies at onset of period}} - 1.0,$$
+<p>where a lost policy is cancelled or non-renewed. With 360,000 policies at the start of a month, 9,600 new and 6,000 lost: \((9{,}600 - 6{,}000) / 360{,}000 = 1.0\%\). Price is a major driver of all three, so they are the main signals of competitiveness, and they are watched after rate changes: a decrease should raise them, an increase lower them, unless competitors make similar changes. Growth also reacts to non-price changes, such as tighter or looser underwriting. The text’s Charts 13.10 to 13.12 show the three by month, rising after a July rate decrease; its Chart 13.13 shows close ratios lowest for the youngest insureds, who tend to be the most price-sensitive. If a segment’s ratios are much worse despite similar competitiveness, it may be more price-sensitive, the comparisons may be wrong, or something other than price may be at work.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 13.5</span><b>Close ratio, retention and growth by month</b><span class="src">Companion</span></div>
+<div data-rfig="mktRatios"></div>
+<figcaption>This site’s illustration after the text’s Charts 13.10 to 13.12. January is built to reproduce the text’s three examples (24% close ratio, 80% retention, 1.0% growth: 40,000 quotes give the text’s 9,600 new policies); the effect of the July rate change is a simple linear sensitivity, this site’s assumption.</figcaption></figure>
+
+<p><b>Distributional analysis.</b> Companies look at the distribution of new and renewal business by segment, at a point in time and over time, for example policies and average premium by amount of insurance for homeowners (Chart 13.14). Compared with the market and with the company’s target: if 15% of homes in the market are valued under $200,000 but only 5% of the company’s are, its rates in that range may be uncompetitive, or its marketing or agent placement may be poor. A recent drop could mean a competitor has started targeting those homes.</p>
+<p><b>Policyholder dislocation analysis.</b> Rate changes hit existing customers directly. Dislocation analysis counts how many customers will receive each size of change, to judge the effect on retention. Without retention models, companies set a tolerance for the size and spread of changes; if the proposal exceeds it, they may revise the change. Knowing the expected dislocation also lets agents and call centres prepare. A pure base rate change gives nearly the same change to everyone; changes in relativities spread the changes out. Companies look at the distribution over the whole book, by key segments, and by each level of the variables being changed (Chart 13.15).</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 13.6</span><b>Policyholder dislocation</b><span class="src">Companion</span></div>
+<div data-rfig="disloc"></div>
+<figcaption>This site’s book of 4,000 policies (fixed seed): 15% young drivers, 30% in territory 3. Each policy’s change is (1 + base change) × (1 + young driver change, if young) × (1 + territory 3 change, if in territory 3) − 1; the overall change weights by current premium.</figcaption></figure>
+
+<p><b>Assimilating the information.</b> The decision-maker then weighs everything, usually judgmentally. Suppose a class has current average premium $1,000, an indicated $1,200 (+20%), competitors at $1,000, and close, retention and growth all well below target. A 20% increase would likely lose many renewals and stop new business growth. The company should weigh the consequences of implementing it or not; if it does not take the full increase, it can look to non-pricing solutions such as underwriting or marketing changes (Chapter 14). Where rates are promulgated or hard to change, companies often still do the ratemaking analysis and use it to steer these non-pricing actions.</p>
+
+<h3 id="systematic">Systematic techniques</h3>
+<p><b>Lifetime value analysis.</b> Standard ratemaking targets profit over a short period (one year) and assumes everyone renews. Lifetime value analysis follows an insured over several years, allowing for the chance that they leave. For each future year it projects premium (with expected rate and relativity changes), losses (with trend and ageing), expenses (higher in the first, new business year) and the probability of renewing. Then:</p>
+<ul>
+<li>Profit = premium − losses − expense.</li>
+<li>Cumulative persistency = this year’s renewal probability × last year’s cumulative persistency (100% in year 1).</li>
+<li>Adjusted profit = profit × cumulative persistency: the profit expected, given the insured may have left.</li>
+<li>Present values (PV) discount the adjusted profit and the persistency-weighted premium at 5% a year, and their ratio is profit as a percentage of premium.</li>
+</ul>
+<p>For the text’s 22-year-old in year 3: profit \(\$790 - \$700 - \$15 = \$75\); cumulative persistency \(75\% \times 75\% = 56.25\%\), printed as 56.3%; adjusted profit \(\$75 \times 0.563 = \$42.23\); its PV \(\$42.23 / 1.05^2 = \$38.30\); PV of premium \(\$790 \times 0.563 / 1.05^2 = \$403.42\); profit 9.5%. Over one year the 70-year-old is more profitable (2.5% against −3.1%); over four years the 22-year-old is (4.0% against −1.8%). Refinements include better assumptions, longer horizons, and profits from other products the customer buys (Feldblum 1996).</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 13.7</span><b>Lifetime value: a 22-year-old and a 70-year-old</b><span class="src">Text’s example</span></div>
+<div data-rfig="ltv"></div>
+<figcaption>The text’s Tables 13.16 and 13.17. With rounding on, every printed figure reproduces (for example $83.01 and $2,088.06, 4.0%; −$38.09 and $2,097.88, −1.8%); the shorter horizons, other discount rates and exact persistency are this site’s additions.</figcaption></figure>
+
+<p><b>Optimized pricing.</b> The multivariate techniques used for loss costs (Chapter 10) are now also used to model customer demand: <b>conversion models</b> (will a quote be accepted?) and <b>retention models</b> (will a renewal offer be accepted?). Their data are quotes or renewal offers with the outcome, the risk characteristics, the premium, the rate change (for retention) and a measure of competitiveness. The text’s Chart 13.18 shows retention falling with the premium change, more steeply at the first renewal than later: longer-standing customers are less sensitive. Combining a loss cost model with a demand model, a company can test rate change <b>scenarios</b> on its in-force book (or on a portfolio of quotes, for new business) and see the expected volume, premium, losses and profit of each.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 13.8</span><b>A retention model and rate scenarios</b><span class="src">Companion</span></div>
+<div data-rfig="retModel"></div>
+<figcaption>This site’s illustration after the text’s Chart 13.18: logistic retention curves (first renewal \(1/(1 + e^{-(1.7 - 0.2x)})\), later renewals \(1/(1 + e^{-(2.3 - 0.12x)})\) for a premium change of \(x\)%), a renewal book of 4,000 first-time and 6,000 longer-standing customers at $1,000, and expected losses and expenses of $950 a policy.</figcaption></figure>
+
+<p>Scenario testing leads to full <b>price optimization</b>: algorithms that take loss cost models, demand models and other assumptions and search many scenarios for the premium of each risk that maximises overall profit subject to volume goals (or volume subject to profit goals). They can add per-policy constraints (minimum premium or profit), cross-selling and longer horizons. Turning individually optimised premiums into a manual rate structure is a further challenge, and regulatory and operational constraints still apply. Actuaries have always weighed loss costs and demand; optimisation does it more systematically.</p>
+
+<h3 id="cycle">Underwriting cycles</h3>
+<p>Industry profitability tends to rise and fall in a cycle. A <b>hard market</b> has high prices and high profits; companies then try to grow, some price aggressively (often below the indications), others follow, and the market turns <b>soft</b>, with lower profits. Low profits push companies back to the indications and rate increases, competition eases, and the cycle starts again. Knowing where the industry is in the cycle helps a company respond to market conditions (Boor 2004).</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 13.9</span><b>The underwriting cycle</b><span class="src">Text’s example</span></div>
+<div data-rfig="uwCycle"></div>
+<figcaption>The eight stages of the text’s Figure 13.19, in its order. The profitability wave is a schematic by this site, not data.</figcaption></figure>
+
+<details class="lay ac"><summary><small>Actuarial context</small>Where the actuary stands</summary><div>
+<p>The actuary’s indication is the cost-based starting point; selecting the rate to charge is a management decision that also weighs regulation, operations and the market. It is good practice to document the indicated and the selected rates side by side, so that the difference between cost and price stays visible. The selected rates must still meet the usual regulatory standard of being not excessive, not inadequate and not unfairly discriminatory (Chapter 1).</p></div></details>
+
+<h2 id="summary"><span class="sn">13.5</span>Summary</h2>
+<ul>
+<li>Companies do not always charge the indicated rates: regulation may limit changes, ban variables or prescribe methods; systems and data may make a change slow or costly.</li>
+<li>A cost-benefit analysis compares the systems cost with the extra profit from more accurate rates, including the shift in the mix of business (the text’s example: $625,000).</li>
+<li>Demand falls as price rises, so expected profit is an arc in price. New and renewal business are studied separately.</li>
+<li>Traditional, judgmental inputs: competitive comparisons (% and $ position, % win, rank; relativities and average premiums), close and retention ratios and growth, distributional analysis and dislocation analysis.</li>
+<li>Systematic techniques: lifetime value (profit over several years, weighted by persistency and discounted) and optimized pricing (loss cost plus demand models, scenario testing, optimisation).</li>
+<li>Underwriting cycles of hard and soft markets affect what rates the market will bear.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. In the cost-benefit example, what is the extra profit if class A grows by 25% but 1% of class B risks also leave?</summary><div>Class A: \(\$50 \times 62{,}500 = \$3{,}125{,}000\). Class B: \(\$55 \times 990{,}000 = \$54{,}450{,}000\). Total $57,575,000, only $75,000 more than today’s $57,500,000. Set class B to −1% in Figure 13.1.</div></details>
+<details class="ck"><summary>2. What is the 70-year-old’s cumulative persistency and adjusted profit in year 4?</summary><div>\(100\% \times 95\% \times 96\% \times 97\% = 88.464\%\), printed as 88.5%; adjusted profit \(-\$55 \times 0.885 = -\$48.68\). Pick the 70-year-old, four years, in Figure 13.7.</div></details>
+<details class="ck"><summary>3. A month starts with 200,000 policies; 5,000 new policies are written and 6,000 are lost. What is the growth?</summary><div>\((5{,}000 - 6{,}000) / 200{,}000 = -0.5\%\): the book shrinks even though new business is coming in.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch12/"><small>&larr; Previous</small><b>Chapter 12 · Credibility</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 14 · Implementation</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition, May 2016. Casualty Actuarial Society. Chapter 13: the order of ideas, the regulatory and operational constraints, Tables 13.1 to 13.3, the marketing measures and their examples, Tables 13.16 and 13.17, and the underwriting cycle of Figure 13.19. <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF at casact.org</a>.</li>
+<li>Feldblum, S. “Personal Automobile Premiums: An Asset Share Pricing Approach for Property/Casualty Insurance”, 1996, cited by the text.</li>
+<li>Boor, J. “The Impact of the Insurance Economic Cycle on Insurance Pricing”, 2004, cited by the text.</li>
+<li>Figures 13.2 to 13.6 and 13.8, their data and formulas, the cycle’s profitability wave and the Actuarial context note are this site’s own; they replace the text’s charts of market data (Charts 13.7 to 13.15 and 13.18), which are not reproduced.</li>
+</ul>
+
+</main>
+</body>
+</html>
