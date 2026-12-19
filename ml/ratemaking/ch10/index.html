@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 10, Multivariate Classification · Ratemaking: a companion to Werner and Modlin | Satish Thuwal</title>
+<meta name="description" content="Chapter 10 of a reading companion to Basic Ratemaking (Werner and Modlin, CAS): the shortcomings of one-way methods, minimum bias procedures, why GLMs were adopted, linear and generalized linear models, GLM output and diagnostics, hold-out validation, data mining techniques and external data, with interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/ratemaking/ch10/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../../glm-theory/book.css">
+<link rel="stylesheet" href="../rm.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../../glm-theory/book.js"></script>
+<script defer src="../rm.js"></script>
+<script defer src="../ch10/fig.js"></script>
+<script defer src="../ch10/fig2.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">Ratemaking</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="on pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">Ratemaking · Chapter 10 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Multivariate Classification</h1>
+<p class="lede">One-way methods misread a rating variable whenever it travels with another. This chapter follows the fix from minimum bias procedures to generalized linear models (GLMs): what multivariate methods add, how a GLM is built, how to read its output and diagnostics, and the data mining tools and external data that support it.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 10 of <i>Basic Ratemaking</i></b>, Fifth Edition (May 2016), by Geoff Werner and Claudine Modlin, © Casualty Actuarial Society, 2016. The order of ideas follows the original, and its minimum bias example is used, with credit, in Figure 10.1; the text’s vehicle symbol charts (its Figures 10.1 to 10.4) are described in words, and Figures 10.2 to 10.5 here are this site’s own simulations of the same ideas. The original does not number its sections; the numbers here are this companion’s. It is free to read at casact.org: <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF of the Fifth Edition</a>.</p>
+
+<h2 id="s1"><span class="sn">10.1</span>Why one-way methods fall short</h2>
+<p>Chapter 9’s univariate methods compare the experience of each variable’s levels on their own. Their main weakness is that they do not properly account for the other rating variables.</p>
+<ul>
+<li>The <b>pure premium</b> approach ignores exposure correlation with other variables. With a handful of variables, two-way tables or manual adjustments can patch this; with the tens or hundreds of variables analysed today, that is impractical.</li>
+<li>The <b>loss ratio</b> approach corrects for an uneven mix only as far as current premium varies with risk, and current premium usually departs from true cost differences.</li>
+<li>The <b>adjusted pure premium</b> approach multiplies exposures by the average current relativity of the other variables: again an approximation.</li>
+</ul>
+<p>The text’s illustration: in personal auto, a one-way pure premium shows old cars with high claim costs. But old cars tend to be driven by young drivers, who have high claim costs. Both young drivers and old cars look bad, though the effect may be mostly the young drivers.</p>
+
+<h2 id="s2"><span class="sn">10.2</span>Minimum bias procedures</h2>
+<p>Popular in the second half of the 20th century, <b>minimum bias procedures</b> are iteratively standardised one-way analyses. Each one picks a rating structure (additive, multiplicative or combined) and a <b>bias function</b> that measures the mismatch between observed and indicated loss statistics (balance principle, least squares, \(\chi^2\) or maximum likelihood). Both sides are weighted by the exposures in each cell, to adjust for the uneven mix. The name comes from the common <b>balance principle</b>: for every level of every rating variable, the exposure-weighted indicated pure premiums must add up to the exposure-weighted observed ones, “minimising the bias” along every dimension.</p>
+<h3 id="mbex">The text’s example</h3>
+<p>A personal auto book with a multiplicative structure and two variables: gender (male \(g_1\), female \(g_2\)) and territory (urban \(t_1\), rural \(t_2\)). The base levels are female and rural. Observed loss costs and exposures:</p>
+<div class="tw"><table class="pt"><thead><tr><th>Loss cost</th><th>Urban</th><th>Rural</th><th>Total</th><th></th><th>Exposures</th><th>Urban</th><th>Rural</th><th>Total</th></tr></thead><tbody>
+<tr><td>Male</td><td>$650</td><td>$300</td><td>$528</td><td></td><td>Male</td><td>170</td><td>90</td><td>260</td></tr>
+<tr><td>Female</td><td>$250</td><td>$240</td><td>$244</td><td></td><td>Female</td><td>105</td><td>110</td><td>215</td></tr>
+<tr class="rm-hl"><td>Total</td><td>$497</td><td>$267</td><td>$400</td><td></td><td>Total</td><td>275</td><td>200</td><td>475</td></tr></tbody></table></div>
+<p>With a base rate of $100, the balance principle gives four equations, observed on the left and indicated (base rate × exposures × relativities) on the right:</p>
+$$\begin{aligned}
+\text{Males:}\quad & 170 \times \$650 + 90 \times \$300 = \$100 \times 170 \times g_1 t_1 + \$100 \times 90 \times g_1 t_2,\\
+\text{Females:}\quad & 105 \times \$250 + 110 \times \$240 = \$100 \times 105 \times g_2 t_1 + \$100 \times 110 \times g_2 t_2,\\
+\text{Urban:}\quad & 170 \times \$650 + 105 \times \$250 = \$100 \times 170 \times g_1 t_1 + \$100 \times 105 \times g_2 t_1,\\
+\text{Rural:}\quad & 90 \times \$300 + 110 \times \$240 = \$100 \times 90 \times g_1 t_2 + \$100 \times 110 \times g_2 t_2 .
+\end{aligned}$$
+<p>The equations are not linearly independent (the male and female equations add up to the same total as the urban and rural ones), so there is no closed-form solution. Instead, seed one variable and solve for the other, back and forth. A sensible seed is the one-way relativity, \(t_1 = \$497 / \$267 = 1.86\), \(t_2 = 1.00\). The male and female equations then give</p>
+$$\$137{,}500 = (\$31{,}620 + \$9{,}000)\,g_1 \Rightarrow g_1 = 3.39, \qquad \$52{,}650 = (\$19{,}530 + \$11{,}000)\,g_2 \Rightarrow g_2 = 1.72 .$$
+<p>With those, the urban and rural equations give</p>
+$$\$136{,}750 = (\$57{,}630 + \$18{,}060)\,t_1 \Rightarrow t_1 = 1.81, \qquad \$53{,}400 = (\$30{,}510 + \$18{,}920)\,t_2 \Rightarrow t_2 = 1.08 .$$
+<p>Repeat, each time replacing the previous values, until nothing changes materially. Then normalise the base levels to 1.00: if the values above were final, \(g_1 = 3.39/1.72 = 1.97\) and \(t_1 = 1.81/1.08 = 1.68\), and the base loss cost absorbs the normalisation, \(\$100 \times 1.72 \times 1.08 = \$185.76\). The urban relativity has dropped from the one-way 1.86 to 1.68, because the urban male cell has much more exposure than the others and its experience now gets its proper weight.</p>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 10.1</span><b>Minimum bias, iteration by iteration</b><span class="src">Text’s example</span></div>
+<div data-rfig="minBias"></div>
+<figcaption>The text’s gender × territory example with the multiplicative balance principle. “As the text” rounds every relativity to two decimals, which reproduces its 3.39, 1.72, 1.81, 1.08 and $185.76; exact arithmetic and more iterations are this site’s addition.</figcaption></figure>
+<p>That is what “iteratively standardised one-ways” means: one-way analyses repeated, each adjusted for the exposure weights and the latest indications of the other variables. The example uses one procedure (multiplicative, balance principle, pure premiums) and two variables of two levels each; several variables need at least spreadsheet programming. Feldblum and Brosius (2002) give an intuitive practitioner’s guide.</p>
+<p><b>Sequential analysis</b> is related. A one-way analysis of the first variable gives its relativities; exposures are adjusted for them (the adjusted pure premium approach) and the second variable is analysed; and so on, once through the list, without iterating. It is criticised because the answer depends on the order of the variables. At the time of the text it was the only classification method allowed for voluntary private passenger auto in California, where it comes with considerably more detail.</p>
+<details class="lay uh"><summary><small>Under the hood</small>Minimum bias and the Poisson GLM</summary><div>
+<p>Write \(x_{ij}\) for exposures, \(n_{ij} = x_{ij}\,\text{(loss cost)}_{ij}\) for observed losses and \(\mu_{ij} = x_{ij}\,b\,g_i t_j\) for indicated losses. The balance principle sets \(\sum_j \mu_{ij} = \sum_j n_{ij}\) for each \(i\), and \(\sum_i \mu_{ij} = \sum_i n_{ij}\) for each \(j\). These are exactly the maximum likelihood equations of a Poisson GLM with a log link and \(\ln x_{ij}\) as an offset: the derivative of the Poisson log-likelihood with respect to \(\ln g_i\) is \(\sum_j (n_{ij} - \mu_{ij})\). So, iterated to convergence, this procedure lands on the Poisson GLM’s estimates (with exact arithmetic, \(g_1 = 1.9931\), \(t_1 = 1.6697\) and base $184.53 here). Mildenhall (1999) shows many minimum bias procedures correspond to GLMs in this way.</p></div></details>
+
+<h2 id="s3"><span class="sn">10.3</span>The adoption of multivariate methods</h2>
+<p>Minimum bias procedures are not strictly multivariate methods and were not built directly on statistical theory, but many are special cases of GLMs; iterated long enough they may converge to the GLM result, though less efficiently. Three things around the turn of the 21st century brought GLMs into classification ratemaking, though the statistics existed long before:</p>
+<ol>
+<li><b>Computing power.</b> Desktop computers could do in minutes what once needed mainframes, so data no longer had to be aggregated before analysis.</li>
+<li><b>Data warehouses</b> made data far more granular and accessible.</li>
+<li><b>Competitive pressure</b>, perhaps the most important. As Chapter 9 showed, companies that improve their classification gain an advantage and push the rest into adverse selection. This happened in U.K. personal lines in the 1990s and U.S. personal auto in the early 2000s.</li>
+</ol>
+
+<h2 id="s4"><span class="sn">10.4</span>The benefits of multivariate methods</h2>
+<ol>
+<li><b>They consider all rating variables at once</b> and automatically adjust for exposure correlations between them, the main shortcoming of univariate methods.</li>
+<li><b>They separate signal from noise</b>, capturing systematic effects and removing unsystematic ones as far as possible; one-way results contain both.</li>
+<li><b>They produce diagnostics</b> on the certainty of the results and the appropriateness of the model (§10.7).</li>
+<li><b>They allow interactions</b>, where the effect of one variable depends on the level of another (for example, the effect of square footage differs by amount of insurance). Interactions can improve predictions, but they complicate the model and should be weighed against business needs (ease of understanding and monitoring).</li>
+</ol>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 10.2</span><b>One-way versus multivariate when variables are correlated</b><span class="src">Companion</span></div>
+<div data-rfig="corrGLM"></div>
+<figcaption>This site’s version of the text’s old cars and young drivers illustration: a book of 1,000 car-years with expected (noise-free) claims. The GLM is fitted by iterating the balance equations, which for this model gives the Poisson maximum likelihood fit. Real data add noise, so a GLM is close to the truth, not exact.</figcaption></figure>
+<p><b>Interaction is not exposure correlation.</b> Exposure correlation describes how the <i>exposures</i> of one variable are spread across the levels of another. Interaction (sometimes called response correlation) describes how the <i>effect</i> of one variable on losses depends on another. Gender may be spread evenly across ages (no exposure correlation) and still interact with age if men’s experience relative to women’s is very different at youthful ages than at middle and senior ages. Conversely, exposures can be unevenly spread with no interaction.</p>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 10.3</span><b>Exposure correlation and interaction are different things</b><span class="src">Companion</span></div>
+<div data-rfig="interact"></div>
+<figcaption>This site’s illustration of the text’s gender and age example. The bars are about who is insured; the line is about how costs compare. Each can change without the other.</figcaption></figure>
+<p>Other benefits depend on the method. GLMs are widely accepted partly because they are <b>transparent</b>: the output has a parameter estimate for each level of each variable, plus diagnostics. Neural networks, by contrast, are often criticised as opaque. However sophisticated the mathematics, practitioners must be able to follow and explain how results were reached and turn them into something the company can implement.</p>
+<p>Scoring the methods so far: univariate results are distorted by distributional bias and noise and come with no measure of certainty; interactions need two- or three-way tables; they are transparent, but inaccurate. Minimum bias methods correct for the uneven mix and stay transparent, but the iteration is computationally inefficient and there are no diagnostics.</p>
+
+<h2 id="s5"><span class="sn">10.5</span>GLMs</h2>
+<p>The GLM has become the standard classification method in many countries and lines. It delivers each benefit above. It is less transparent than one-way results, but compares well with other multivariate methods: its iterations can be followed, and a multiplicative GLM outputs a set of multipliers, just like the rating algorithms and manuals the industry already uses. (This site’s <a href="../../glm-theory/">GLM theory</a> book covers GLMs in depth.)</p>
+<h3 id="lm">The foundation: linear models</h3>
+<p>Linear models (LMs) and GLMs both express an observed <b>response variable</b> \(Y\) (for example homeowners claim frequency) in terms of <b>predictor variables</b> (amount of insurance, age of home, deductible). The observations, such as claims on individual exposures, are realisations of \(Y\). A linear model writes \(Y\) as its mean \(\mu\) plus a random <b>error term</b> \(\varepsilon\), and the mean as a linear combination of the predictors:</p>
+$$Y = \mu + \varepsilon, \qquad Y = (\beta_1 X_1 + \beta_2 X_2 + \beta_3 X_3 + \beta_4 X_4) + \varepsilon ,$$
+<p>where the \(\beta\)s are the parameters to estimate, and \(\varepsilon\) is assumed normal with mean 0 and constant variance \(\sigma^2\). The parameters are chosen to make the observed data most probable: <b>maximum likelihood</b>, usually by maximising the log-likelihood. With the large data sets of ratemaking this is done numerically, for example with multi-dimensional Newton–Raphson algorithms, which find a maximum by finding a zero of the first derivative. For a linear model, maximum likelihood is the same as minimising the sum of squared differences between actual and fitted values.</p>
+<h3 id="glm">Loosening the restrictions</h3>
+<p>A GLM drops the requirements of normal errors and constant variance, and adds a <b>link function</b> \(g\) that connects the expected response to the linear combination of predictors:</p>
+$$g(\mu) = \beta_1 X_1 + \beta_2 X_2 + \cdots + \beta_p X_p .$$
+<p>So the predictors need not combine additively. Ratemaking GLMs usually use a <b>log link</b>, \(\ln \mu = \beta_1 X_1 + \cdots + \beta_p X_p\), so \(\mu = e^{\beta_1 X_1} \times \cdots \times e^{\beta_p X_p}\): the rating variables act as multipliers, like a multiplicative rating plan. (Offsets and prior weights are further parts of a GLM, beyond the text’s scope.) To fit a GLM the modeller must:</p>
+<ul>
+<li>supply a data set with enough observations of the response and the candidate predictors;</li>
+<li>choose the link function;</li>
+<li>specify the distribution of the random process, usually a member of the <b>exponential family</b> (normal, Poisson, gamma, binomial, inverse Gaussian; the Tweedie family is a special extension), by giving its mean and its variance as a function of the mean.</li>
+</ul>
+<p>Maximum likelihood then estimates the parameters and the fitted values. Section 1 of <i>A Practitioner’s Guide to Generalized Linear Models</i> (Anderson et al. 2005) gives more theory.</p>
+<details class="lay uh"><summary><small>Under the hood</small>Variance as a function of the mean</summary><div>
+<p>In a GLM, \(\operatorname{Var}(Y) = \phi\,V(\mu)\), where \(\phi\) is a dispersion parameter and \(V\) the variance function of the chosen distribution: \(V(\mu) = 1\) for the normal (the linear model’s constant variance), \(V(\mu) = \mu\) for the Poisson (claim counts), \(V(\mu) = \mu^2\) for the gamma (claim severities) and \(V(\mu) = \mu^p\) with \(1 &lt; p &lt; 2\) for the Tweedie (pure premiums, with a point mass at zero). The fit is usually computed by iteratively reweighted least squares, a Newton-type method. See <a href="../../glm-theory/">GLM theory</a>, Chapter 2.</p></div></details>
+
+<h2 id="s6"><span class="sn">10.6</span>Sample GLM output</h2>
+<p>One-way analyses are done on loss ratios or loss costs; GLMs are usually fitted to loss costs, or better, to frequency and severity separately, for four reasons:</p>
+<ul>
+<li>modelling loss ratios needs premium at current rate level at a granular level, which is hard in practice;</li>
+<li>actuaries have prior expectations about frequency and severity patterns (youthful drivers have higher frequency), while loss ratio patterns depend on the current rates, so signal is easier to tell from noise in loss costs;</li>
+<li>loss ratio models become obsolete when rates or the rating structure change;</li>
+<li>there is no commonly accepted distribution for loss ratios.</li>
+</ul>
+<p>Best practice also models a homogeneous body of claims: personal auto models are built by coverage, or more finely (comprehensive split into theft and non-theft).</p>
+<p>The text shows a multiplicative GLM’s effect of <b>vehicle symbol</b> (17 levels, each a group of vehicles with similar weight, cylinders, horsepower and cost) on personal auto collision frequency. Bars show each level’s exposure; one line is the GLM’s relativity, another the one-way relativity. The base level is symbol 4, chosen because it has a large volume of exposure, so the diagnostics are relative to something stable. The GLM says, for example, that symbol 10 has a 25% higher collision frequency than symbol 4, <b>all other variables being considered</b>. The one-way line differs, which suggests vehicle symbol is correlated with another variable (perhaps driver age or prior accidents). GLMs handle categorical variables (factors) and also numeric ones as continuous <b>variates</b>, in the form of polynomials or <b>splines</b> (polynomials joined over short intervals).</p>
+<p>“All other variables being considered” matters: a relativity from a GLM is valid only together with the other relativities of that model. If key variables are removed or changed, symbol 10’s 25% no longer holds. (Final rates often depart from the indicated relativities for business reasons, Chapter 13.)</p>
+
+<h2 id="s7"><span class="sn">10.7</span>A sample of GLM diagnostics</h2>
+<p>Diagnostics show how certain the results are and whether the model is appropriate. Some test whether a variable has a systematic effect (and should stay in the model; models are refined until only such variables remain); others test the assumptions about the link and error distribution. Some are grounded in statistical theory, others are practical.</p>
+<ul>
+<li><b>Standard errors.</b> In the words of the <i>Practitioner’s Guide</i>, they are “an indicator of the speed with which the log-likelihood falls from the maximum given a change in parameter.” Two standard errors either side of an estimate are roughly a 95% confidence interval. In the text’s vehicle symbol chart, the upward pattern and narrow bands show a significant variable; bands that are wide and straddle 1.00 would suggest the variable mostly picks up noise. Symbol 17’s band is wide only because it has little exposure, which does not weaken the result for symbols 1 to 16, where most of the business is.</li>
+<li><b>Deviance.</b> A single number measuring how far the fitted values are from the observations. For <b>nested</b> models (one a subset of the other), the scaled deviances are compared with a chi-square or F test, weighing the gain in fit against the loss of parsimony from the extra parameters. For non-nested models, the Akaike and Bayesian information criteria (AIC, BIC) can be used.</li>
+<li><b>Consistency over time.</b> A practical test: fit the model to each year separately (or to random subsets) and check the patterns agree. In the text’s chart, two years show random differences but the same pattern.</li>
+</ul>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 10.4</span><b>Standard errors and consistency for a nine-level variable</b><span class="src">Companion</span></div>
+<div data-rfig="symErr"></div>
+<figcaption>This site’s simulation in the spirit of the text’s vehicle symbol charts: Poisson claim counts with fixed random numbers, base level 4, base frequency 8%. With a single variable the GLM estimate equals the one-way ratio; its standard error on the log scale is \(\sqrt{1/n_k + 1/n_4}\), with \(n\) the claim counts, and the band is the estimate × \(e^{\pm 2\,\text{SE}}\).</figcaption></figure>
+<p><b>Validation on a hold-out sample.</b> Keep part of the data out of model building, then compare the model’s predictions with what actually happened in that sample. The text’s validation chart bands the hold-out policies by their GLM expected frequency, from lowest to highest; for most of the business the actual frequency of each band tracks the expected closely, and only the thin highest bands are volatile. A large gap between actual and expected on the hold-out data points to <b>over-fitting</b> (keeping variables that only reflect noise, or using high-order polynomials: the model reproduces the history, noise included, but will not predict the future) or <b>under-fitting</b> (missing real effects; at the extreme, a model with no variables that predicts the overall mean reliably but explains nothing). Appendix F has more examples.</p>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 10.5</span><b>Under-fitting and over-fitting, judged on hold-out data</b><span class="src">Companion</span></div>
+<div data-rfig="overFit"></div>
+<figcaption>This site’s simulation: claim frequency by driver age, with a training sample and a hold-out sample drawn from the same true curve. The model is a polynomial in age on the log scale, fitted to the training sample by weighted least squares; deviance is the Poisson deviance of each sample against the fitted model. The true curve is quadratic on the log scale; with these fixed random numbers degree 2 does best on the hold-out data, as it does in most other draws.</figcaption></figure>
+
+<h2 id="s8"><span class="sn">10.8</span>Practical considerations</h2>
+<p>Commercial software does the GLM arithmetic, but that does not shrink the actuary’s role. The actuary should focus on:</p>
+<ul>
+<li>making sure the data are adequate for the detail of the analysis (garbage in, garbage out);</li>
+<li>spotting anomalous results that call for more exploration;</li>
+<li>reviewing results against both statistical theory and business use;</li>
+<li>communicating results in light of the company’s goals (policyholder dislocation, competitive position).</li>
+</ul>
+<p>Data retrieval alone needs care: the volume of data, homogeneous claim types, organisation (policy year or calendar-accident year), midterm changes, large losses, underwriting changes in the period, inflation and development. Stability must be balanced against responsiveness in choosing the experience period and the geography (countrywide or state). Above all, IT constraints, marketing goals and regulation must be built in before results are implemented. The actuary is best served by knowing the company’s data, understanding the statistics and diagnostics, working with colleagues who know the portfolio, and expressing technical results in terms of business objectives.</p>
+
+<h2 id="s9"><span class="sn">10.9</span>Data mining techniques</h2>
+<p>Actuaries also use data mining techniques, usually not to produce the rate differentials themselves but to improve the analysis around a GLM.</p>
+<dl class="rm-dl">
+<dt>Factor analysis</dt><dd>Reduces the number of parameters by reducing variables or levels; principal components analysis is the best-known form. If two variables’ exposures are correlated, a line through their scatter plot summarises them, and one combined variable along that line can replace both. In ratemaking it compresses many correlated variables into one or a few uncorrelated scores: vehicle symbols may be built from weight, height, cylinders, horsepower and cost new; geo-demographic variables (population density, home ownership, age of homes, rooms) can be combined the same way.</dd>
+<dt>Cluster analysis</dt><dd>Combines small groups of similar risks into larger homogeneous clusters, minimising differences within and maximising them between. Its most common use is geography: postal codes are grouped by experience, modelled experience or similarity rules into territories that a GLM can use.</dd>
+<dt>CART</dt><dd>Classification and regression trees build a set of if-then conditions. In auto, a tree might split on gender, then for males on age, then for young males on prior accidents; the female branch may use other conditions in another order. Trees help shortlist variables, choose how to group their levels, and detect interactions.</dd>
+<dt>MARS</dt><dd>Multivariate adaptive regression splines fit piecewise linear regressions whose breakpoints define regions. Mainly used to choose breakpoints for grouping a continuous variable (amount of insurance in homeowners) before it goes into a GLM; also detects interactions.</dd>
+<dt>Neural networks</dt><dd>Very flexible models that learn the structure of the data from training algorithms, often criticised as opaque; described as a recursion applied to a GLM. Their results can be compared with a GLM’s (or fed into one) to reveal what the GLM misses, such as an interaction.</dd>
+</dl>
+<p>Together these techniques help to whittle a long list of candidate variables down to a manageable one, decide how to group discrete variables, collapse many-level variables (100 levels, many with no claims, into 20 homogeneous ones), and find candidate interactions. Hastie, Tibshirani and Friedman (2009) give a full survey.</p>
+
+<h2 id="s10"><span class="sn">10.10</span>Augmenting multivariate analysis with external data</h2>
+<p>GLMs also led companies to buy external data to add to their own: geo-demographics (population density, average length of home ownership), weather (average rainfall, days below freezing), property characteristics (square footage, quality of the responding fire department) and information about the insured person or business (credit, occupation). It improves the granularity and accuracy of classification, and more reliable public data keep becoming available.</p>
+<details class="lay ac"><summary><small>Actuarial context</small>Using models and external data responsibly</summary><div>
+<p>Variables from external data still face Chapter 9’s criteria: credit, for example, is predictive but socially contested and restricted in some states. In the U.S., the actuarial standards on modelling (ASOP No. 56, <i>Modeling</i>) and on data quality (ASOP No. 23) apply to this work, and regulators increasingly review GLM filings variable by variable.</p></div></details>
+
+<h2 id="summary"><span class="sn">10.11</span>Summary</h2>
+<ul>
+<li>One-way methods are distorted by exposure correlation and noise and give no measure of certainty.</li>
+<li>Minimum bias procedures iterate one-way analyses until the balance equations hold; multiplicative balance on pure premiums is equivalent to a Poisson GLM. Sequential analysis makes one pass and depends on the order.</li>
+<li>Computing power, data warehouses and competition brought multivariate methods into ratemaking.</li>
+<li>Multivariate methods adjust for exposure correlation, separate signal from noise, give diagnostics, allow interactions and (GLMs especially) are transparent.</li>
+<li>A GLM generalises the linear model: an exponential family distribution with variance a function of the mean, and a link function; the log link gives a multiplicative rating plan.</li>
+<li>GLMs are fitted to frequency and severity (or loss cost), on homogeneous claims; each relativity holds only with the model’s other variables.</li>
+<li>Diagnostics: standard errors, deviance tests (nested) and AIC/BIC (non-nested), consistency over time, and validation on hold-out data against over- and under-fitting.</li>
+<li>Factor analysis, clustering, CART, MARS and neural networks support GLMs; external data add new predictors.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. In the minimum bias example, why does the urban relativity fall from the one-way 1.86 to about 1.68?</summary><div>Urban exposures are mostly male (170 of 275), and males cost more. The one-way urban relativity picks up that gender effect; balancing by gender and territory together removes it. Step through Figure 10.1.</div></details>
+<details class="ck"><summary>2. In Figure 10.2, with 70% of young drivers and 30% of adults in old cars and no true old-car effect, what does the one-way analysis say about old cars, and what does the GLM say?</summary><div>The one-way relativity for old cars is about 1.30 (old cars carry more young drivers, who cost twice as much); the GLM gives 1.00, the truth. Use the “Old cars go to young drivers” preset.</div></details>
+<details class="ck"><summary>3. A model fits the training data better and better as you add polynomial terms in age. Why might you still stop at a low degree?</summary><div>Training fit always improves with complexity; past some point the extra terms chase noise, and the error on hold-out data rises (over-fitting). Choose the complexity that does best on data the model has not seen. Try the presets of Figure 10.5.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch9/"><small>&larr; Previous</small><b>Chapter 9 · Traditional Risk Classification</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 11 · Special Classification</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition, May 2016. Casualty Actuarial Society. Chapter 10: the order of ideas, the minimum bias example, the benefits of multivariate methods, the GLM foundations, the vehicle symbol output and diagnostics (described in words), practical considerations, data mining techniques and external data. <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF at casact.org</a>.</li>
+<li>Works cited by the text: Feldblum, S. and Brosius, J. E. “The Minimum Bias Procedures: A Practitioner’s Guide”, 2002; Mildenhall, S. “A Systematic Relationship between Minimum Bias and Generalized Linear Models”, 1999; Anderson, D. et al. <i>A Practitioner’s Guide to Generalized Linear Models</i>, 2005 (the standard errors quotation); Werner, G. and Guven, S. “GLM Basic Modeling: Avoiding Predictive Modeling Pitfalls”, 2007; Hastie, T., Tibshirani, R. and Friedman, J. <i>The Elements of Statistical Learning</i>, 2009.</li>
+<li>Actuarial Standards Board, ASOP No. 23 <i>Data Quality</i> and ASOP No. 56 <i>Modeling</i>.</li>
+<li>Figures 10.2 to 10.5, their simulated data, the exact minimum bias iterations, the Under the hood notes and the Actuarial context note are this site’s own.</li>
+</ul>
+
+</main>
+</body>
+</html>
