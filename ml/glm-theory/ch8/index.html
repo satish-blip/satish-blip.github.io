@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 8: model documentation · GLM theory: a companion to CAS Monograph 5 | Satish Thuwal</title>
+<meta name="description" content="Chapter 8 of a reading companion to CAS Monograph 5: why and how to document a GLM, what complete documentation contains, reconciling fitted and actual totals, and code as documentation, with interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/glm-theory/ch8/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../book.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../book.js"></script>
+<script defer src="fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">GLM theory</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="on pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav>
+<main class="bk" id="main">
+<p class="kicker">GLM theory · Chapter 8 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Model Documentation</h1>
+<p class="lede">Why a model is not finished until it is written down: documentation as a check on your own work, as the handover to whoever owns the model next, and as the answer to every regulator, auditor and colleague who will ask about it later. Including what a complete write-up contains, and how code itself documents a model.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 8 of <i>Generalized Linear Models for Insurance Rating</i></b>, CAS Monograph No. 5, Second Edition (2025 revision), by Mark Goldburd, Anand Khare, Dan Tevet and Dmitriy Guller, © Casualty Actuarial Society. The three purposes of documentation, the advice on checking your own work, the list of what documentation should contain and the advice on code follow the monograph; the wording, the worked example, the simulated data and the interactive figures (the monograph’s Chapter 8 has none) are this site’s own. The original is free to read at casact.org: <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">monograph page</a>, <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF</a>.</p>
+
+<p>Chapters 2 to 7 built a model: the data were prepared, the distribution and link chosen, variables added, grouped and tested, and the final model validated against the alternatives. All of that work lives in data files, code and the modeller’s head. Only the first two survive the modeller moving on, and even they say <i>what</i> was done, not <i>why</i>. This chapter is about the last step of every modelling project, the one most often skipped: writing the model down.</p>
+
+<h2 id="s1"><span class="sn">8.1</span>The importance of documenting your model</h2>
+<p><b>Model documentation</b> is a written account of a model: where its data came from, every decision made in building it and the reason for each, how well it performs, and where it falls short. It is important enough, and overlooked often enough, to need a chapter of its own. Documentation serves at least three purposes:</p>
+<ol>
+<li><b>A check on your own work</b>, and practice in communicating it (§8.2).</li>
+<li><b>A transfer of knowledge</b> to the next owner of the model (§8.3).</li>
+<li><b>An answer to stakeholders</b>, inside and outside the company, who will ask how the model works (§8.3).</li>
+</ol>
+<p>A credentialed actuary in the United States must also make the documentation meet <b>ASOP No. 41</b>, <i>Actuarial Communications</i>, the professional standard for any report an actuary issues (see the Actuarial context box in §8.3). Actuaries elsewhere have local standards that play the same part.</p>
+
+<h2 id="s2"><span class="sn">8.2</span>Check yourself</h2>
+<p>Actuarial work is complex, and modelling work more so. However skilled or experienced the modeller, a finished model more likely than not contains something overlooked: a filter applied twice, a level coded the wrong way round, an offset left out. Mistakes are not the failure; hiding them is. An actuary is obliged to own the mistakes in their work, and the first time someone finds a mistake swept under the rug is the last time that person trusts the actuary’s work. The better you are at finding and fixing your own mistakes, the easier your working life will be.</p>
+<p>One of the best ways to find them is to <b>explain in writing what you did</b>. Writing it so that someone else can follow forces you to revisit every step in full and to think again about every decision. That brings errors to the surface, especially <b>conceptual errors</b>: a wrong idea, such as treating a part-year policy as a full year, rather than a wrong keystroke. It works better still when someone else reads the write-up: a colleague can often spot a conceptual error in a paragraph of plain English that they would never find in a page of code.</p>
+<p>Writing also deepens your own understanding. “To teach is to learn twice over”: explaining a method takes a deeper grasp than using it, and work that starts from a deeper grasp is better and stands up better to questions. So <b>document as you go</b>. Documentation written at the end of a project finds mistakes when there is no time left to fix them; documentation written during the project finds them in time, and prepares you for the questions at the next project meeting.</p>
+<p>Finally, documenting is practice in communication, which is the most important skill an actuary has. However complex the analysis, the product of an actuary’s work is always a report to someone else, and as a career progresses more of those reports go to people who are not actuaries. No exam teaches this; one way to learn it is to write every piece of documentation so that a non-technical reader can follow it.</p>
+
+<div class="bk-note add"><span class="t">Companion note</span><p>Some checks are easy to build into the documentation itself, and each has caught real errors. <b>Reconcile totals at every step</b>: the number of records and the total exposure and losses after each filter, so that a later reader can see where every record went. <b>Reconcile the fitted model with its data</b>: for many GLMs the fitted losses add up to the actual losses, overall and for every level of every categorical variable, so a difference points to a mistake (Figure 8.1). <b>Compare relativities with one-way results</b> (§1.6): they will differ, but a sign that flips or a relativity far from its one-way value needs an explanation in the write-up.</p></div>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 8.1</span><b>Reconcile before you report: fitted against actual totals</b></div>
+<div data-fig="reconcile"></div>
+<figcaption>Companion figure. A pure premium model on 60,000 simulated policies (territory and young driver, each claim capped at 50,000, exposure as the weight; the same model is rebuilt in Figure 8.2), refitted with the Tweedie power you choose, on its own training data. Bars show fitted minus actual losses for each group. Start with p = 1, where every group balances exactly, then raise p, then make the scoring mistake.</figcaption></figure>
+
+<details class="lay uh"><summary><small>Under the hood</small>Why the totals balance exactly when p = 1</summary><div>
+<p>Recall from §2.6 that a GLM’s coefficients solve one equation for each coefficient: the derivative of the log-likelihood with respect to that coefficient set to zero. For a log link, \(\ln \mu_i = \beta_0 + \beta_1 x_{i1} + \cdots + \beta_p x_{ip}\), so \(\partial \mu_i / \partial \beta_j = \mu_i x_{ij}\). With prior weights \(w_i\) and variance function \(V(\mu) = \mu^{p}\) (§2.7.3), the equation for coefficient \(\beta_j\) is, written out in full,</p>
+$$w_1\,\frac{y_1 - \mu_1}{\mu_1^{\,p}}\,\mu_1\,x_{1j} \;+\; w_2\,\frac{y_2 - \mu_2}{\mu_2^{\,p}}\,\mu_2\,x_{2j} \;+\; \cdots \;+\; w_n\,\frac{y_n - \mu_n}{\mu_n^{\,p}}\,\mu_n\,x_{nj} \;=\; 0,$$
+<p>and in short form</p>
+$$\sum_{i=1}^{n} w_i\,(y_i - \mu_i)\,\mu_i^{\,1-p}\,x_{ij} \;=\; 0 .$$
+<p>(The dispersion parameter \(\phi\) multiplies every term, so it drops out.) Now take \(p = 1\), so \(\mu_i^{\,1-p} = 1\). In Figure 8.1 the target is the loss per year, \(y_i = L_i / e_i\), and the weight is the exposure, \(w_i = e_i\), so \(w_i y_i = L_i\) and \(w_i \mu_i = e_i \mu_i\), the fitted loss of policy \(i\). The intercept’s column is \(x_{i0} = 1\) for every record, so its equation becomes</p>
+$$(L_1 - e_1\mu_1) + (L_2 - e_2\mu_2) + \cdots + (L_n - e_n\mu_n) \;=\; 0, \qquad\text{that is}\qquad \sum_{i=1}^{n} L_i \;=\; \sum_{i=1}^{n} e_i\,\mu_i :$$
+<p>total fitted losses equal total actual losses. An indicator column, such as \(x_{ij} = 1\) for territory C and 0 otherwise, keeps only the records in that level, so the same balance holds within every non-base level, and, subtracting those from the total, within the base level too. The same holds for a model with \(\ln e_i\) as an offset and total losses as the target, since its terms are the same. For \(p \neq 1\) each policy’s error is weighted by \(\mu_i^{\,1-p}\), so only the <i>weighted</i> errors cancel and the plain totals differ a little. The balance holds on the training data only; on a holdout set, differences are expected and are what Chapter 7 measures.</p>
+</div></details>
+
+<h2 id="s3"><span class="sn">8.3</span>Stakeholder management</h2>
+<p>Every modelling project ends, but the model does not: as §3.9 described, it must be maintained and, in time, rebuilt. That work may fall to someone else or to you. Either way, good documentation makes it easier. Even an owner who keeps the model forever forgets important details within a few months of working on something else.</p>
+<p>Other people will take an interest in the model too, now or years later. A <b>stakeholder</b> is anyone with a legitimate interest in how the model works:</p>
+<ul>
+<li><b>Regulators.</b> Insurance is heavily regulated, and a rating model is likely to draw questions during a rate filing or a regular examination of the company.</li>
+<li><b>Auditors and risk managers</b>, internal and external, who take a close interest in models and in their documentation.</li>
+<li><b>Colleagues across the company</b>: executives, underwriters, claims adjusters, other actuaries and IT staff may arrive with detailed questions about work done months or years earlier.</li>
+</ul>
+<p>In every case it is far easier to send a document that already exists than to rebuild the answers from first principles when your memory of the work has faded. To meet these needs, documentation should:</p>
+<ol>
+<li><b>Include everything needed to reproduce the model, from source data to model output.</b> Someone else, given the documentation and the source data, should arrive at exactly the same coefficients.</li>
+<li><b>Include all assumptions, and the justification for every decision.</b> Not only that the territory base level is B, but why: it has the most exposure (§2.4.2).</li>
+<li><b>Disclose every data issue found, and how it was resolved</b> (Chapter 4).</li>
+<li><b>Discuss any reliance on external models or external stakeholders</b>: a vendor’s territory score, a catastrophe model, loss development factors supplied by the reserving team.</li>
+<li><b>Discuss the model’s performance, structure and shortcomings</b>: the validation results of Chapter 7, and what the model does not capture.</li>
+<li><b>Comply with ASOP No. 41</b>, or with the local actuarial standards on communications.</li>
+</ol>
+<p>Item 1 is the test of the others. Figure 8.2 runs it. One modeller builds a pure premium model with four decisions in it: territory B as the base level; each claim capped at 50,000, with the losses above the cap spread back over all policies as a flat <b>large-loss load</b>; 4,500 records excluded because a system migration lost their territory and stored them as A; and exposure used as the weight. A successor rebuilds the model from the documentation alone. Where a decision was written down, the successor follows it; where it was not, the successor makes a natural default choice.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 8.2</span><b>Rebuild the model from its documentation</b></div>
+<div data-fig="rebuild"></div>
+<figcaption>Companion figure. 60,000 simulated policies plus 4,500 migrated records; Tweedie (power 1.6), log link, two rating variables (territory, young driver). Tick a decision to say it was documented. The table compares the original and rebuilt relativities; the bars compare the rebuilt premium with the original for each kind of full-year policy. Start with everything documented, then leave out one decision at a time.</figcaption></figure>
+
+<p>With everything documented, the rebuild is exact: territory relativities 0.827, 1 and 1.448, a young-driver relativity of 1.675, and a base premium of 307 per year. Leaving out a single decision changes the answer, and each in a different way.</p>
+<ul>
+<li><b>The base level left out.</b> The successor uses territory A as the base, so the territory relativities become 1, 1.210 and 1.751 and the base premium 253, yet every premium is unchanged. A change of base level only re-expresses the same model (§2.4.2), but a reader comparing the two tables would think it had changed.</li>
+<li><b>The cap left out.</b> About 15 claims above 50,000 return at full size. Their chance location now moves the relativities, and premiums change by up to 12%.</li>
+<li><b>The excluded records left out.</b> The migrated records are kept, coded as territory A. They are really riskier policies, so territory A’s relativity rises from 0.827 to 0.903 and territory A premiums rise by about 7 to 10%.</li>
+<li><b>The exposure treatment left out.</b> Every record is treated as one policy-year. Every premium falls, and territory C’s falls most (to 0.35 of the original), because its policies are mostly part-year and so their losses per record look small.</li>
+</ul>
+
+<details class="lay ac"><summary><small>Actuarial context</small>Standards, regulators and model risk management</summary><div>
+<p>In the United States several Actuarial Standards of Practice bear on model documentation. <b>ASOP No. 41</b>, <i>Actuarial Communications</i>, sets out what an actuarial report must disclose, including the data, methods and assumptions used, reliance on others, and enough detail that another qualified actuary could make an objective appraisal of the work. <b>ASOP No. 23</b>, <i>Data Quality</i>, covers reviewing data and disclosing its limitations (the migrated records of Figure 8.2 are an example). <b>ASOP No. 56</b>, <i>Modeling</i>, covers the design, use and reliance on models, including models built by others. <b>ASOP No. 12</b>, <i>Risk Classification</i>, applies to the rating variables themselves.</p>
+<p>Regulators reviewing rate filings that use GLMs often work from the NAIC’s white paper <i>Regulatory Review of Predictive Models</i>, adopted in 2020, which lists the information a reviewer may ask for: the data and how it was adjusted, how variables were selected and grouped, the model output, and the validation. Documentation written to the six items of §8.3 answers most of that list before it is asked.</p>
+<p>Inside larger insurers, a <b>model risk management</b> function typically keeps an inventory of models, has each model reviewed independently before use, and keeps a change log. The documentation is what those reviewers read first.</p>
+</div></details>
+
+<h2 id="s4"><span class="sn">8.4</span>Code as documentation</h2>
+<p>The code that builds a model is documentation too, and often the most precise kind: it records exactly what was done, in an order that can be run again. To serve that purpose it must be clearly written and commented, and the <b>production</b> version, the code that produced the model actually in use, must be easy to tell apart from the drafts and experiments that led up to it.</p>
+<p>For work in R, the monograph recommends the <b>tidyverse</b> collection of packages and the tidyverse style guide. Other packages, such as data.table, may suit some tasks better, but base R is generally best avoided for anything a more developed package already does. Even outside R, the style guide is worth reading: its principles (consistent names, one step per line, comments that say why rather than what) apply on any platform. Here is the model of Figure 8.2 written that way, with each documented decision visible in the code:</p>
+<pre class="code"><span class="c"># Pure premium model, territory and young driver. Production version.</span>
+<span class="c"># Source: policy extract 2024-03-31 (64,500 records). See section 3 of the write-up.</span>
+<span class="k">library</span>(tidyverse)
+<span class="k">library</span>(statmod)                    <span class="c"># tweedie() family</span>
+
+claims_capped &lt;- claims |&gt;
+  mutate(amount_capped = pmin(amount, <span class="s">50000</span>)) |&gt;   <span class="c"># cap each claim at 50,000</span>
+  group_by(policy_id) |&gt;
+  summarise(loss = sum(amount), loss_capped = sum(amount_capped))
+
+model_data &lt;- policies |&gt;
+  filter(!migrated) |&gt;                 <span class="c"># 4,500 records lost territory in the migration</span>
+  left_join(claims_capped, by = <span class="s">"policy_id"</span>) |&gt;
+  mutate(across(c(loss, loss_capped), \(x) replace_na(x, <span class="s">0</span>)),
+         territory = fct_relevel(territory, <span class="s">"B"</span>),   <span class="c"># base level: most exposure</span>
+         pp_capped = loss_capped / exposure)
+
+fit &lt;- glm(pp_capped ~ territory + young,
+           family  = tweedie(var.power = <span class="s">1.6</span>, link.power = <span class="s">0</span>),   <span class="c"># link.power 0 = log link</span>
+           weights = exposure,
+           data    = model_data)
+
+<span class="c"># Losses above the cap are spread back as a flat load.</span>
+large_loss_load &lt;- sum(model_data$loss) / sum(model_data$loss_capped)</pre>
+<p>Each of the four decisions in Figure 8.2 appears as a line with its reason beside it, which is exactly what the successor needed.</p>
+
+<div class="bk-note add"><span class="t">Companion note</span><p>Two habits make code reproducible as well as readable. <b>Version control</b> (for example git) keeps every change with a date and a message, and the production version can be tagged so that it is never confused with a draft. <b>Recording the environment</b> matters because results can change with software versions and random seeds: fix and record the seed of any random step, such as the training/holdout split (§4.3), and record the package versions (in R, <code>sessionInfo()</code> or the renv package).</p></div>
+
+<h3>What to take from this chapter</h3>
+<ul>
+<li>Documentation checks your own work, hands the model to its next owner, and answers regulators, auditors and colleagues.</li>
+<li>Writing down what you did, for a reader who was not there, brings mistakes to the surface, especially conceptual ones. Document as you go, not at the end.</li>
+<li>Complete documentation lets someone else reproduce the model from the source data; records every assumption and the reason for every decision; discloses data issues; states reliance on others; discusses performance, structure and shortcomings; and meets ASOP No. 41 or local standards.</li>
+<li>A single undocumented decision can make a faithful rebuild produce a different model, or the same model that looks different (the base level).</li>
+<li>Code is documentation: clear, commented, with the production version separate from drafts.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. In Figure 8.2 the original relativities are A 0.827, B 1, C 1.448 and the base premium is 307. A successor makes A the base level. What are the new relativities and base premium, and does any premium change?</summary><div>Divide every territory relativity by A’s: B \(= 1/0.827 = 1.209\), C \(= 1.448/0.827 = 1.751\), and multiply the base premium by A’s relativity: \(307 \times 0.827 = 253.9\). No premium changes: for example a territory C premium was \(307 \times 1.448 = 444.5\) and is now \(253.9 \times 1.751 = 444.6\), the same up to rounding. The figure’s preset “Base level left out” shows 1.210 and 253 because it uses unrounded values.</div></details>
+<details class="ck"><summary>2. A colleague’s Poisson frequency model (log link, intercept, log exposure as an offset) predicts 1,180 claims on its training data, where 1,214 claims occurred. What does that tell you?</summary><div>That something is wrong. For a Poisson model with a log link and an intercept, the fitted total equals the actual total exactly on the training data (Under the hood, §8.2). A gap of 34 claims means the predictions were not made the way the model was fitted: different data, a dropped offset, rounded coefficients or a scoring error. Compare the “p = 1” and “A scoring mistake” presets of Figure 8.1.</div></details>
+<details class="ck"><summary>3. Which of the six items of §8.3 does the 50,000 claim cap belong to, and what goes wrong if it is not written down?</summary><div>Item 2, an assumption with its justification (why cap, and why at 50,000), and item 1, since it is needed to reproduce the model. The excess-loss load that goes with it belongs there too. Without it, a successor fits uncapped losses: in Figure 8.2, preset “Cap left out”, the relativities move and premiums change by up to 12% because a few very large claims fall where they happen to fall.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch7/"><small>&larr; Previous</small><b>Chapter 7 · Model validation and selection</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 9 · Other topics</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Goldburd, M., Khare, A., Tevet, D. and Guller, D. <i>Generalized Linear Models for Insurance Rating</i>, CAS Monograph Series No. 5, Second Edition (2025 revision). Casualty Actuarial Society. Chapter 8: the purposes of documentation (§8.1), checking your own work (§8.2), what documentation should contain (§8.3) and code as documentation, with its footnote 18 on tidyverse and data.table (§8.4). <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">Monograph page</a>, <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF</a>.</li>
+<li>Actuarial Standards Board. ASOP No. 41, <i>Actuarial Communications</i>; ASOP No. 23, <i>Data Quality</i>; ASOP No. 56, <i>Modeling</i>; ASOP No. 12, <i>Risk Classification</i>.</li>
+<li>National Association of Insurance Commissioners, Casualty Actuarial and Statistical Task Force. <i>Regulatory Review of Predictive Models</i> (white paper, 2020).</li>
+<li>Wickham, H. <i>The tidyverse style guide</i>, style.tidyverse.org. The R code uses the tidyverse and statmod packages.</li>
+<li>Figures 8.1 and 8.2 use this site’s own simulated data.</li>
+</ul>
+</main>
+</body>
+</html>
