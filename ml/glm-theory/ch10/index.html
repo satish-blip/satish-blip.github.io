@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 10, part 1: mixed models and dispersion models · GLM theory: a companion to CAS Monograph 5 | Satish Thuwal</title>
+<meta name="description" content="Chapter 10, part 1, of a reading companion to CAS Monograph 5: the limitations of GLMs, generalized linear mixed models (shrinkage and credibility) and GLMs with dispersion modelling, with interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/glm-theory/ch10/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../book.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../book.js"></script>
+<script defer src="fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">GLM theory</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="on pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav>
+<main class="bk" id="main">
+<p class="kicker">GLM theory · Chapter 10, part 1 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Variations on the Generalized Linear Model</h1>
+<p class="lede">Extensions that keep the GLM’s structure and its interpretability but remove some of its limits. This part covers two of them: mixed models, which give thin levels of a categorical variable partial credibility, and dispersion models, which let the scatter of outcomes differ between risks.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 10 (§10 introduction, §10.1–10.2) of <i>Generalized Linear Models for Insurance Rating</i></b>, CAS Monograph No. 5, Second Edition (2025 revision), by Mark Goldburd, Anand Khare, Dan Tevet and Dmitriy Guller, © Casualty Actuarial Society. The list of GLM limitations, the GLMM severity example and its equations (19 to 21, footnote 22), the comparison of GLM and GLMM estimates (its Figure 27), the link to Bühlmann–Straub credibility, and the DGLM equations (22 to 24) with its fitting procedure and unit deviances (footnotes 25 and 26) follow the monograph; the wording, the worked numbers, the simulated data and the interactive figures are this site’s own. The original is free to read at casact.org: <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">monograph page</a>, <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF</a>.</p>
+
+<p>The GLM is flexible, robust and easy to interpret, and it handles many kinds of target and many shapes of relationship. But it has limitations, and earlier chapters met each of them:</p>
+<ol>
+<li><b>The linear predictor is linear in the predictors.</b> Curves can be fitted with polynomials or hinge functions (§5.4), but the modeller has to specify them.</li>
+<li><b>Thin data and highly correlated predictors make GLMs unstable</b> (§2.9).</li>
+<li><b>Every coefficient gets full credibility</b>: it is estimated from its own data alone, however little there is (§2.10).</li>
+<li><b>The random parts of different risks’ outcomes are assumed uncorrelated</b>, although, for example, the same policy renewed over several years is really one risk seen several times.</li>
+<li><b>The dispersion parameter \(\phi\) is the same for every risk</b> (§2.2).</li>
+</ol>
+<p>Methods popular in data science, such as neural networks, random forests and gradient boosting machines, do not have these limitations and often predict better. But they give up interpretability, and for many actuarial uses, such as rate filings, explaining a price to an insured, or checking that a model is fair, interpretability matters as much as accuracy, if not more. Fortunately, several extensions of the GLM address some of these limitations while staying within the GLM framework or close to it, so little interpretability is lost. This chapter introduces five of them: mixed models and dispersion models in this part, then generalized additive models, MARS and elastic net in part 2. Each has nuances well beyond an introduction, so study a fuller treatment before using one on real business.</p>
+
+<h2 id="s1"><span class="sn">10.1</span>Generalized linear mixed models (GLMMs)</h2>
+<p>In a GLM the only random quantity is the outcome. The coefficients are <b>fixed</b>: unknown, and estimated with random error, which is what standard errors describe, but the model itself says that some fixed set of values always links the predictors to the expected outcome. Look back at the GLM’s two equations (§2.1): the outcome \(y_i\) follows a distribution (“\(\sim\)”), but the link equation \(g(\mu_i) = \beta_0 + \beta_1 x_{i1} + \cdots + \beta_p x_{ip}\) is an equality between fixed quantities. In practice this means that, in maximising the likelihood, the fit pulls every coefficient as close to its data as it can, even where the data are thin. Nothing tells the model that a coefficient based on five claims deserves less trust than one based on five thousand: the data get <b>full credibility</b>.</p>
+<p>A <b>generalized linear mixed model (GLMM)</b> lets some coefficients be random variables themselves. Predictors whose coefficients are random are called <b>random effects</b>; those with fixed coefficients are <b>fixed effects</b>. The “mixed” in the name is the mix of the two. Random effects suit categorical variables with many levels, many of them too thin to be estimated credibly from their own data alone.</p>
+<p>Consider a motor severity model with three predictors: driver age \(x_1\) (continuous), marital status \(x_2\) (0 unmarried, 1 married), and territory, a categorical variable with 15 levels, many of them sparse. Age and marital status are fixed effects; territory is a random effect. Territory becomes 15 indicator columns, one per territory (for a random effect no base level is chosen, so every level gets a column). To keep them apart from fixed effects they are written \(z_1, \ldots, z_{15}\) rather than \(x_3, \ldots, x_{17}\), and their coefficients \(\gamma_1, \ldots, \gamma_{15}\). A typical model is, written out in full,</p>
+$$g(\mu_i) \;=\; \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \gamma_1 z_{i1} + \gamma_2 z_{i2} + \cdots + \gamma_{15} z_{i,15},$$
+$$y_i \;\sim\; \text{gamma}(\mu_i, \phi), \qquad \gamma_k \;\sim\; \text{normal}(\nu, \sigma^2) \;\text{ for } k = 1, \ldots, 15,$$
+<p>and in short form</p>
+$$g(\mu_i) \;=\; \beta_0 + \sum_{j=1}^{2} \beta_j x_{ij} + \sum_{k=1}^{15} \gamma_k z_{ik} .$$
+<p>The first two lines are the familiar GLM: a link equation and a distribution for the outcome. The new part is the last: the fifteen territory coefficients are independent draws from one distribution, here a normal with mean \(\nu\) and variance \(\sigma^2\). (The normal is for illustration; implementations differ.) The distribution says what territories are like as a group, and \(\sigma\) measures how much they differ.</p>
+<p>Fitting now balances two distributions at once. Moving a territory’s \(\gamma_k\) towards its own data raises the likelihood of the outcomes \(y\); moving it away from the other territories’ \(\gamma\)s lowers the likelihood of the \(\gamma\)s. The compromise puts each territory between its own GLM estimate and the grand mean of all territories, and the less data a territory has, the closer it lands to the mean. This pull towards the mean is called <b>shrinkage</b>. Figure 10.1 compares the two sets of estimates, as the monograph’s Figure 27 does.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 10.1</span><b>GLM and GLMM estimates for a many-level territory</b></div>
+<div data-fig="glmm"></div>
+<figcaption>Simulated gamma severities for 10 territories with very different claim volumes (grey bars), plus driver age and marital status. Filled squares: the GLM’s territory estimates with 95% confidence intervals; open squares: the GLMM’s. Both are shown on the log scale, measured from the GLMM’s grand mean (dotted). The table shows the thinnest, a middle and the densest territory. Start with σ estimated, then try the extremes σ = 0 and σ → ∞, then change the data volume.</figcaption></figure>
+
+<p>In practice a GLMM is estimated in two stages. The first estimates the model’s fixed parameters: the intercept \(\beta_0\), the fixed-effect coefficients \(\beta_1\) and \(\beta_2\), the dispersion \(\phi\), and the parameters of the random effects’ distribution, \(\nu\) and \(\sigma\). At this stage the \(\gamma\)s themselves are not estimated, only their distribution. The second stage estimates each \(\gamma_k\) by a Bayesian procedure that combines three things: the territory’s own observed severity, the estimated distribution of the \(\gamma\)s, and the estimated variance of \(y\). Dense territories end up close to their own data; sparse ones are drawn towards the overall mean.</p>
+<p>If this sounds like <b>Bühlmann–Straub credibility</b>, it is. The variance of the \(\gamma\)s, \(\sigma^2\), plays the part of the <b>between variance</b> (how much the territories’ true means differ), and the residual variance of the model, governed by \(\phi\), the part of the <b>within variance</b> (how much outcomes scatter around a territory’s true mean). Each territory’s estimate is in effect a blend of the grand mean and the territory’s own experience, weighted by the territory’s volume of data relative to the ratio of the two variances. For the gamma model of Figure 10.1, the weight on the territory’s own experience is close to</p>
+$$Z_k \;=\; \frac{n_k}{n_k + k}, \qquad k \;=\; \frac{\phi}{\sigma^2},$$
+<p>where \(n_k\) is the territory’s number of claims. So the GLMM is a natural way to bring credibility into a GLM for a categorical variable with many levels.</p>
+
+<details class="lay uh"><summary><small>Under the hood</small>Shrinkage as a penalty, and where Z comes from</summary><div>
+<p>Take \(\nu = 0\) (the intercept carries the grand mean). For given \(\phi\) and \(\sigma\), the second stage finds the \(\gamma\)s that maximise the log of the joint density of the outcomes and the \(\gamma\)s:</p>
+$$\sum_{i=1}^{n} \ln f(y_i \mid \beta, \gamma) \;+\; \sum_{k=1}^{15} \ln\!\Bigl(\tfrac{1}{\sqrt{2\pi}\,\sigma}\, e^{-\gamma_k^2/(2\sigma^2)}\Bigr) \;=\; \sum_{i=1}^{n} \ln f(y_i \mid \beta, \gamma) \;-\; \sum_{k=1}^{15} \frac{\gamma_k^2}{2\sigma^2} \;+\; \text{constant}.$$
+<p>The second term is a <b>penalty</b> that grows as a \(\gamma\) moves away from 0, with strength \(1/\sigma^2\): \(\sigma \to \infty\) removes it (the GLM) and \(\sigma \to 0\) forbids any territory effect. Now look at one territory. Near the GLM’s estimate \(\hat\gamma_k\) its log-likelihood is close to a parabola, \(-\frac{n_k}{2\phi}(\gamma_k - \hat\gamma_k)^2\), because a gamma log-link GLM estimates a level’s log mean from \(n_k\) claims with variance \(\phi/n_k\). Adding the penalty and setting the derivative to zero:</p>
+$$-\frac{n_k}{\phi}(\gamma_k - \hat\gamma_k) - \frac{\gamma_k}{\sigma^2} = 0 \quad\Longrightarrow\quad \gamma_k \;=\; \frac{n_k/\phi}{n_k/\phi + 1/\sigma^2}\,\hat\gamma_k \;=\; \frac{n_k}{n_k + \phi/\sigma^2}\,\hat\gamma_k \;=\; Z_k\,\hat\gamma_k .$$
+<p>Figure 10.1 maximises the penalized likelihood exactly (by IRLS with \(\phi/\sigma^2\) added to the diagonal for each territory column) and estimates \(\sigma^2\) by repeating \(\sigma^2 \leftarrow \frac{1}{T}\sum_k (\gamma_k^2 + \operatorname{Var}(\gamma_k \mid \text{data}))\) until it settles; production software (for example the glmer function of R’s lme4 package) maximises an approximation of the marginal likelihood, so its numbers differ slightly. This penalty is a ridge penalty, which part 2 meets again in the elastic net.</p>
+</div></details>
+
+<details class="lay ac"><summary><small>Actuarial context</small>Credibility, now inside the model</summary><div>
+<p>Actuaries have blended an entity’s own experience with a broader mean for a century, through limited fluctuation and Bühlmann credibility. GLMMs make that blend part of the fit, so the credibility weights account for every other variable in the model at the same time, instead of being applied afterwards to one-way results. Typical candidates are territories, vehicle model codes, class codes and other variables with hundreds of levels. Klinker (2011a) discusses the link between classical credibility and GLMMs in detail.</p>
+</div></details>
+
+<h3 id="s11">Correlation among random outcomes</h3>
+<p>A GLMM can also bring correlation into a model. A data set covering several years may hold several renewals of the same policy, whose outcomes are likely to be related. If that correlation is large enough to distort the GLM, policy ID can be entered as a random effect. The GLMM will then estimate an effect for every policy, but those are usually not of interest; their job is to absorb the correlation so the other coefficients are estimated properly.</p>
+
+<h2 id="s2"><span class="sn">10.2</span>GLMs with dispersion modelling (DGLMs)</h2>
+<p>A GLM holds the dispersion parameter \(\phi\) constant across all records. A <b>GLM with dispersion modelling</b>, also called a <b>double generalized linear model (DGLM)</b> (Smyth and Jørgensen 2002), removes that restriction: each record gets its own \(\phi_i\) as well as its own \(\mu_i\), each controlled by its own linear combination of predictors. Written out in full,</p>
+$$y_i \;\sim\; \text{Exponential}(\mu_i, \phi_i),$$
+$$g(\mu_i) \;=\; \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \cdots + \beta_p x_{ip},$$
+$$g_d(\phi_i) \;=\; \gamma_0 + \gamma_1 z_{i1} + \gamma_2 z_{i2} + \cdots + \gamma_q z_{iq},$$
+<p>and the last two in short form</p>
+$$g(\mu_i) \;=\; \beta_0 + \sum_{j=1}^{p} \beta_j x_{ij}, \qquad g_d(\phi_i) \;=\; \gamma_0 + \sum_{j=1}^{q} \gamma_j z_{ij} .$$
+<p>The first line is the GLM’s distribution with one difference: \(\phi\) now has a subscript \(i\), so it may vary by record. The second is the GLM’s link equation, unchanged. The third is new: the dispersion, transformed by its own link function \(g_d\), is a linear combination of predictors \(z_1, \ldots, z_q\), which may or may not be the same as the \(x\)s, with coefficients \(\gamma\) estimated by the model. (These \(\gamma\)s are not the random effects of §10.1; the letter is reused.) The two links need not be the same, but a log link for both is common.</p>
+
+<h3 id="s21">Fitting a DGLM</h3>
+<p>DGLMs are implemented in the R package dglm. But when the distribution is a Tweedie-family member (normal, Poisson, gamma, inverse Gaussian or Tweedie), the DGLM can be closely approximated with any GLM software by iterating:</p>
+<ol>
+<li>Set every \(\phi_i = 1\).</li>
+<li>Fit the mean GLM as usual, but with weight \(1/\phi_i\) on each record (or \(w_i/\phi_i\) if the model already has weights \(w_i\)).</li>
+<li>From that model’s predictions, compute each record’s <b>unit deviance</b>, its contribution to the unscaled deviance of §6.1.2:
+$$d_i \;=\; 2\phi_i\,\bigl[\ln f(y_i \mid \mu_i = y_i) - \ln f(y_i \mid \mu_i = \hat\mu_i)\bigr] .$$</li>
+<li>Fit a second GLM with target \(d_i\), a gamma distribution, and as predictors the variables believed to affect dispersion (the \(z\)s).</li>
+<li>Set each \(\phi_i\) to that model’s prediction.</li>
+<li>Repeat steps 2 to 5 until the coefficients stop changing materially.</li>
+</ol>
+<p>For the gamma distribution, \(\ln f(y \mid \mu) = \frac{1}{\phi}\bigl(-\frac{y}{\mu} - \ln \mu\bigr) + c(y, \phi)\), so the \(\phi\)s and the \(c\) terms cancel and the unit deviance is</p>
+$$d_i \;=\; 2\left[\frac{y_i - \hat\mu_i}{\hat\mu_i} - \ln\frac{y_i}{\hat\mu_i}\right],$$
+<p>and for the Tweedie distribution with power \(p\) and weight \(w_i\) it is</p>
+$$d_i \;=\; 2 w_i \left[\, y_i\,\frac{y_i^{\,1-p} - \hat\mu_i^{\,1-p}}{1 - p} \;-\; \frac{y_i^{\,2-p} - \hat\mu_i^{\,2-p}}{2 - p} \right] .$$
+<p>Why does a gamma GLM on the unit deviances estimate \(\phi\)? Because a record’s unit deviance is, on average, close to its \(\phi_i\): records that scatter more have larger deviances. Figure 10.2 runs the procedure on simulated claims from two kinds of business, one more volatile than the other.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 10.2</span><b>Fitting a DGLM by iteration</b></div>
+<div data-fig="dglm"></div>
+<figcaption>Companion figure. 2,000 simulated gamma claims: a four-level rating variable (true relativities 1.105, 1.221 and 1.350 against level 1), and volatile business (30% of claims) whose dispersion is a multiple of the stable business’s 0.25. Left: the dispersion estimated after each fit (step 4), against the truth. Right: over 100 simulated data sets, the RMS error of the level coefficients from the plain GLM and from the converged DGLM. Start with equal dispersion, then make the volatile business four times as dispersed.</figcaption></figure>
+
+<h3 id="s22">Where to use it</h3>
+<p>A DGLM may predict the mean better than a GLM, especially where some classes of business are inherently more volatile than others. Letting \(\phi\) vary gives less weight to the outcomes of volatile business and more to stable business, whose data say more, so the model picks up more signal and less noise. Two further situations where a DGLM helps:</p>
+<ul>
+<li><b>When the whole distribution matters</b>, not just the mean. With a constant \(\phi\), a GLM may describe the distribution too simply; a DGLM models two parameters for each risk and so can follow the shape of the outcome distribution more closely.</li>
+<li><b>Tweedie models of pure premium or loss ratio.</b> With \(\phi\) constant, a Tweedie GLM implicitly assumes that every predictor moves frequency and severity in the same direction (§2.7.3). Letting \(\phi\) vary allows the model to follow the frequency and severity effects actually in the data.</li>
+</ul>
+
+<h3>What to take from this part</h3>
+<ul>
+<li>GLMs assume linear predictors, give every coefficient full credibility, assume uncorrelated outcomes and a constant dispersion. Extensions relax these while keeping interpretability.</li>
+<li>A GLMM treats some coefficients as random draws from a distribution. Their estimates shrink towards the grand mean, more so for thin levels: Bühlmann–Straub credibility inside the model, with \(Z = n/(n + k)\), \(k = \phi/\sigma^2\) approximately.</li>
+<li>A random effect for policy ID absorbs the correlation between renewals of the same policy.</li>
+<li>A DGLM models \(\phi\) with its own predictors, fitted by alternating a weighted mean GLM and a gamma GLM on unit deviances. It down-weights volatile business and frees Tweedie models from the same-direction assumption.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. A territory has 20 claims and a GLM log relativity of 0.50 from the grand mean. With \(\phi = 1.2\) and \(\sigma = 0.3\), roughly where will the GLMM put it?</summary><div>\(k = \phi/\sigma^2 = 1.2/0.09 = 13.33\), so \(Z = 20/(20 + 13.33) = 0.600\), and the GLMM estimate is about \(0.600 \times 0.50 = 0.30\): a relativity of \(e^{0.30} = 1.35\) instead of \(e^{0.50} = 1.65\).</div></details>
+<details class="ck"><summary>2. Why is the ordinary GLM the special case \(\sigma \to \infty\) of the GLMM, and what does \(\sigma = 0\) mean?</summary><div>As \(\sigma \to \infty\), \(k = \phi/\sigma^2 \to 0\) and every \(Z = n/(n + 0) = 1\): each level is estimated from its own data alone, full credibility, which is the GLM. With \(\sigma = 0\) the territories are assumed identical, \(k\) is infinite and every \(Z = 0\): every territory gets the grand mean. See the presets of Figure 10.1.</div></details>
+<details class="ck"><summary>3. A gamma claim of 8,000 has a fitted mean of 5,000. What is its unit deviance, and what weight does it get in the next mean fit if its class’s \(\phi\) is estimated at 1.13?</summary><div>\(d = 2\,[(8{,}000 - 5{,}000)/5{,}000 - \ln(8{,}000/5{,}000)] = 2\,(0.6 - 0.4700) = 0.260\). Its weight in step 2 is \(1/1.13 = 0.885\), against \(1/0.258 = 3.88\) for a stable claim in Figure 10.2’s ×4 setting.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch9/"><small>&larr; Previous</small><b>Chapter 9 · Other topics</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 10, part 2 · GAMs, MARS and elastic net</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Goldburd, M., Khare, A., Tevet, D. and Guller, D. <i>Generalized Linear Models for Insurance Rating</i>, CAS Monograph Series No. 5, Second Edition (2025 revision). Casualty Actuarial Society. Chapter 10: the limitations of GLMs, GLMMs with Equations 19 to 21, footnotes 22 and 23 and Figure 27 (§10.1), and DGLMs with Equations 22 to 24 and footnotes 24 to 26 (§10.2). <a href="https://www.casact.org/monograph/cas-monograph-no-5" target="_blank" rel="noopener">Monograph page</a>, <a href="https://www.casact.org/sites/default/files/2021-01/05-Goldburd-Khare-Tevet.pdf" target="_blank" rel="noopener">PDF</a>.</li>
+<li>Klinker, F. (2011a). “Generalized Linear Mixed Models for Ratemaking: A Means of Introducing Credibility into a Generalized Linear Model Setting.” <i>Casualty Actuarial Society E-Forum</i>, Winter 2011.</li>
+<li>Smyth, G. K. and Jørgensen, B. (2002). “Fitting Tweedie’s Compound Poisson Model to Insurance Claims Data: Dispersion Modelling.” <i>ASTIN Bulletin</i> 32(1): 143–157.</li>
+<li>Figures 10.1 and 10.2 use this site’s own simulated data; Figure 10.1 follows the layout of the monograph’s Figure 27.</li>
+</ul>
+</main>
+</body>
+</html>
