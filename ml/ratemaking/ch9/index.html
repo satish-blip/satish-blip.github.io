@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 9, Traditional Risk Classification · Ratemaking: a companion to Werner and Modlin | Satish Thuwal</title>
+<meta name="description" content="Chapter 9 of a reading companion to Basic Ratemaking (Werner and Modlin, CAS): adverse and favourable selection, statistical, operational, social and legal criteria for rating variables, and the pure premium, loss ratio and adjusted pure premium approaches to rate relativities with their distortions, with interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/ratemaking/ch9/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../../glm-theory/book.css">
+<link rel="stylesheet" href="../rm.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../../glm-theory/book.js"></script>
+<script defer src="../rm.js"></script>
+<script defer src="../ch9/fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">Ratemaking</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="on pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">Ratemaking · Chapter 9 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Traditional Risk Classification</h1>
+<p class="lede">Chapter 8 made the rates right on average. This chapter makes them right for each kind of risk: why that matters (adverse and favourable selection), how to judge a candidate rating variable, and the three traditional one-way methods for setting its relativities, with the distortion each one carries.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 9 of <i>Basic Ratemaking</i></b>, Fifth Edition (May 2016), by Geoff Werner and Claudine Modlin, © Casualty Actuarial Society, 2016. The order of ideas follows the original, and its examples (the adverse selection example of Tables 9.1 to 9.4 and the simple example of Tables 9.6 to 9.14) are used, with credit, in Figures 9.1, 9.3 and 9.4; the wording and the figures are this site’s own. The original does not number its sections; the numbers here are this companion’s. It is free to read at casact.org: <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF of the Fifth Edition</a>.</p>
+
+<h2 id="s1"><span class="sn">9.1</span>Classification ratemaking</h2>
+<p>A balanced overall rate is not enough: the premium should also be right for each risk, or at least for each group of similar risks. (Management may still choose a different rating plan for marketing, operational or regulatory reasons, Chapter 13.)</p>
+<p>A very large risk, such as a manufacturer with many plants, may have enough claims history of its own to price its next policy from that history; Chapter 15 covers those techniques. For most products that is impossible: one household has too few claims to say anything reliable about its own expected cost. Instead, risks with similar loss potential are put in groups, and each group is charged its own manual rate. This is <b>classification ratemaking</b>.</p>
+<p>The vocabulary, first met in Chapter 2:</p>
+<dl class="rm-dl">
+<dt>Rating variable</dt><dd>A characteristic used to vary the rate, such as the age of a home. Some companies separate underwriting variables from rating variables; here a rating variable is anything used to vary rates.</dd>
+<dt>Level</dt><dd>One value or range of a rating variable, such as homes 0–10 years old.</dd>
+<dt>Base level</dt><dd>The level whose differential is 1.00 (or 0 for an additive); every other level is priced relative to it.</dd>
+<dt>Rate differential</dt><dd>How a level’s rate compares with the base level’s. Applied by multiplication it is a <b>relativity</b>; applied by addition it is an <b>additive</b>.</dd>
+<dt>Class</dt><dd>Sometimes, the insureds who share a level of each of several variables, for example the same age, gender and marital status in personal auto.</dd>
+</dl>
+<p>Classification ratemaking has two stages: choose the variables that split risks into groups with different expected costs, then compute the indicated differential for each level. Univariate (one-way) methods for the second stage are in §9.6; they carry distortions that the multivariate methods of Chapter 10 remove. Chapter 11 covers variables that need special techniques.</p>
+
+<h2 id="s2"><span class="sn">9.2</span>Why equitable rates matter: adverse selection</h2>
+<p>If the total premium covers the total cost, why care whether each risk pays its own cost? Because competitors do. A company that charges an average rate while others charge each risk its cost is chosen by the risks it underprices and abandoned by those it overprices. This is <b>adverse selection</b>.</p>
+<p>The text’s example extends the simple pricing example of earlier chapters. With no expenses or profit, the average cost is $180. The market has 50,000 high-risk insureds (H, cost $230) and 50,000 low-risk ones (L, cost $130). Two companies each insure 25,000 of each. <b>Simple Company</b> charges everyone $180; <b>Refined Company</b> uses a rating variable and charges $230 and $130. Each year, 1 insured in 10 shops at renewal and buys on price.</p>
+<ul>
+<li><b>At the start</b> (Tables 9.1–9.2) both collect $9,000,000 for $9,000,000 of cost. At Simple, the H risks underpay by \(25{,}000 \times (\$230 - \$180) = \$1{,}250{,}000\), exactly offset by the L risks’ overpayment: the L risks subsidise the H risks.</li>
+<li><b>Policy year one</b> (Table 9.3): 2,500 of Refined’s H risks move to Simple, and 2,500 of Simple’s L risks move to Refined. Simple now has 27,500 H and 22,500 L. The H shortfall is \(27{,}500 \times \$50 = \$1{,}375{,}000\) and the L excess \(22{,}500 \times \$50 = \$1{,}125{,}000\): a net shortfall of $250,000. The new average cost is \((27{,}500 \times \$230 + 22{,}500 \times \$130)/50{,}000 = \$185\), so Simple raises its rate to $185. Refined still balances, at a lower average rate of $175.</li>
+<li><b>Policy year five</b> (Table 9.4): Refined’s H risks have shrunk to \(25{,}000 \times 0.9^5 = 14{,}762\); Simple has 35,238 H and 14,762 L, charges $197.20 (last year’s average cost) and still falls $163,775 short.</li>
+</ul>
+<p>Every increase drives out more L risks. The spiral continues until Simple refines its rating, becomes insolvent, or insures only H risks at $230. How fast it runs depends on how well buyers know competitors’ prices and how much price alone drives their choice. In practice it can be worse than the example: rate changes often need regulatory approval, and delay deepens the losses.</p>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 9.1</span><b>The adverse selection spiral</b><span class="src">Text’s example</span></div>
+<div data-rfig="advSel"></div>
+<figcaption>The text’s Tables 9.1 to 9.4: Simple Company charges the average, Refined Company charges each class its cost, and a share of insureds shops on price every year. Simple’s rate for a year is the average cost of its book the year before. Shopping rates and costs other than the text’s are this site’s variations.</figcaption></figure>
+<details class="lay uh"><summary><small>Under the hood</small>A closed form for the example</summary><div>
+<p>If a share \(s\) of each company’s insureds shops each year, Refined keeps \(25{,}000\,(1-s)^t\) H risks after \(t\) years, and Simple holds the rest of the 50,000 H risks. Simple’s L risks also fall to \(25{,}000\,(1-s)^t\). Simple’s true average cost in year \(t\) is therefore</p>
+$$c_t = \frac{\big(50{,}000 - 25{,}000(1-s)^t\big) \times \$230 + 25{,}000(1-s)^t \times \$130}{50{,}000} = \$230 - \$50\,(1-s)^t ,$$
+<p>which rises toward the H cost of $230. With \(s = 10\%\): \(c_0 = \$180\), \(c_1 = \$185\), \(c_4 = \$197.20\) (the year-five rate) and \(c_5 = \$200.48\). Simple’s rate always lags one year behind \(c_t\), so it is short every year until \((1-s)^t\) is close to 0.</p></div></details>
+
+<h2 id="s3"><span class="sn">9.3</span>Favourable selection</h2>
+<p>The mirror image: a company that finds a characteristic that predicts cost, and that competitors do not use, has two options.</p>
+<ol>
+<li><b>Make it a rating variable.</b> Priced correctly, its rates become more equitable. It may be able to write risks previously considered uninsurable. If it already writes a broad range, it attracts more lower-risk insureds at a profit, and the higher-risk insureds who stay are written at a profit instead of a loss. The motorcycle market is the text’s example: insurers first used simple rating with no age of operator. The first to charge youthful operators more, and to lower adult rates to stay revenue neutral, took many profitable adult risks from competitors, and wrote the youthful operators who came to them profitably too.</li>
+<li><b>Use it outside the rates</b>, for risk selection, marketing or agency management. If the law allows, the company keeps charging the average rate but uses the characteristic to find, attract and keep the lower risks: <b>skimming the cream</b>. Its book becomes better than average, it earns more than competitors, and eventually it can lower its average rate.</li>
+</ol>
+
+<h2 id="s4"><span class="sn">9.4</span>Criteria for evaluating rating variables</h2>
+<p>The first step is to choose the variables. (A workers compensation insurer, for example, must decide whether the number, type and skill level of employees will be rating variables.) Finger (2001) groups the criteria into four kinds: statistical, operational, social and legal.</p>
+<h3 id="stat">Statistical criteria</h3>
+<p>A rating variable must reflect real differences in expected cost. Where data exist to test it (with the methods of this and the next chapter), three questions apply.</p>
+<ul>
+<li><b>Statistical significance.</b> Expected costs should differ between levels, the differences should be estimated within acceptable confidence, and they should be fairly stable from year to year. A variable whose levels show no difference is not useful; one whose differences jump around from year to year may not improve equity.</li>
+<li><b>Homogeneity.</b> Each level should hold risks with similar expected cost: homogeneous within levels, heterogeneous between them. If a level mixes materially different risks, split it with more levels or another variable. The test is about <i>expected</i> cost: identical risks still have different actual losses in a year, because claims are random (the riskiest driver may have no claim, the safest one may have one).</li>
+<li><b>Credibility.</b> Each level needs enough risks, or stable enough experience, to estimate its cost reliably (Chapter 12). Thin or unstable levels can be combined with similar ones, or supplemented with other relevant data.</li>
+</ul>
+<p>The craft is to balance the last two: enough levels to make each one homogeneous, but not so many that each level’s estimate becomes unstable.</p>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 9.2</span><b>Homogeneity against credibility</b><span class="src">Companion</span></div>
+<div data-rfig="homCred"></div>
+<figcaption>This site’s illustration: expected cost rises in a straight line across the population, which is cut into equal slices. Few levels leave large differences inside each level; many levels leave little data in each. The curves are root mean squared errors per exposure under simple assumptions (independent exposures, known volatility); real data add skew, trend and correlated variables.</figcaption></figure>
+<details class="lay uh"><summary><small>Under the hood</small>Where the curves come from</summary><div>
+<p>Let expected cost per exposure rise linearly by \(\Delta = \$80\) across a population of \(N\) exposures, cut into \(k\) equal levels. Inside one level, expected cost is spread uniformly over a range \(\Delta/k\), whose standard deviation is \((\Delta/k)/\sqrt{12}\): charging the level’s average leaves that much <i>heterogeneity</i> error. Each level’s average is estimated from \(N/k\) exposures whose annual loss has standard deviation \(\sigma\), so the estimate has standard error \(\sigma/\sqrt{N/k}\). The two errors are independent, so</p>
+$$\text{RMSE}(k) = \sqrt{\frac{\Delta^2}{12\,k^2} + \frac{\sigma^2 k}{N}} ,\qquad \frac{d}{dk}\,\text{RMSE}^2 = 0 \iff k^3 = \frac{\Delta^2 N}{6\,\sigma^2}.$$
+<p>The best number of levels grows only with the cube root of the data: a book 1,000 times larger supports 10 times as many levels.</p></div></details>
+<h3 id="oper">Operational criteria</h3>
+<p>A variable that separates risk well may still be impractical. It should be:</p>
+<ul>
+<li><b>Objective.</b> Levels need clear definitions. A surgeon’s skill surely affects medical malpractice costs, but it is hard to measure and subjective; board certification, years of experience and prior claims are objective proxies.</li>
+<li><b>Inexpensive to administer.</b> Some building features greatly reduce wind losses, but only a thorough professional inspection can find them. If the inspection costs more than the pricing benefit, the variable is not worth using.</li>
+<li><b>Verifiable.</b> Insureds or the distribution channel should not be able to manipulate the level, and the insurer should be able to check it. Annual miles driven predicts auto losses, but many drivers cannot estimate it and insurers have had no cheap way to verify it; on-board devices are changing that.</li>
+</ul>
+<h3 id="soc">Social criteria</h3>
+<p>Insurers depend on public acceptance. Four things affect whether a variable is socially acceptable:</p>
+<ul>
+<li><b>Affordability.</b> Insurance should be affordable, especially when it is required by law (auto liability), by a third party (a lender requires homeowners cover) or for normal operation (a shop’s general liability). If a variable isolates a small, very high-risk group, its rate may be unaffordable, and the company may choose, or be required, to combine classes and accept a subsidy. Some companies charge 16- and 17-year-old drivers the same rate, accepting the subsidy because the policy becomes profitable as the teenager ages. Products with less coverage can also offer a lower rate.</li>
+<li><b>Causality.</b> Variables that directly affect losses are easier to accept than those merely correlated with them. A sump pump obviously reduces water damage, so a discount for one is accepted. Insurance credit scores predict losses strongly, but the lack of an obvious causal link has led to consumer backlash.</li>
+<li><b>Controllability.</b> It is better if insureds can change their class and so their premium. Employers can adopt approved loss control programmes to lower workers compensation costs; nobody can change their age or gender, and some jurisdictions ban those variables even though they predict personal lines losses. (This does not contradict verifiability: there the worry is false information; here it is genuine improvement, which often benefits society, such as buying cars with safety devices.)</li>
+<li><b>Privacy.</b> Telematics can record where and how safely a car is driven. Such data can be used only with the insured’s consent, so <b>usage-based insurance</b> programmes are voluntary. That limits them: the insureds who volunteer are mostly those who expect a lower rate (self-selection), so the volunteer data cannot fully separate high- and low-risk drivers.</li>
+</ul>
+<h3 id="legal">Legal criteria</h3>
+<p>In the United States, property and casualty insurance is regulated by the states, and the rules vary by state and product. Most states require rates that are “not excessive, not inadequate, and not unfairly discriminatory”, and some require “actuarially sound” rates; how these words are interpreted varies between states and over time. Some states regulate classification in detail. Gender is banned as a rating variable in some states and allowed in others, so a multistate insurer may use it only where permitted. Credit may be allowed for new business, but some states forbid raising a renewal rate when credit worsens (while allowing a decrease when it improves). Some variables are banned from rating but allowed in underwriting, to select risks or to place them in a company or tier (which may change the rate without being a “rating variable” to regulators). The actuary must know each jurisdiction’s rules and usually works with lawyers and compliance experts.</p>
+<details class="lay ac"><summary><small>Actuarial context</small>Standards of practice on classification</summary><div>
+<p>In the U.S., Actuarial Standard of Practice No. 12, <i>Risk Classification</i>, guides actuaries who design, review or change classification systems. It asks, among other things, that a system reflect expected cost differences, that the classes be practical and that the actuary consider the applicable law, which matches the four groups of criteria above.</p></div></details>
+
+<h2 id="s5"><span class="sn">9.5</span>Typical rating variables</h2>
+<div class="tw"><table class="pt"><thead><tr><th>Type of insurance</th><th>Rating variables</th></tr></thead><tbody>
+<tr><td>Personal automobile</td><td>driver age and gender, model year, accident history</td></tr>
+<tr><td>Homeowners</td><td>amount of insurance, age of home, construction type</td></tr>
+<tr><td>Workers compensation</td><td>occupation class code</td></tr>
+<tr><td>Commercial general liability</td><td>classification, territory, limit of liability</td></tr>
+<tr><td>Medical malpractice</td><td>specialty, territory, limit of liability</td></tr>
+<tr><td>Commercial automobile</td><td>driver class, territory, limit of liability</td></tr>
+</tbody></table></div>
+<p>Some characteristics are used both as rating variables and as underwriting variables.</p>
+
+<h2 id="s6"><span class="sn">9.6</span>Indicated rate differentials</h2>
+<p>Once the variables and levels are chosen, the actuary measures how much the rate should vary between levels. This chapter’s methods are <b>univariate</b>: each looks at the experience of one variable’s levels on their own. All assume a multiplicative rating algorithm, so the differentials are relativities. Three are covered: pure premium, loss ratio and adjusted pure premium. Changing relativities usually changes the total premium collected; insurers then adjust the base rate to compensate (<b>base rate offsetting</b>, Chapter 14).</p>
+<h3 id="eg">The simple example</h3>
+<p>The text’s example is a homeowners book with two rating variables, amount of insurance (AOI: Low, Medium, High) and territory (1, 2, 3); the base levels are Medium and Territory 2. All expenses are variable, \(V = 30\%\) and \(Q_T = 5\%\), so the permissible loss ratio is \(1 - 0.30 - 0.05 = 65\%\). The exposures:</p>
+<div class="tw"><table class="pt"><thead><tr><th>AOI</th><th>Terr 1</th><th>Terr 2</th><th>Terr 3</th><th>Total</th></tr></thead><tbody>
+<tr><td>Low</td><td>7</td><td>130</td><td>143</td><td>280</td></tr><tr><td>Medium</td><td>108</td><td>126</td><td>126</td><td>360</td></tr><tr><td>High</td><td>179</td><td>129</td><td>40</td><td>348</td></tr>
+<tr class="rm-hl"><td>Total</td><td>294</td><td>385</td><td>309</td><td>988</td></tr></tbody></table></div>
+<p>The actuary is trying to estimate the <b>true</b> relativities; the company currently <b>charges</b> others:</p>
+<div class="tw"><table class="pt"><thead><tr><th>AOI</th><th>True</th><th>Charged</th><th>Territory</th><th>True</th><th>Charged</th></tr></thead><tbody>
+<tr><td>Low</td><td>0.7300</td><td>0.8000</td><td>1</td><td>0.6312</td><td>0.6000</td></tr><tr><td>Medium</td><td>1.0000</td><td>1.0000</td><td>2</td><td>1.0000</td><td>1.0000</td></tr><tr><td>High</td><td>1.4300</td><td>1.3500</td><td>3</td><td>1.2365</td><td>1.3000</td></tr></tbody></table></div>
+<p>The losses and ALAE in the data total $65,000 and the premium at current rate level $100,000 (Table 9.8 gives each of the nine cells). The cells are built exactly from the relativities: each cell’s losses are proportional to exposures × true AOI relativity × true territory relativity, and its premium to exposures × charged AOI relativity × charged territory relativity. There is no random noise, so any error in an indicated relativity comes from the method.</p>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 9.3</span><b>The AOI mix differs by territory</b><span class="src">Text’s example</span></div>
+<div data-rfig="mixBias"></div>
+<figcaption>The text’s Table 9.6 as shares of each territory. The average AOI relativity of a territory is the exposure-weighted average of the AOI relativities of its homes; the charged column reproduces Table 9.13. The same-mix option is this site’s.</figcaption></figure>
+
+<h3 id="pp">The pure premium approach</h3>
+<p>With a multiplicative plan, the rate of level \(i\) of rating variable \(R1\) is the base rate times its differential, \(\text{Rate}_i = R1_i \times B\). So the indicated differential is the indicated rate for level \(i\) divided by the indicated base rate, \(R1_{I,i} = \text{Rate}_{I,i} / B_I\). Use the pure premium formula of Chapter 8 for both. If all underwriting expenses are variable (or fixed expenses are charged as a separate fee), \(E_F = 0\) and</p>
+$$R1_{I,i} = \frac{\dfrac{(\overline{L + E_L})_i}{1 - V - Q_T}}{\dfrac{(\overline{L + E_L})_B}{1 - V - Q_T}} = \frac{(\overline{L + E_L})_i}{(\overline{L + E_L})_B} ,$$
+<p>assuming every level has the same expense and profit provisions: <b>the indicated relativity is the level’s pure premium divided by the base level’s</b>. If fixed expenses are material and included in the base rate, they should be kept in the formula; that flattens the relativities, because a fixed amount is a smaller share of the premium of higher-rated risks.</p>
+<p><b>In practice.</b> ULAE usually cannot be allocated to classes, so class pure premiums typically include only losses and ALAE. If expense or profit provisions vary by type of risk, adjust each level’s pure premium for them first. Trend and development can often be ignored in stable, short-tailed books (homeowners). If the book is growing or shrinking, or the mix by class is changing, apply the overall trend and development factors to each year before combining years. In long-tailed lines, classes may trend and develop at materially different rates (workers compensation risks with return-to-work programmes may develop less), so trending and developing by level, or by claim type (indemnity and medical) before combining, may be worth it. Catastrophes and extraordinary losses, which hit one territory or one level hard, are usually replaced by an expected amount per level.</p>
+<p>In the example (Table 9.9), Territory 1’s pure premium is \(\$15{,}234.96 / 294 = \$51.82\), Territory 2’s \(\$26{,}509.75 / 385 = \$68.86\) and the total \(\$65{,}000 / 988 = \$65.79\). Dividing by the total gives relativities to the total (0.7877, 1.0467, 1.1439); dividing those by Territory 2’s gives relativities to the base: 0.7526, 1.0000, 1.0929. The middle step is not needed, but companies compare current, indicated and competitors’ relativities normalised to an exposure-weighted average of 1.00, and the same basis is used when credibility-weighting relativities (Chapter 12). Trend and development are ignored here, and the variable expenses and profit, the same for every risk, drop out.</p>
+<p><b>Distortion.</b> The true relativities are 0.6312 and 1.2365; the method indicates 0.7526 and 1.0929. A one-way pure premium implicitly assumes the other variables are distributed the same way in every level. Territory 1 has a disproportionate share of high-value homes and Territory 3 of low-value homes (Figure 9.3), so the AOI effect leaks into the territory relativities: Territory 1 is overstated and Territory 3 understated, a <b>double counting</b> of the AOI effect. With many rating variables, a distributional bias in any of them can distort the result materially.</p>
+<details class="lay uh"><summary><small>Under the hood</small>The distortion in one line</summary><div>
+<p>In a noiseless multiplicative book, territory \(j\)’s pure premium is the base pure premium \(b\) times its true relativity \(t_j\) times the exposure-weighted average true AOI relativity of its homes, \(\bar a_j\):</p>
+$$\overline{(L + E_L)}_j = b \, t_j \, \bar a_j \quad\Longrightarrow\quad \frac{\overline{(L + E_L)}_j}{\overline{(L + E_L)}_2} = t_j \times \frac{\bar a_j}{\bar a_2}.$$
+<p>The indicated relativity is the true one times \(\bar a_j / \bar a_2\). With the text’s data, \(\bar a_1 = 1.2554\) and \(\bar a_2 = 1.0529\), so Territory 1’s indication is \(0.6312 \times 1.2554 / 1.0529 = 0.7526\). The error disappears exactly when \(\bar a_j\) is the same for every territory, that is, when every territory has the same AOI mix.</p></div></details>
+
+<h3 id="lr">The loss ratio approach</h3>
+<p>The loss ratio approach uses premium instead of exposures. It compares each level’s loss ratio with the total loss ratio to find how much the <i>current</i> relativities should change. Start from the pure premium differential and multiply both sides by the ratio of the base level’s average premium at current rates to level \(i\)’s, \(\bar P_{C,B} / \bar P_{C,i}\):</p>
+$$R1_{I,i} \times \frac{\bar P_{C,B}}{\bar P_{C,i}} = \frac{(\overline{L + E_L})_i}{(\overline{L + E_L})_B} \times \frac{\bar P_{C,B}}{\bar P_{C,i}} .$$
+<p>The current differential is the ratio of the average premiums at current rates, \(R1_{C,i} = \bar P_{C,i} / \bar P_{C,B}\), and a pure premium divided by an average premium is a loss ratio (the exposures cancel). So</p>
+$$\frac{R1_{I,i}}{R1_{C,i}} = \frac{(\overline{L + E_L})_i / \bar P_{C,i}}{(\overline{L + E_L})_B / \bar P_{C,B}} = \frac{\text{loss and LAE ratio of } i}{\text{loss and LAE ratio of } B} ,$$
+<p>the <b>indicated differential change</b>. The same loss limitations apply as before (ULAE not allocated, and so on). In addition, premium must be at the current rate level <i>of each class</i>, ideally by extension of exposures; the parallelogram method can be applied class by class if the data force it.</p>
+<p>In the example (Table 9.11), the loss and ALAE ratios are 71.5%, 65.6% and 60.8%, against 65.0% in total. Dividing by the total gives change factors 1.1000, 1.0092 and 0.9354; times the current relativities 0.6000, 1.0000 and 1.3000 that gives 0.6600, 1.0092 and 1.2160, and dividing by Territory 2’s, 0.6540, 1.0000 and 1.2049. The indicated relativities before rebasing have the same overall weighted average as the current ones. To compare current, indicated and competitors’ relativities on one footing, normalise each set to the same weighted average; the right weight is the premium adjusted to the base level of this variable (premium divided by the level’s current relativity).</p>
+<p><b>Distortion.</b> The loss ratio indications (0.6540, 1.2049) are much closer to the truth (0.6312, 1.2365) than the pure premium ones. Premium is larger for higher-value homes, so dividing by premium instead of exposures largely corrects for the AOI mix. The correction uses the <i>charged</i> AOI relativities, not the true ones, so some distortion remains; if the charged AOI relativities were right, the loss ratio method would give the true territory relativities. A subtle consequence: Territory 1’s high-value homes are underpriced by the AOI relativities (1.35 charged against 1.43 true), and the loss ratio method makes up for it by raising Territory 1’s relativity, for <i>every</i> home in Territory 1, not just the high-value ones.</p>
+
+<h3 id="adj">The adjusted pure premium approach</h3>
+<p>Where premium at current rate level by level is impractical to obtain, the pure premium method can be adjusted to reduce the distributional bias. Multiply each territory’s exposures by the exposure-weighted average current relativity of the other variables, here AOI (Table 9.13): Territory 1’s is \((7 \times 0.80 + 108 \times 1.00 + 179 \times 1.35)/294 = 1.2083\), Territory 2’s 1.0497 and Territory 3’s 0.9528. The adjusted exposures are 355.24, 404.13 and 294.42 (Table 9.14), giving adjusted pure premiums $42.89, $65.60 and $78.99, relativities to the total 0.6954, 1.0636 and 1.2806, and to the base 0.6538, 1.0000 and 1.2040. With many variables the full table is impractical, so the actuary may adjust only for variables suspected of distributional bias.</p>
+<p><b>Distortion.</b> Because it uses the current AOI relativities, the result equals the loss ratio method’s, apart from rounding, and has the same distortion. With the true AOI relativities it would give the true territory relativities, but if the true relativities were known, no analysis would be needed.</p>
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 9.4</span><b>Three one-way methods on the same book</b><span class="src">Text’s example</span></div>
+<div data-rfig="classInd"></div>
+<figcaption>The text’s Tables 9.9, 9.11, 9.13 and 9.14. The two options (same AOI mix everywhere; current AOI relativities equal to the true ones) rebuild the book from the same relativities and are this site’s, to show which assumption each method’s distortion comes from.</figcaption></figure>
+<details class="lay ac"><summary><small>Actuarial context</small>From one-way to multivariate</summary><div>
+<p>Before generalized linear models were practical, actuaries reduced one-way distortions with iterative <b>minimum bias</b> procedures (Bailey and Simon), which adjust each variable’s relativities for the current estimates of the others until they settle. Chapter 10 reviews them and the multivariate methods (GLMs) that replaced them. Appendix E works the pure premium and loss ratio approaches on a full example.</p></div></details>
+
+<h2 id="summary"><span class="sn">9.7</span>Summary</h2>
+<ul>
+<li>Rates should be right in total and for each risk. A company that charges an average rate while competitors segment suffers adverse selection; one that segments on a characteristic competitors ignore gains favourable selection (or can skim the cream).</li>
+<li>Rating variables split the insured population into levels; relativities (multiplicative) or additives express each level against the base level.</li>
+<li>Criteria for a rating variable: statistical (significance, homogeneity, credibility), operational (objective, inexpensive, verifiable), social (affordability, causality, controllability, privacy) and legal.</li>
+<li>Pure premium approach: relativity = level pure premium ÷ base pure premium. Distorted when other variables are distributed differently across the levels (double counting).</li>
+<li>Loss ratio approach: indicated change to the current relativity = level loss ratio ÷ base (or total) loss ratio. Premium corrects most of the distributional bias, but only as well as the current relativities of the other variables are right.</li>
+<li>Adjusted pure premium approach: exposures × average current relativity of the other variables; gives the loss ratio answer without class-level premium.</li>
+<li>These univariate methods all distort; Chapter 10’s multivariate methods address that.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. In Figure 9.1 with the text’s assumptions, what rate does Simple Company charge in policy year two, and what is its result?</summary><div>The year-one book (27,500 H, 22,500 L) costs $185 on average, so the year-two rate is $185. In year two Simple has \(50{,}000 - 25{,}000 \times 0.9^2 = 29{,}750\) H and 20,250 L; the result is \(29{,}750 \times (\$185 - \$230) + 20{,}250 \times (\$185 - \$130) = -\$225{,}000\). Set the year slider to 2.</div></details>
+<details class="ck"><summary>2. Why does the pure premium method overstate Territory 1’s relativity in the simple example, and when would it not?</summary><div>Territory 1 has many high-value homes (61% High against 34% in Territory 2), whose higher losses are an AOI effect, not a territory effect. A one-way pure premium credits them to territory. It would not if every territory had the same AOI mix. Tick the option in Figure 9.4 with the pure premium method.</div></details>
+<details class="ck"><summary>3. If the current AOI relativities were the true ones (0.73, 1.00, 1.43), what would the loss ratio method indicate for Territories 1 and 3?</summary><div>The true relativities, 0.6312 and 1.2365: premium then measures each home’s AOI effect exactly, so the loss ratio isolates the territory effect. Use the “Loss ratio, AOI priced right” preset in Figure 9.4.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch8/"><small>&larr; Previous</small><b>Chapter 8 · Overall Indication</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 10 · Multivariate Classification</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition, May 2016. Casualty Actuarial Society. Chapter 9: the order of ideas, the adverse selection example (Tables 9.1 to 9.4), the motorcycle example, the criteria for rating variables, Table 9.5, the simple example and the three methods with their derivations and distortions (Tables 9.6 to 9.14). <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF at casact.org</a>.</li>
+<li>Finger, R. J. “Risk Classification”, in <i>Foundations of Casualty Actuarial Science</i>, 4th ed., CAS, 2001, pp. 292–301, cited by the text for the criteria.</li>
+<li>Actuarial Standards Board, Actuarial Standard of Practice No. 12, <i>Risk Classification (for All Practice Areas)</i>.</li>
+<li>The interactive figures, the homogeneity–credibility illustration of Figure 9.2, the scenario options of Figures 9.3 and 9.4, the Under the hood notes and the Actuarial context notes are this site’s own.</li>
+</ul>
+
+</main>
+</body>
+</html>
