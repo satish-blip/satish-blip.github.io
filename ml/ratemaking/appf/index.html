@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Appendix F, Multivariate Classification Example · Ratemaking: a companion to Werner and Modlin | Satish Thuwal</title>
+<meta name="description" content="Appendix F of a companion to Werner and Modlin's Basic Ratemaking: testing GLM rating variables by standard errors, consistency, Chi-square tests and judgment, and validating a model on hold-out data, with simulated interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/ratemaking/appf/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../../glm-theory/book.css">
+<link rel="stylesheet" href="../rm.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../../glm-theory/book.js"></script>
+<script defer src="../rm.js"></script>
+<script defer src="../appf/fig.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">Ratemaking</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="on pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">Ratemaking · Appendix F <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Multivariate Classification Example</h1>
+<p class="lede">Chapter 10 introduced generalized linear models (GLMs) for setting rating variables all at once. This appendix shows how an actuary reads GLM output to decide whether one variable belongs in the model, using four checks, and how a finished model is validated on data it has not seen.</p>
+<p class="bk-credit">Adapted from: <b>Appendix F of <i>Basic Ratemaking</i></b>, Fifth Edition (May 2016), by Geoff Werner and Claudine Modlin, © Casualty Actuarial Society, 2016. The order of ideas, the two example variables and the results quoted (the 35% and 65% relativities, the Chi-square percentages of 0.02% and 74%, and the 5% and 30% thresholds) are the text’s; its charts F.1 to F.6 are described, not copied. The text gives its output only as charts, without the data, so <b>Figures F.1 and F.2 run on simulated data</b> of the same kind, with fixed seeds; their numbers are this site’s, not the text’s. The original does not number its sections; the numbers here are this companion’s. It is free to read at casact.org: <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF of the Fifth Edition</a>.</p>
+
+<p><b>The setting.</b> Homeowners losses are often modeled <b>by peril</b> (water damage, wind, fire, and so on), with separate models for frequency and severity, because each cause of loss has its own drivers. The examples are multiplicative GLMs for claim <b>frequency</b>: one for water damage and one for wind damage. Each model contains several rating variables; the charts isolate one of them with all the others taken into account.</p>
+
+<h2 id="s1"><span class="sn">F.1</span>A predictive variable: prior claims</h2>
+<p>The question: does the number of <b>prior claims</b> (0, 1 or 2) help predict water damage frequency? The text applies four checks.</p>
+<p><b>1. Parameters and standard errors.</b> The GLM gives a <b>relativity</b> for each level against the base level, here 0 prior claims (relativity 1.00). Each comes with a <b>standard error</b>, a measure of how much the estimate would move if the data were collected again; a band of two standard errors either side of the estimate shows the range of reasonable values. The text’s chart shows a line rising from 1.00, with narrow bands: homes with one prior claim have about <b>35% higher</b> frequency, and homes with two about <b>65% higher</b>. Bars show how many policies are at each level.</p>
+<p><b>2. Consistency.</b> The model is fitted separately on each year of data (2011 to 2014), or on random parts of the data. If every year’s line has the same shape, the effect is stable over time and not a fluke of one period. For prior claims, each year’s line rises in roughly the same way.</p>
+<p><b>3. A statistical test.</b> The <b>Chi-square test</b> compares two models, one with and one without the variable. Adding a variable always fits the data a little better; the test asks whether the improvement is more than chance would give for the extra parameters. The <b>null hypothesis</b> is that the two models are essentially the same. The test gives a <b>Chi-square percentage</b> (a p-value): the chance of seeing an improvement this large if the variable had no real effect.</p>
+<ul>
+<li>Below <b>5%</b>: reject the null hypothesis and keep the variable (the larger model).</li>
+<li>Above <b>30%</b>: do not reject it; the simpler model is preferred, so drop the variable.</li>
+<li>Between 5% and 30%: often treated as inconclusive on this test alone.</li>
+</ul>
+<p>For prior claims the percentage is <b>0.02%</b>, so the variable stays.</p>
+<p><b>4. Judgment.</b> Does the result make sense? Homes that have had claims are more likely to have them again, so a higher frequency with prior claims is what one would expect.</p>
+<p><b>Decision.</b> All four checks agree: prior claims is predictive and belongs in the model, and ultimately in the rating algorithm.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig F.1</span><b>Four checks on one variable</b><span class="src">Companion (simulated)</span></div>
+<div data-rfig="fTest"></div>
+<figcaption>Simulated data, not the text’s: four years of policies with true relativities of 1.00, 1.35 and 1.65 for prior claims, and 1.00 for every fire safety device (the slider sets the true effect of the top level, and level 1 in proportion). With no other variables in this simulation, the GLM estimate is simply each level’s frequency over the base level’s, and the standard error of its logarithm is \(\sqrt{1/c_k + 1/c_0}\), where \(c\) counts claims.</figcaption></figure>
+
+<h2 id="s2"><span class="sn">F.2</span>An unpredictive variable: fire safety devices</h2>
+<p>The same four checks on a variable that should not matter: <b>fire safety devices</b> (none, smoke detector, fire alarm, sprinkler system) in the <b>wind damage</b> frequency model.</p>
+<p><b>1. Parameters and standard errors.</b> The relativities are close to 1.00 for every level with many policies. Only the sprinkler level is far from 1.00, and its band is very wide, because few policies have sprinklers.</p>
+<p><b>2. Consistency.</b> The yearly lines agree for every level except sprinklers, where they jump around: too little data.</p>
+<p><b>3. Statistical test.</b> The Chi-square percentage is <b>74%</b>, above 30%: the models with and without the variable are the same for practical purposes, so the simpler one is chosen.</p>
+<p><b>4. Judgment.</b> A smoke detector, alarm or sprinkler should not change how often wind damages a home.</p>
+<p><b>Decision.</b> The variable is dropped from the wind model. (It could still matter in a fire model.)</p>
+
+<details class="lay uh"><summary><small>Under the hood</small>The deviance and the Chi-square test</summary><div>
+<p>A GLM’s <b>deviance</b> measures how far its fitted values are from the data; smaller is better (Chapter 10). Write \(D_0\) for the deviance of the model without the variable and \(D_1\) for the model with it, which has \(q\) more parameters (one per non-base level: \(q = 2\) for prior claims, \(q = 3\) for fire safety devices). If the variable has no real effect, the drop</p>
+$$\Delta D = D_0 - D_1$$
+<p>follows, approximately, a Chi-square distribution with \(q\) degrees of freedom (scaled by the dispersion parameter where the model has one). The Chi-square percentage is the chance that such a distribution exceeds the observed drop:</p>
+$$\text{Chi-square percentage} = \Pr\!\left(\chi^2_q > \Delta D\right).$$
+<p>For example, with \(q = 2\) a drop of 5.99 gives 5%, and a drop of 17 gives about 0.02%. For a Poisson frequency model with one variable whose level \(k\) has \(c_k\) claims and \(e_k\) exposures, the drop is</p>
+$$\Delta D = 2 \left[ c_1 \ln\frac{c_1}{\hat c_1} + c_2 \ln\frac{c_2}{\hat c_2} + \cdots + c_L \ln\frac{c_L}{\hat c_L} \right] = 2 \sum_{k=1}^{L} c_k \ln\frac{c_k}{\hat c_k},$$
+<p>where \(\hat c_k = e_k \times (\text{total claims} \div \text{total exposures})\) is what level \(k\) would have if the variable did not matter. Figure F.1 computes this.</p></div></details>
+
+<h2 id="s3"><span class="sn">F.3</span>Validating the whole model</h2>
+<p>Checks on single variables do not prove that the model as a whole predicts well. The most common test compares the model’s predictions with actual results on a <b>hold-out</b> data set: data set aside and not used to build the model. (Small companies may not have enough data to set any aside.)</p>
+<p><b>By a variable.</b> The text compares actual and modeled frequency on the hold-out data for each level of <b>amount of insurance</b>. Random noise always leaves small gaps; what matters is a <b>large or systematic</b> gap, such as several neighbouring levels missed on the same side. Amount of insurance has a natural order, so a run of misses is easy to spot. In the text’s chart the two lines match closely overall, but the model is above the actual results for the four lowest levels (it over-predicts small homes), below them for medium amounts, and above them for high amounts, where the data are volatile. Such patterns can mean the model keeps noise (statistically insignificant variables) or misses signal (significant variables left out).</p>
+<p><b>By fitted value.</b> Each hold-out policy gets a modeled <b>pure premium</b> from the frequency and severity models. The policies are sorted from lowest to highest and split into 10 groups, and actual and modeled results are compared group by group. In a good model, actual results rise across the groups and stay close to the modeled ones. The extremes deserve the most attention, because models predict them least well. In the text’s chart, the first seven groups match closely; the last few differ a lot, but they hold few policies, so the gaps are likely noise.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig F.2</span><b>Actual against modeled on hold-out data</b><span class="src">Companion (simulated)</span></div>
+<div data-rfig="fVal"></div>
+<figcaption>Simulated hold-out data, not the text’s. The “systematic errors” model is built to show the patterns the text describes (over-prediction at the lowest amounts of insurance, under-prediction in the middle; noisy top groups); the well-specified model has only random gaps. The policy counts are spread so that the top groups are thin, as in the text’s chart.</figcaption></figure>
+
+<details class="lay ac"><summary><small>Actuarial context</small>Beyond these checks</summary><div>
+<p><b>Other diagnostics.</b> Practitioners also use lift charts, double lift charts against the current rating plan, Gini indices, and information criteria such as AIC and BIC. The <a href="../../glm-theory/ch7/">GLM companion on this site</a> covers them (CAS Monograph 5, Chapter 7).</p>
+<p><b>Model and rates are different things.</b> A variable can be predictive and still be left out of the rates: it may be prohibited by regulation, costly to verify, or unacceptable to customers (Chapter 13). The decision here is about the model; the rating algorithm is decided after.</p>
+<p><b>Consistency as a guard against overfitting.</b> A large data set makes almost any effect statistically significant. The consistency check and judgment guard against keeping effects that are real in the data but too small, or too unstable, to price.</p></div></details>
+
+<h2 id="summary"><span class="sn">F.4</span>Summary</h2>
+<ul>
+<li>A variable is tested four ways: its relativities and standard errors, its consistency across years or random parts of the data, a Chi-square test of the models with and without it, and judgment.</li>
+<li>Prior claims passes all four for water damage (about +35% and +65%, Chi-square percentage 0.02%) and stays; fire safety devices fail all four for wind damage (flat relativities, 74%) and are dropped.</li>
+<li>Chi-square percentages below 5% favour keeping a variable, above 30% favour dropping it, and in between are inconclusive.</li>
+<li>The whole model is validated against hold-out data, by variable and by groups of fitted value; systematic gaps matter, random gaps in thin cells do not.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. The sprinkler level has a relativity far from 1.00. Why is that not evidence that sprinklers matter for wind damage?</summary><div>Its standard error band is very wide, because few policies have sprinklers, so the band easily includes 1.00. Its yearly estimates also jump around. Pick “Fire safety: not predictive” in Figure F.1.</div></details>
+<details class="ck"><summary>2. What happens to the prior claims test with only 3% of the data?</summary><div>The bands widen and the Chi-square percentage rises, so even a real effect can look uncertain. Statistical tests depend on the volume of data as well as on the size of the effect. Pick “Prior claims, 3% of the data” in Figure F.1.</div></details>
+<details class="ck"><summary>3. In a validation chart, why do a few large gaps in the top groups matter less than small gaps that all fall on the same side?</summary><div>Gaps in thin groups are expected from random noise. Gaps that point the same way across neighbouring groups are systematic: the model is biased for that part of the book. Compare the two models in Figure F.2.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../appe/"><small>&larr; Previous</small><b>Appendix E · Univariate Classification Example</b></a><a class="r" href="../"><small>Back to</small><b>Ratemaking: contents</b></a></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition, May 2016. Casualty Actuarial Society. Appendix F: the order of ideas, the two example variables, the tests and the results quoted. <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF at casact.org</a>.</li>
+<li>Goldburd, M., Khare, A., Tevet, D., and Guller, D. <i>Generalized Linear Models for Insurance Rating</i>, CAS Monograph 5, 2nd edition, 2025: the diagnostics named in the Actuarial context note.</li>
+<li>The simulated data and figures, the Under the hood note, the Actuarial context notes and the check questions are this site’s own.</li>
+</ul>
+
+</main>
+</body>
+</html>
