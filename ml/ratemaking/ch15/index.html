@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<script>/* saved theme before first paint (no green flash) */(function(){var h=document.documentElement;try{var m=localStorage.getItem('pg-theme'),t={light:'light',dark:'dark',white:'light',black:'dark'}[m];if(t)h.dataset.theme=t;if(m==='white'||m==='black')h.dataset.plain=m;}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chapter 15, Commercial Lines Rating Mechanisms · Ratemaking: a companion to Werner and Modlin | Satish Thuwal</title>
+<meta name="description" content="Chapter 15 of a companion to Werner and Modlin's Basic Ratemaking: experience rating (CGL and NCCI), schedule rating, loss-rated composite rating, large deductibles and retrospective rating, with 7 interactive figures.">
+<link rel="canonical" href="https://satish-blip.github.io/ml/ratemaking/ch15/">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="../../../ml/assets/ml.css">
+<link rel="stylesheet" href="../../../ml/playground/pg.css">
+<link rel="stylesheet" href="../../glm-theory/book.css">
+<link rel="stylesheet" href="../rm.css">
+<script defer src="../../../ml/assets/core.js"></script>
+<script defer src="../../glm-theory/book.js"></script>
+<script defer src="../rm.js"></script>
+<script defer src="../ch15/fig.js"></script>
+<script defer src="../ch15/fig2.js"></script>
+<link rel="stylesheet" href="../../../play/pnav.css">
+<script defer src="../../../play/pnav.js"></script>
+</head>
+<body class="bk-body">
+<header class="top"><div class="wrap top-in"><a class="home" href="../../../">&larr; Home</a><a class="sect" href="../../../play/">Play</a><nav class="algnav playnav" aria-label="Play"><a href="../../../play/">Start here</a><details class="pn-dd ml"><summary>ML &amp; DL</summary><div class="pn-m"><span class="pn-hd">ML playground</span><a class="pn-gi" href="../../../ml/playground/">All models</a><span class="pn-hd">DL playground</span><a class="pn-gi" href="../../../dl/lab/">All models</a><a class="pn-gi" href="../../../dl/nlp/architectures/">Architectures</a><a class="pn-gi" href="../../../word2vec/">Word2vec</a><a class="pn-gi" href="../../../dl/lab/#rag">RAG</a></div></details><details class="pn-dd act on"><summary>Actuaries<span class="pn-cur">Ratemaking</span></summary><div class="pn-m"><a href="../../../ml/basics/">Basics <small>Foundations</small></a><span class="pn-hd">Statistics</span><a class="pn-gi" href="../../../ml/distributions/">Distributions</a><span class="pn-hd">Pricing</span><span class="pn-sh">Basics of pricing</span><a class="on pn-gi2" href="../../../ml/ratemaking/">Ratemaking</a><span class="pn-sh">GLM for pricing</span><a class="pn-gi2" href="../../../ml/glm-theory/">GLM theory</a><a class="pn-gi2" href="../../../ml/glm-studio/">GLM playground</a><span class="pn-hd">Reserving and capital</span><a class="pn-gi" href="../../../ml/reserving/">Reserving</a><a class="pn-gi" href="../../../ml/capital/">Capital</a><a class="pn-all" href="../../../play/actuaries/">All actuarial tools</a></div></details><a href="../../../learn/start/">Learn ML &rarr;</a></nav></div></header>
+<main class="bk" id="main">
+<p class="kicker">Ratemaking · Chapter 15 <button type="button" class="bk-fbk" data-fb style="margin-left:10px">Feedback</button></p>
+<h1>Commercial Lines Rating Mechanisms</h1>
+<p class="lede">Manual rates price the average member of a group of similar risks. Many commercial risks are too varied to group well, and some are large enough that their own history says a lot about their future. This chapter shows the mechanisms that adjust the manual rate for one risk, and those that build a premium for a large risk directly.</p>
+<p class="bk-credit">Adapted from: <b>Chapter 15 of <i>Basic Ratemaking</i></b>, Fifth Edition (May 2016), by Geoff Werner and Claudine Modlin, © Casualty Actuarial Society, 2016. The order of ideas follows the original, and its examples (Tables 15.1 to 15.17: the CGL and NCCI experience rating examples, the schedule rating worksheet, Bob’s Rentals, the large deductible policy and the retrospective rating plan) are used, with credit, in every figure; the wording and the figures are this site’s own. The original does not number its sections; the numbers here are this companion’s. It is free to read at casact.org: <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF of the Fifth Edition</a>.</p>
+
+<h2 id="s1"><span class="sn">15.1</span>Why commercial lines need more</h2>
+<p>Most of this book is about <b>manual ratemaking</b>: finding the rate for the average member of a group of risks with similar characteristics. For many commercial products such groups cannot be made homogeneous, so a single risk’s results can be far from its group’s average rate. Some commercial risks are also large enough that their own past experience can be used, in part or in full, to set their rate. Commercial ratemaking therefore adds techniques that deal with how different the risks are (<b>heterogeneity</b>) and how much their own data can be trusted (<b>credibility</b>, Chapter 12). They come in two kinds, and a risk may be subject to several:</p>
+<ul>
+<li><b>Manual rate modification</b>: experience rating and schedule rating adjust the manual rate for one risk (sections 15.2 and 15.3).</li>
+<li><b>Rating mechanisms for large risks</b>: loss-rated composite rating, large deductible policies and retrospective rating build the premium for the risk itself (sections 15.4 to 15.6).</li>
+</ul>
+
+<h2 id="s2"><span class="sn">15.2</span>Experience rating</h2>
+<p><b>Experience rating</b> is used when a risk’s own past experience, suitably adjusted, predicts its future. Eligibility is usually set by the size of the manual premium. The adjustment to the next period’s manual premium blends two things with credibility (Chapter 12): the risk’s adjusted past results, the <b>experience component</b>, and what would be expected of it, the <b>expected component</b>. The two must be defined in the same way: if ALAE (allocated loss adjustment expense) is in one, it must be in the other. The comparison can be made in several ways:</p>
+<ol>
+<li>actual <b>paid</b> loss (and ALAE) against expected paid loss for the experience period, at a given date;</li>
+<li>actual <b>reported</b> loss against expected reported loss, at a given date;</li>
+<li><b>projected ultimate</b> loss against expected ultimate loss for the experience period;</li>
+<li>projected ultimate loss <b>adjusted to current exposure and dollar levels</b> against expected ultimate loss at those levels.</li>
+</ol>
+
+<h3 id="expc">The experience component</h3>
+<ul>
+<li><b>Length of the experience period</b>: usually two to five policy years, ending with the latest complete one. A shorter period responds faster to change but fluctuates more, because its losses are less mature and it covers fewer exposures; a longer one is steadier but slower.</li>
+<li><b>Extraordinary losses</b>: many plans cap each occurrence, the <b>maximum single limit per occurrence</b> (MSL), so one unusual or catastrophic loss does not dominate. The cap may apply to losses alone or to loss and ALAE; there may also be a cap on all losses of the period. If the actual losses are capped, the expected losses must be on the same basis.</li>
+<li><b>Development</b>: if the comparison uses projected ultimate losses, each year is developed to ultimate with loss development factors (Chapter 6); if losses are capped, the factors should come from capped data too.</li>
+<li><b>Current levels</b> (comparison 4): losses are developed, trended to current cost levels (for economic and social inflation, such as changes in court decisions or litigiousness) and summed; exposures are summed too, trended first if the exposure base is inflation-sensitive (payroll, for example). Changes in the risk’s characteristics and in policy limits are also reflected. The ratio of the two is the pure premium, which is multiplied by the current exposure.</li>
+</ul>
+<p>The text’s Table 15.1: trended ultimate loss and ALAE of $2,568,325, $1,954,725 and $1,465,741 for 2006 to 2008, on 688, 564 and 414 vehicles, give</p>
+$$\frac{\$2{,}568{,}325 + \$1{,}954{,}725 + \$1{,}465{,}741}{688 + 564 + 414} = \frac{\$5{,}988{,}791}{1{,}666} = \$3{,}594.71 \text{ per vehicle}, \qquad \$3{,}594.71 \times 400 = \$1{,}437{,}885$$
+<p>for the 400 vehicles insured now.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 15.1</span><b>The experience component at the current exposure level</b><span class="src">Text’s example</span></div>
+<div data-rfig="curExp"></div>
+<figcaption>Table 15.1 of the text. The shorter experience periods and other vehicle counts are this site’s, to show the trade-off between responsiveness and stability.</figcaption></figure>
+
+<h3 id="expd">The expected component</h3>
+<p>The expected component must match the experience component, including whether it is on past or current exposure: comparisons 1 to 3 use past exposure, comparison 4 current exposure. Expected losses are usually an <b>expected loss rate</b> times an exposure. The rate is the loss cost built into the manual rates, for the prior or the current period. For a prior period it can come from that period’s manual rates, or from today’s manual rates brought back to that period’s dollar level (<b>de-trended</b>). If the two differ a lot, the actuary should find out why and choose accordingly.</p>
+<p><b>Other considerations.</b> The experience modification (the <b>mod</b>) may have a maximum and a minimum. And if total premium after experience rating does not equal the total expected premium, an <b>off-balance correction</b> is needed, as in Chapter 14.</p>
+
+<h3 id="cgl">Example: commercial general liability</h3>
+<p>The text’s example is a simplified version of the experience rating part of the 1997 Insurance Services Office (ISO) Commercial General Liability Experience and Schedule Rating Plan. The debit or credit is</p>
+$$CD = \frac{AER - EER}{EER} \times Z,$$
+<p>where \(AER\) is the <b>actual experience ratio</b> (the experience component), \(EER\) the <b>expected experience ratio</b>, and \(Z\) the credibility. The facts:</p>
+<ul>
+<li>An annual occurrence policy effective July 1, 2010. The experience period is the three latest complete policies, those starting July 2006, 2007 and 2008, evaluated at March 31, 2010.</li>
+<li>Losses are capped at basic limits; ALAE is unlimited; an MSL applies to basic-limits losses and ALAE combined.</li>
+<li>Credibility \(Z = 0.44\); expected experience ratio \(EER = 0.888\).</li>
+</ul>
+<p><b>Company subject loss costs.</b> The loss and ALAE cost in today’s manual rates is brought back to each period’s dollar level with a <b>detrend factor</b>, the reciprocal of the trend factor. The new policy’s average accident date is January 1, 2011; the policy starting July 1, 2008 has average accident date January 1, 2009, two years earlier. With a 4.5% trend (products),</p>
+$$\text{detrend} = \frac{1}{1.045^{2}} = 0.916, \qquad \$18{,}850 \times 0.916 = \$17{,}267.$$
+<p>(The premises and operations factors, 0.897, 0.849 and 0.804, correspond to about 5.6% a year; the text does not state that trend.) Summed over the six period and coverage cells, the subject loss costs are $181,366.</p>
+<p><b>Unreported losses.</b> The losses still to be reported at March 31, 2010 are the subject cost × the EER × the expected percentage unreported (from a separate analysis): for example \(\$46{,}352 \times 0.888 \times 0.394 = \$16{,}217\). They total $58,762. Then</p>
+$$\text{Projected ultimate} = \$141{,}500 + \$58{,}762 = \$200{,}262, \qquad AER = \frac{\$200{,}262}{\$181{,}366} = 1.104,$$
+$$CD = \frac{1.104 - 0.888}{0.888} \times 0.44 = 0.2432 \times 0.44 = 10.7\%.$$
+<p>A debit raises the premium; a credit lowers it. The EER is below 1 because the MSL cuts some of an average risk’s losses out of the experience: it is the expected ratio for an average risk, so the comparison is fair. This plan has no minimum, maximum or explicit off-balance correction.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 15.2</span><b>The CGL experience debit or credit</b><span class="src">Text’s example</span></div>
+<div data-rfig="cglMod"></div>
+<figcaption>Tables 15.2 and 15.3 of the text: subject cost = current cost × detrend factor, unreported = subject cost × EER × expected % unreported, each rounded to dollars; the AER is rounded to 3 decimals as in the text. The expected unreported losses use the EER, so they move with it.</figcaption></figure>
+
+<h3 id="ncci">Example: workers compensation (NCCI)</h3>
+<p>Most U.S. state insurance departments designate the National Council on Compensation Insurance (NCCI) as the licensed rating and statistical organisation for workers compensation. Its experience rating plan splits each loss into a <b>primary</b> part and an <b>excess</b> part and gives each its own credibility:</p>
+$$M = \frac{Z_p A_p + (1 - Z_p) E_p + Z_e A_e + (1 - Z_e) E_e}{E},$$
+<p>where \(M\) is the experience modification, \(A_p\) and \(A_e\) the actual primary and excess losses, \(E_p\) and \(E_e\) the expected primary and excess losses, \(E = E_p + E_e\), and \(Z_p\), \(Z_e\) the primary and excess credibilities. The NCCI writes the same thing with a <b>ballast value</b> \(B\) and a <b>weighting value</b> \(w\), where \(Z_p = E / (E + B)\) and \(w = Z_e / Z_p\):</p>
+$$M = \frac{A_p + w A_e + (1 - w) E_e + B}{E + B}.$$
+<p>\(B\) and \(w\) come from a table by the risk’s expected losses; both rise as expected losses rise. The experience period is the three latest complete policy years, with losses reported at 18, 30 and 42 months from the start of the latest, second and third latest years. Primary losses are capped at $5,000 per loss. Expected losses are actual payroll (in hundreds) by class times the expected loss rate by class for the new period, a rate that reflects what is expected to be reported at those evaluations. Expected primary losses are expected losses times the <b>D-ratio</b>, the loss elimination ratio at the primary limit (Chapter 11).</p>
+<p>The text’s example has one class (Tables 15.4 and 15.5). Eight claims total $320,000: $40,000 primary (8 × $5,000) and $280,000 excess. Payroll of $6,401,000 at a rate of 3.52 per $100 gives expected losses of $225,315, of which \(0.24\) (the D-ratio) is primary: $54,075, leaving $171,240 excess. With \(B = \$30{,}000\) and \(w = 0.25\):</p>
+$$M = \frac{\$40{,}000 + 0.25 \times \$280{,}000 + 0.75 \times \$171{,}240 + \$30{,}000}{\$54{,}075 + \$171{,}240 + \$30{,}000} = \frac{\$268{,}430}{\$255{,}315} = 1.051,$$
+<p>applied multiplicatively to the manual premium.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 15.3</span><b>The NCCI experience modification</b><span class="src">Text’s example</span></div>
+<div data-rfig="ncciMod"></div>
+<figcaption>Tables 15.4 and 15.5 of the text, with \(B = \$30{,}000\) and \(w = 0.25\). The size of the largest claim and the other values of \(B\) and \(w\) are this site’s; in the real plan \(B\) and \(w\) come from a table by expected losses.</figcaption></figure>
+
+<details class="lay uh"><summary><small>Under the hood</small>Why the two NCCI formulas are the same</summary><div>
+<p>Put \(Z_p = E / (E + B)\), so \(1 - Z_p = B / (E + B)\), and \(Z_e = w Z_p = w E / (E + B)\) into the credibility form and multiply by \(E\):</p>
+$$M \times E = \frac{E A_p}{E + B} + \frac{B E_p}{E + B} + \frac{w E A_e}{E + B} + E_e - \frac{w E E_e}{E + B}.$$
+<p>Write the lone \(E_e\) as \(E_e (E + B) / (E + B)\) and divide by \(E\):</p>
+$$M = \frac{A_p + w A_e - w E_e}{E + B} + \frac{B E_p / E + E_e + B E_e / E}{E + B} = \frac{A_p + w A_e - w E_e + E_e + B (E_p + E_e) / E}{E + B}.$$
+<p>Since \(E_p + E_e = E\), the last term is \(B\), and</p>
+$$M = \frac{A_p + w A_e + (1 - w) E_e + B}{E + B}.$$
+<p>In the example \(Z_p = \$225{,}315 / \$255{,}315 = 0.882\) and \(Z_e = 0.25 \times 0.882 = 0.221\): the primary part, which mostly measures how <b>often</b> claims happen, gets far more weight than the excess part, which measures how <b>large</b> they are. Frequency is the more stable signal of a risk’s quality.</p></div></details>
+
+<h2 id="s3"><span class="sn">15.3</span>Schedule rating</h2>
+<p><b>Schedule rating</b> changes the manual rate for characteristics that are expected to affect the risk’s future losses materially but are not in the manual rate or (if the risk is experience rated) not yet in its past experience. For example, a new loss control programme should make future losses lower than past experience suggests, and the underwriter can recognise that with a schedule credit.</p>
+<p>It usually takes the form of percentage <b>credits</b> (reductions) and <b>debits</b> (increases). The characteristics can be objective (the number of years a physician has been licensed) or subjective (the quality of management); objective ones are easier to measure and check, but schedule rating often needs a lot of underwriting judgment. State laws and regulations generally require the filed guidelines to be applied consistently, often with documentation for each credit and debit. If experience rating also applies, a new feature such as a safety programme will eventually show up in the losses, so the underwriter must avoid counting it twice. There is usually an overall maximum. The text’s example worksheet for workers compensation and employers liability has five categories, each with its own range, and an overall maximum of 25% credit or debit.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 15.4</span><b>A schedule rating worksheet</b><span class="src">Text’s example</span></div>
+<div data-rfig="schedRate"></div>
+<figcaption>The categories and ranges of Table 15.6 (premises ±10%, classification ±15%, medical facilities ±5%, safety organization ±15%, employees ±15%, overall ±25%). The $100,000 manual premium and the presets are this site’s.</figcaption></figure>
+
+<h2 id="s4"><span class="sn">15.4</span>Composite rating for loss-rated risks</h2>
+<p>The mechanisms from here on do not modify a manual rate; they develop a premium for the large risk itself. <b>Composite rating</b> is mainly an administrative tool for large, complex risks whose exposures are hard to track during the policy. The premium is set at the start from estimated exposures for each coverage. Instead of auditing every exposure at the end (sales for general liability, property values for commercial property), one <b>proxy exposure</b> measures the overall change: if property value is the proxy and it rises 20% during the term, the whole policy premium rises 20%.</p>
+<p>For a large enough risk the composite rate can come entirely from its own past experience: <b>composite rating for loss-rated risks</b>. The text follows ISO’s Composite Rating Plan for Loss-Rated Risks, with some rules simplified. A risk is “loss-rated” if its reported losses and ALAE over a set period exceed a dollar threshold that depends on the coverages and limits; its experience is then implicitly treated as 100% credible. For each coverage and each of the last five complete years:</p>
+$$\text{Trended ultimate loss and ALAE} = \text{Reported loss and ALAE} \times \text{Development factor} \times \text{Loss and ALAE trend factor},$$
+$$\text{Trended composite exposure} = \text{Composite exposure} \times \text{Exposure trend factor}.$$
+<p>The exposure is trended only if the chosen base is inflation-sensitive (sales and payroll are; commercial auto vehicle-years are not). Then</p>
+$$\text{Adjusted premium} = \frac{\text{Trended ultimate loss and ALAE}}{\text{Expected loss and ALAE ratio}}, \qquad \text{Composite rate} = \frac{\text{Adjusted premium}}{\text{Trended composite exposure}}.$$
+<p>Dividing by the expected loss and ALAE ratio adds room for ULAE (unallocated loss adjustment expense), underwriting expenses and profit. The composite rate is not experience rated, since it already is the risk’s own experience, though schedule rating may apply.</p>
+<p><b>The text’s example: Bob’s Rentals</b>, an equipment dealer that sells new and used equipment, runs a repair and service shop and leases and rents equipment. Each operation would normally be rated separately on its own exposure base (sales receipts, shop payroll, rental receipts); the composite base is total receipts in thousands. The policy starts July 1, 2009, with $250,000 per occurrence and a $500,000 general aggregate. Losses are capped at $250,000 per occurrence and valued at December 31, 2008. Each past policy is an annual policy starting July 1, so its average accident date is about December 31 of its first year; the new policy’s is December 31, 2009, so the latest year is trended 2 years and the oldest 6. With a 6% loss trend and a 4% exposure trend, the latest year (at 18 months, factors 1.95 for bodily injury and 1.50 for property damage) gives</p>
+$$(\$1{,}193{,}012 \times 1.95 + \$568{,}669 \times 1.50) \times 1.06^{2} = \$3{,}179{,}377 \times 1.1236 = \$3{,}572{,}348,$$
+<p>and receipts of \(131{,}444 \times 1.04^{2} = 131{,}444 \times 1.0816 = 142{,}170\) thousand. Over five years (Tables 15.10 to 15.13):</p>
+$$\text{Adjusted premium} = \frac{\$17{,}600{,}243}{0.72} = \$24{,}444{,}782, \qquad \text{Composite rate} = \frac{\$24{,}444{,}782}{713{,}129} = \$34.28 \text{ per } \$1{,}000 \text{ of receipts}.$$
+<p>With $142,500,000 of receipts expected, the deposit premium is \(142{,}500 \times \$34.28 = \$4{,}884{,}900\); the final premium follows the audited receipts.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 15.5</span><b>A loss-rated composite rate</b><span class="src">Text’s example</span></div>
+<div data-rfig="composite"></div>
+<figcaption>Tables 15.7 to 15.13 of the text. Trend factors are rounded to 4 decimals, receipts to thousands of dollars and each year’s trended amounts to whole numbers, as in the text. Other trends and loss ratios are this site’s.</figcaption></figure>
+
+<h2 id="s5"><span class="sn">15.5</span>Large deductible policies</h2>
+<p>Small deductibles (say $500 on CGL property cover) mainly save the cost of handling small nuisance claims. A deductible can be so large, such as $1 million per occurrence on workers compensation, that many claims fall entirely within it and the insured carries much of the risk. Then, beyond the usual deductible pricing of Chapter 11, the insurer must settle:</p>
+<ul>
+<li><b>Claims handling</b>: who handles claims that stay within the deductible. Usually the insurer does, and the premium must cover the handling cost of every claim. If the insured does, the insurer should judge its claims expertise and price for any likely leakage above the deductible.</li>
+<li><b>What the deductible applies to</b>: losses only, or losses plus ALAE. Loss elimination ratios must be computed on the same basis.</li>
+<li><b>Deductible processing</b>: often the insurer pays the whole claim and bills the insured for the part below the deductible. The premium must cover invoicing and monitoring, and the <b>credit risk</b> that the insured goes bankrupt and cannot pay; collateral rarely covers that risk fully.</li>
+<li><b>Risk margin</b>: losses above a large deductible are more uncertain than those below it, so the profit margin may need to be higher.</li>
+</ul>
+<p>The text’s example: a $500,000 per occurrence CGL deductible, ground-up losses of $1,000,000, ALAE of 11% of all losses (not reduced by the deductible, since the insurer handles every claim), fixed expenses of $50,000, variable expense 13% and profit 2% of premium, processing at 4% and credit risk at 1% of losses below the deductible, and a risk margin of 10% of losses above it. The excess ratio at $500,000 is 5% (loss elimination ratio 95%), so</p>
+$$\text{Premium} = \frac{\text{Losses above the deductible} + \text{ALAE} + \text{Fixed expense} + \text{Credit risk} + \text{Risk margin}}{1 - \text{Variable expense} - \text{Profit}},$$
+$$\text{Premium} = \frac{\$50{,}000 + \$110{,}000 + (\$50{,}000 + \$38{,}000) + \$9{,}500 + \$5{,}000}{1 - 0.13 - 0.02} = \frac{\$262{,}500}{0.85} = \$308{,}824,$$
+<p>where the $38,000 of processing is \(4\% \times \$950{,}000\) and the $9,500 of credit risk \(1\% \times \$950{,}000\).</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 15.6</span><b>Pricing a large deductible</b><span class="src">Text’s example</span></div>
+<div data-rfig="largeDed"></div>
+<figcaption>Tables 15.14 to 15.16 of the text. The text gives the 10% risk margin for the $500,000 deductible only; applying the slider’s margin to the $100,000 and $250,000 deductibles, and the no-deductible comparison, are this site’s.</figcaption></figure>
+
+<h2 id="s6"><span class="sn">15.6</span>Retrospective rating</h2>
+<p>The mechanisms above use past experience to set the premium for a future period. A <b>retrospective rating plan</b> uses the insured’s actual experience <b>during</b> the policy period to set the premium for that same period. It is close to self-insurance, except that the insurer keeps some risk and the timing of payments differs: the losses used may be limited per accident (so one catastrophe has less effect), and the premium is kept between a <b>minimum</b> and a <b>maximum</b>, which steadies the cost from year to year and protects the insured against a bad year.</p>
+<p>The premium usually starts with an initial premium and is then adjusted periodically as claims develop, for a set number of adjustments or until both parties agree (it can take years in long-tailed lines). The initial premium can be structured in different ways: expenses, profit and the cost of the caps, with all losses billed later; the same but with loss adjustment expense billed with the losses; or an estimate of the whole final premium, revised as losses come in. In theory all give the same total premium; only the cash flow timing differs.</p>
+<p>The text’s simplified U.S. workers compensation example uses</p>
+$$\text{Retro premium} = (\text{Basic premium} + \text{Converted losses}) \times \text{Tax multiplier},$$
+<p>kept between the minimum and the maximum, where</p>
+$$\text{Basic premium} = (\text{Expense allowance} - \text{Expense provided through the LCF} + \text{Net insurance charge}) \times \text{Standard premium},$$
+$$\text{Expense provided through the LCF} = \text{ELR} \times (\text{LCF} - 1), \qquad \text{Net insurance charge} = (\text{Insurance charge} - \text{Insurance savings}) \times \text{ELR} \times \text{LCF}.$$
+<ul>
+<li><b>The loss conversion factor (LCF)</b>, negotiated, loads the limited reported losses for ALAE not already in them and for ULAE: converted losses = limited reported losses × LCF. Because those expenses come in through the LCF, the basic premium subtracts them (ELR × (LCF − 1), where ELR is the expected loss ratio).</li>
+<li><b>The tax multiplier</b> covers premium taxes and assessments. The <b>expense allowance</b> covers the target profit and the other underwriting expenses.</li>
+<li><b>Standard premium</b> is the premium before the retro plan and any premium discount: exposure × rates × experience mod, plus other charges. The minimum and maximum are negotiated ratios of it.</li>
+<li><b>The insurance charge</b> is the expected cost of capping the premium at the maximum; the <b>insurance savings</b> the expected gain from the minimum. Both come from tables, as shares of expected unlimited losses; in this example the table also includes the effect of the per-accident limit.</li>
+</ul>
+<p>The text’s plan (Table 15.17): minimum 60% and maximum 140% of a standard premium of $769,231, LCF 1.10, a $100,000 per-accident limit, expense allowance 20%, ELR 65%, tax multiplier 1.03, insurance charge 0.42 and savings 0.03. Limited reported losses at 18 months are $153,000. Then</p>
+$$\text{Basic premium} = [\,0.20 - 0.65 \times (1.10 - 1) + (0.42 - 0.03) \times 0.65 \times 1.10\,] \times \$769{,}231 = 0.41385 \times \$769{,}231 = \$318{,}346,$$
+$$\text{Retro premium} = (\$318{,}346 + \$153{,}000 \times 1.10) \times 1.03 = (\$318{,}346 + \$168{,}300) \times 1.03 = \$501{,}245,$$
+<p>which lies between the minimum of $461,539 and the maximum of $1,076,923, so it stands.</p>
+
+<figure class="bk-fig"><div class="fh"><span class="fn">Fig 15.7</span><b>A retrospective premium</b><span class="src">Text’s example</span></div>
+<div data-rfig="retroPrem"></div>
+<figcaption>Table 15.17 of the text. Only the losses move: in a real plan the insurance charge and savings depend on the chosen minimum, maximum and loss limit, so those are held at the text’s values.</figcaption></figure>
+
+<details class="lay ac"><summary><small>Actuarial context</small>What the insurance charge pays for</summary><div>
+<p>Imagine the retro formula with no maximum and no minimum. Over many similar insureds, some years would produce a premium above the maximum; the insurer must absorb that excess. The insurance charge is its expected value, expressed as a share of expected losses; the insurance savings is the expected amount by which the uncapped premium would fall below the minimum, which the insurer collects anyway. Building the net of the two into the basic premium keeps the plan priced fairly on average even though no single insured pays it explicitly. The 0.42 charge in the example is large partly because it also prices the $100,000 per-accident limit.</p></div></details>
+
+<h2 id="summary"><span class="sn">15.7</span>Summary</h2>
+<ul>
+<li>Commercial risks are heterogeneous, and large ones have credible experience of their own, so commercial lines add rating mechanisms on top of manual rates.</li>
+<li>Experience rating blends the risk’s adjusted experience with what was expected, by credibility; the two must be measured on the same basis (paid, reported or ultimate; past or current levels; capped the same way). The CGL example gives a 10.7% debit; the NCCI example a mod of 1.051, with primary losses weighted far more than excess.</li>
+<li>Schedule rating applies credits and debits for characteristics not in the manual rate or the experience, within category ranges and an overall maximum, without double counting.</li>
+<li>Loss-rated composite rating sets a rate per unit of one auditable proxy exposure from the risk’s own developed and trended losses: $34.28 per $1,000 of receipts for Bob’s Rentals.</li>
+<li>Large deductible policies are priced like small deductibles plus claims handling, ALAE treatment, deductible processing, credit risk and a risk margin: $308,824 in the example.</li>
+<li>Retrospective rating sets the premium from the period’s own losses, between a minimum and a maximum: $501,245 in the example.</li>
+</ul>
+
+<h3 id="check">Check your understanding</h3>
+<details class="ck"><summary>1. In the CGL example, what reported loss would give no debit and no credit?</summary><div>The AER must equal 0.888: projected ultimate \(0.888 \times \$181{,}366 = \$161{,}053\), so reported losses of \(\$161{,}053 - \$58{,}762 = \$102{,}291\). Try “Experience about as expected” in Figure 15.2.</div></details>
+<details class="ck"><summary>2. In the NCCI example, the $100,000 claim becomes $200,000. By how much does M change?</summary><div>Only the excess rises, by $100,000, and it enters with weight \(w = 0.25\): the numerator rises by $25,000, so \(M = \$293{,}430 / \$255{,}315 = 1.149\). Set the largest claim to $200,000 in Figure 15.3.</div></details>
+<details class="ck"><summary>3. In the retro example, above what limited losses does the insured pay the maximum?</summary><div>\((\$318{,}346 + 1.10 L) \times 1.03 = \$1{,}076{,}923\) gives \(L = (\$1{,}045{,}556 - \$318{,}346) / 1.10 \approx \$661{,}100\). Move the losses past it in Figure 15.7.</div></details>
+
+<p class="bk-fb">Spotted a mistake, or something that is not clear? <button type="button" class="bk-fbk" data-fb>Send feedback</button></p>
+
+<nav class="bk-next" aria-label="Chapters"><a href="../ch14/"><small>&larr; Previous</small><b>Chapter 14 · Implementation</b></a><span class="r"><small>Next · coming soon</small><b>Chapter 16 · Claims-Made Ratemaking</b></span></nav>
+
+<h2 id="credits">Sources and credits</h2>
+<ul class="bk-credits">
+<li>Werner, G. and Modlin, C. <i>Basic Ratemaking</i>, Fifth Edition, May 2016. Casualty Actuarial Society. Chapter 15: the order of ideas and Tables 15.1 to 15.17. <a href="https://www.casact.org/sites/default/files/old/studynotes_werner_modlin_ratemaking.pdf" target="_blank" rel="noopener">PDF at casact.org</a>.</li>
+<li>Insurance Services Office, Commercial General Liability Experience and Schedule Rating Plan (1997) and Composite Rating Plan for Loss-Rated Risks; National Council on Compensation Insurance, Experience Rating Plan: as simplified and cited by the text, not consulted directly.</li>
+<li>The figures’ extra settings, the Under the hood derivation, the Actuarial context note and the check questions are this site’s own.</li>
+</ul>
+
+</main>
+</body>
+</html>
