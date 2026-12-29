@@ -249,6 +249,13 @@ details.lay.uh>summary small{background:color-mix(in srgb,var(--glm) 12%,transpa
   box-shadow:var(--bk-shadow);
   transition:border-color .15s,box-shadow .15s,transform .15s;
 }
+.bk-toc a.st{text-decoration:none;transition:background-color .15s,color .15s}
+.bk-toc a.st:hover{background:var(--c1);color:var(--card)}
+.bk-toc .sec a.sl{color:inherit;text-decoration:none}
+.bk-toc .sec a.sl:hover{color:var(--c1);text-decoration:underline}
+.bk-toc a:focus-visible{outline:2px solid var(--c1);outline-offset:2px}
+/* keep a linked heading clear of the sticky header */
+.bk :is(h2,h3)[id]{scroll-margin-top:76px}
 .bk-next a:hover{
   border-color:color-mix(in srgb,var(--glm) 45%,var(--line));
   box-shadow:var(--bk-shadow-hover);
