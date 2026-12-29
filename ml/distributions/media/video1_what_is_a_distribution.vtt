@@ -1,0 +1,112 @@
+WEBVTT
+
+00:00:01.280 --> 00:00:06.000
+Every day, small, unexpected things happen in the world.
+
+00:00:06.000 --> 00:00:11.360
+Can we find a quiet law hidden inside all that randomness?
+
+00:00:11.360 --> 00:00:13.680
+Imagine you insure just one little house.
+
+00:00:14.300 --> 00:00:17.120
+In its first year, three claims pop up.
+
+00:00:17.120 --> 00:00:18.800
+Next year, only one.
+
+00:00:18.800 --> 00:00:21.400
+The year after that, five.
+
+00:00:21.400 --> 00:00:24.080
+Watching a single policy, there is no pattern at all.
+
+00:00:24.500 --> 00:00:26.680
+It just looks like noise.
+
+00:00:26.680 --> 00:00:30.720
+Now step back and insure a thousand houses just like it.
+
+00:00:30.720 --> 00:00:35.720
+Drop one glowing marble for every house year into the slot matching its number of claims.
+
+00:00:36.680 --> 00:00:43.560
+One by one, chaos begins to settle, and a familiar hill rises out of the noise.
+
+00:00:43.560 --> 00:00:45.280
+This picture is a histogram.
+
+00:00:48.640 --> 00:00:55.080
+When we have enough data, we can drape a single clean formula right over that shape.
+
+00:00:55.080 --> 00:00:59.040
+That formula is called a probability distribution.
+
+00:00:59.040 --> 00:01:05.720
+For rare independent counts like insurance claims, it has a famous name, the Poisson
+
+00:01:05.720 --> 00:01:06.200
+distribution.
+
+00:01:07.300 --> 00:01:11.720
+Its formula looks intimidating, yet using it is effortless.
+
+00:01:11.720 --> 00:01:13.480
+Just plug in K.
+
+00:01:13.480 --> 00:01:19.080
+Plug in zero, and it gives the chance of a completely quiet year with no claims,
+
+00:01:19.080 --> 00:01:19.520
+about 5%.
+
+00:01:20.800 --> 00:01:23.760
+Plug in one, roughly 15%.
+
+00:01:23.760 --> 00:01:28.400
+Two, 22%, and so on for every possible count.
+
+00:01:30.722 --> 00:01:35.362
+Two numbers tell you almost everything about a distribution.
+
+00:01:35.362 --> 00:01:38.362
+First is the mean, the average.
+
+00:01:38.362 --> 00:01:43.962
+Physically, it is the exact balance point where the entire histogram rests level.
+
+00:01:44.842 --> 00:01:50.042
+Change the mean, and the whole shape simply slides left or right.
+
+00:01:50.042 --> 00:01:54.802
+Second is the variance and its square root, the standard deviation.
+
+00:01:54.802 --> 00:01:57.602
+It measures how far the weight spreads out from the center.
+
+00:01:58.562 --> 00:02:05.082
+Keep the same balance point, pull the mass inward, and the peak rises tall and narrow.
+
+00:02:05.082 --> 00:02:09.042
+Stretch it outward, and it flattens low and wide.
+
+00:02:09.042 --> 00:02:14.442
+For the Poisson, one single dial, lambda, controls both at once.
+
+00:02:16.680 --> 00:02:21.080
+In the real world, different stories carve different shapes.
+
+00:02:21.080 --> 00:02:27.920
+Claim counts follow Poisson, claim sizes stretch into a long-tailed lognormal, and
+
+00:02:27.920 --> 00:02:30.360
+waiting times decay exponentially.
+
+00:02:31.400 --> 00:02:37.360
+Physical intuition hints at which shape belongs before we even fit a curve.
+
+00:02:37.360 --> 00:02:42.800
+Next up, the full family of distributions, starting with the negative binomial.
+
+00:02:43.680 --> 00:02:47.160
+Probability, statistics, and judgment.

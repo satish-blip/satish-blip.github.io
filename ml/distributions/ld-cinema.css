@@ -1,0 +1,363 @@
+/* Cinema-First Theater UI for Loss Distributions #/intro */
+.ldc-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ldc-card {
+  background: var(--card, #fff);
+  border: 1px solid var(--line, #e4e7f0);
+  border-radius: 20px;
+  padding: 12px 14px 14px;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
+}
+
+/* Compact single-row playlist strip above the theater */
+.ldc-vids {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0 0 10px;
+}
+
+.ldc-vid {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 650 13px "Hanken Grotesk", system-ui, sans-serif;
+  padding: 6px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--line, #e4e7f0);
+  background: var(--card, #fff);
+  color: var(--ink, #151a2d);
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.ldc-vid:hover {
+  background: color-mix(in srgb, var(--ink, #151a2d) 4%, var(--card, #fff));
+}
+
+.ldc-vid .ldc-num {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--ink, #151a2d) 9%, transparent);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.ldc-vid .ldc-badge {
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 99px;
+  background: color-mix(in srgb, #d97706 16%, transparent);
+  color: #b45309;
+}
+
+[data-theme="dark"] .ldc-vid .ldc-badge {
+  color: #fbbf24;
+  background: color-mix(in srgb, #fbbf24 18%, transparent);
+}
+
+.ldc-vid.on {
+  border-color: var(--c1, #0d9488);
+  background: color-mix(in srgb, var(--c1, #0d9488) 10%, var(--card, #fff));
+}
+
+.ldc-vid.on .ldc-num {
+  background: var(--c1, #0d9488);
+  color: #fff;
+}
+
+/* 16:9 Cinema Theater Stage */
+.ldc-theater {
+  position: relative;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #141210;
+  box-shadow: 0 14px 36px rgba(10, 12, 22, 0.22);
+  user-select: none;
+}
+
+.ldc-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #141210;
+}
+
+/* Subtle center play button when paused */
+.ldc-bigplay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, rgba(16, 13, 10, 0.05) 0%, rgba(16, 13, 10, 0.34) 100%);
+  border: 0;
+  cursor: pointer;
+  transition: opacity 0.22s ease;
+}
+
+.ldc-theater.playing .ldc-bigplay {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ldc-bigplay-circle {
+  width: 72px;
+  height: 72px;
+  border-radius: 99px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 248, 236, 0.92);
+  color: #181410;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.ldc-bigplay:hover .ldc-bigplay-circle {
+  transform: scale(1.07);
+  background: #fff;
+}
+
+.ldc-bigplay-circle svg {
+  width: 28px;
+  height: 28px;
+  margin-left: 4px;
+}
+
+/* Cinema Caption Overlay */
+.ldc-captions {
+  position: absolute;
+  left: 50%;
+  bottom: 72px;
+  transform: translateX(-50%);
+  max-width: min(86%, 720px);
+  padding: 7px 14px;
+  border-radius: 10px;
+  background: rgba(16, 14, 12, 0.78);
+  color: #faf6ef;
+  font: 550 15px/1.4 "Hanken Grotesk", system-ui, sans-serif;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.ldc-captions.on {
+  opacity: 1;
+}
+
+/* Translucent Overlay Control Bar */
+.ldc-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 24px 16px 12px;
+  background: linear-gradient(180deg, transparent 0%, rgba(12, 10, 8, 0.84) 100%);
+  color: #f8f5ef;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: opacity 0.24s ease;
+}
+
+.ldc-theater.playing:not(:hover):not(:focus-within) .ldc-controls {
+  opacity: 0;
+}
+
+/* Chapter-marked Scrubber */
+.ldc-scrub-wrap {
+  position: relative;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.ldc-track {
+  position: relative;
+  width: 100%;
+  height: 5px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.26);
+  transition: height 0.14s ease;
+}
+
+.ldc-scrub-wrap:hover .ldc-track {
+  height: 7px;
+}
+
+.ldc-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.ldc-tick {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.72);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.ldc-tip {
+  position: absolute;
+  bottom: 22px;
+  transform: translateX(-50%);
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: rgba(16, 14, 12, 0.92);
+  color: #fff8ec;
+  font: 600 12px "Hanken Grotesk", system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.ldc-scrub-wrap:hover .ldc-tip {
+  opacity: 1;
+}
+
+/* Control Row */
+.ldc-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ldc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff8ec;
+  font: 650 12.5px "Hanken Grotesk", system-ui, sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ldc-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.ldc-btn.on {
+  background: rgba(245, 158, 11, 0.32);
+  border-color: rgba(251, 191, 36, 0.7);
+  color: #fde68a;
+}
+
+.ldc-time {
+  font: 500 12px "IBM Plex Mono", monospace;
+  color: rgba(255, 248, 236, 0.85);
+  margin-left: 4px;
+}
+
+.ldc-chapter-now {
+  font: 600 12.5px "Hanken Grotesk", system-ui, sans-serif;
+  color: rgba(255, 248, 236, 0.78);
+  margin-left: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ldc-spacer {
+  flex: 1;
+}
+
+/* Collapsible Interactive Sandbox Drawer below the Theater */
+.ldc-sandbox {
+  background: var(--card, #fff);
+  border: 1px solid var(--line, #e4e7f0);
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.ldc-sandbox > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  cursor: pointer;
+  list-style: none;
+  font: 700 14.5px "Hanken Grotesk", system-ui, sans-serif;
+  color: var(--ink, #151a2d);
+}
+
+.ldc-sandbox > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ldc-sandbox-sub {
+  font: 500 13px "Hanken Grotesk", system-ui, sans-serif;
+  color: var(--muted, #5b6478);
+  margin-left: 8px;
+}
+
+.ldc-sandbox-body {
+  padding: 0 16px 16px;
+  border-top: 1px solid var(--line, #e4e7f0);
+}
+
+/* Hide redundant video transport bar inside Sandbox-only stage */
+#ldSandboxStage .mo-bar,
+#ldSandboxStage .mo-prog,
+#ldSandboxStage .mo-capbar {
+  display: none !important;
+}
+
+/* Keep floating Feedback button on bottom-left so it never overlaps right-side player controls or Sandbox toggle */
+body.act-tool .fb-root {
+  left: 14px !important;
+  right: auto !important;
+  bottom: 14px !important;
+  z-index: 40;
+}
+
+@media (max-width: 760px) {
+  .ldc-chapter-now {
+    display: none;
+  }
+  .ldc-captions {
+    font-size: 13px;
+    bottom: 66px;
+  }
+  .ldc-bigplay-circle {
+    width: 56px;
+    height: 56px;
+  }
+  .ldc-sandbox-sub {
+    display: none;
+  }
+}
