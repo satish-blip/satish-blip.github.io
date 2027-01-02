@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noai, noimageai"><meta name="copyright" content="(c) Satish Thuwal. All rights reserved.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WayOfStats | Satish Thuwal</title>
+<meta name="description" content="WayOfStats is a YouTube channel by Satish Thuwal: clear stories from raw numbers, with general insurance pricing and reserving concepts coming alongside other statistical ideas.">
+<meta property="og:title" content="WayOfStats: statistics, pricing and reserving on YouTube">
+<meta property="og:description" content="WayOfStats is a YouTube channel by Satish Thuwal: clear stories from raw numbers, with general insurance pricing and reserving concepts coming alongside other statistical ideas.">
+<meta property="og:url" content="https://satish-blip.github.io/wayofstats/">
+<meta property="og:image" content="https://satish-blip.github.io/wayofstats/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#101728">
+<link rel="canonical" href="https://satish-blip.github.io/wayofstats/">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+body.p-wos{--paper:#101728;--paper-2:#151e33;--ink:#eef2f8;--ink-2:#aeb9cc;--rule:#26324a;--rule-strong:#46557a;--tail:#52c8e8;--tail-soft:rgba(82,200,232,.16);--plate:#101728;--plate-ink:#eef2f8;--plate-2:#aeb9cc;--plate-rule:#26324a;--plate-tail:#52c8e8;--amber:#eeae54;background:#101728;color-scheme:dark}
+body.p-wos .topbar{background:color-mix(in srgb,#101728 88%,transparent)}
+body.p-wos .masthead{padding-bottom:36px}
+body.p-wos .masthead::before{background:radial-gradient(45% 90% at 88% 40%,rgba(82,200,232,.14),transparent 70%)}
+body.p-wos .masthead h1{font-size:clamp(40px,6vw,78px);max-width:13ch}
+body.p-wos .btn{border-radius:99px}
+body.p-wos .btn.primary{background:var(--amber);border-color:var(--amber);color:#101728}
+body.p-wos .btn.primary::after{display:none}
+body.p-wos .section{padding:72px 0}
+body.p-wos ::selection{color:#101728}
+.ws-logo{width:clamp(150px,21vw,250px);height:auto;border-radius:50%;box-shadow:0 0 0 1px var(--rule-strong)}
+.ws-cta{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 0}
+.ws-films,.ws-shorts{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:28px 24px}
+.ws-films{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ws-films a,.ws-shorts a{display:block;position:relative;text-decoration:none;color:var(--ink)}
+.ws-th{display:block;position:relative;overflow:hidden;border-radius:12px;background:var(--paper-2);outline:1px solid var(--rule);outline-offset:-1px}
+.ws-th img{display:block;width:100%;height:auto;transition:transform .35s var(--ease)}
+.ws-films a:hover img,.ws-shorts a:hover img{transform:scale(1.025)}
+.ws-films a:hover :is(h3),.ws-shorts a:hover h4{color:var(--tail)}
+.ws-len{position:absolute;right:10px;bottom:10px;padding:5px 8px;border-radius:6px;background:#0b101de6;color:#fff;font:500 12px/1 var(--mono)}
+.ws-film h3{margin:16px 0 6px;font:500 23px/1.2 var(--serif)}
+.ws-film p{margin:0;font-size:15.5px;line-height:1.55}
+.section p.ws-meta{margin:8px 0 0;font:400 12.5px/1.4 var(--mono);color:var(--ink-2)}
+.ws-sh{margin:52px 0 0;font:500 23px/1.2 var(--serif)}
+.ws-shorts{grid-template-columns:repeat(7,minmax(0,1fr));gap:16px 12px;margin-top:18px}
+.ws-short h4{margin:10px 0 0;font:600 14px/1.35 var(--sans)}
+.ws-topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin:34px 0 0}
+.ws-topic{border-top:2px solid var(--amber);padding-top:16px}
+.ws-topic.now{border-top-color:var(--tail)}
+.section p.ws-st{margin:0 0 14px;font:500 12.5px/1 var(--mono);color:var(--amber)}
+.section .now p.ws-st{color:var(--tail)}
+.ws-topic h3{margin:0 0 8px;font:500 24px/1.2 var(--serif)}
+.ws-topic>p{margin:0;font-size:15.5px;line-height:1.55}
+.ws-topic ul{list-style:none;margin:16px 0 0;padding:0}
+.ws-topic li{padding:10px 0;border-top:1px solid var(--rule);font-size:15px;line-height:1.45;color:var(--ink)}
+.ws-note{margin:34px 0 0;max-width:68ch;font-size:15.5px;line-height:1.65}
+.ws-note a{color:var(--ink)}
+body.p-wos .kicker::before{content:"§ " counter(ws,decimal-leading-zero)}body.p-wos{counter-reset:ws}body.p-wos .section{counter-increment:ws}
+.ws-same{margin:30px 0 0;border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.5}
+.ws-same th,.ws-same td{text-align:left;vertical-align:top;padding:14px 24px 14px 0;border-top:1px solid var(--rule);color:var(--ink-2)}
+.ws-same th{font-weight:600;color:var(--ink)}
+.ws-same thead th{border-top:0;font:500 20px/1.2 var(--serif)}
+@media (max-width:1000px){.ws-shorts{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:12px}.ws-shorts li{flex:0 0 150px;scroll-snap-align:start}}
+@media (max-width:860px){.ws-topics{grid-template-columns:1fr}}
+@media (max-width:640px){.ws-films{grid-template-columns:1fr}.ws-logo{width:112px;order:-1}body.p-wos .section{padding:48px 0}.ws-same th,.ws-same td{padding-right:14px}}
+</style>
+</head>
+<body class="subpage p-wos">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="../" aria-label="Satish Thuwal, home">Satish Thuwal<span class="brand-tag">FIAI</span></a>
+    <nav aria-label="Site"><a href="../about/"><span class="dot d-about" aria-hidden="true"></span>About</a><a href="../projects/"><span class="dot d-projects" aria-hidden="true"></span>Projects</a><a href="../learn/start/"><span class="dot d-learn" aria-hidden="true"></span>Learn</a><a href="../play/"><span class="dot d-ml" aria-hidden="true"></span>Play</a><a href="../wayofstats/" aria-current="page"><span class="dot d-wos" aria-hidden="true"></span>WayOfStats</a><a href="../blog/"><span class="dot d-blog" aria-hidden="true"></span>Writing</a></nav>
+  </div>
+  <div class="progress" aria-hidden="true"><span></span></div>
+</header>
+<main id="main">
+  <section class="masthead">
+    <div class="wrap mast-in">
+      <div><p class="mast-k">WayOfStats on YouTube</p><h1>Raw numbers, turned into clear stories.</h1><p class="mast-lede">WayOfStats is my YouTube channel. It uses statistics to answer questions worth arguing about, and it will also host general insurance pricing and reserving concepts, along with other interesting statistical ideas.</p>
+      <div class="ws-cta"><a class="btn primary" href="https://www.youtube.com/@WayOfStats?sub_confirmation=1" target="_blank" rel="noopener">Subscribe on YouTube<span class="sr"> (opens in new tab)</span></a><a class="btn" href="https://www.youtube.com/@WayOfStats" target="_blank" rel="noopener">Visit the channel <span class="arr" aria-hidden="true">&nearr;</span><span class="sr"> (opens in new tab)</span></a></div></div>
+      <img class="ws-logo" src="img/logo.svg" width="250" height="250" alt="WayOfStats logo: a W drawn over a bell curve">
+    </div>
+  </section>
+  <section id="watch" class="section alt">
+    <div class="wrap">
+      <p class="kicker">Watch</p>
+      <h2>Start with these.</h2>
+      <ul class="ws-films">
+        <li><a class="ws-film" href="https://www.youtube.com/watch?v=XTVYtJSQnBQ" target="_blank" rel="noopener"><span class="ws-th"><img src="img/XTVYtJSQnBQ.webp" width="960" height="540" alt="" loading="lazy"><span class="ws-len">4:32</span></span><h3>Were India&rsquo;s batting greats really great?<span class="sr"> (opens YouTube in a new tab)</span></h3><p>Ten Indian batters, each scored against the normal of the years they played in, then set beside Kallis, Sangakkara, Ponting, Lara, Gilchrist and de Villiers.</p><p class="ws-meta">1 January 2027</p></a></li>
+        <li><a class="ws-film" href="https://www.youtube.com/watch?v=JzqU77rv7TQ" target="_blank" rel="noopener"><span class="ws-th"><img src="img/JzqU77rv7TQ.webp" width="960" height="540" alt="" loading="lazy"><span class="ws-len">5:13</span></span><h3>150 years of cricket stats, adjusted for era<span class="sr"> (opens YouTube in a new tab)</span></h3><p>How scoring has moved since 1877, which greats stay on top once that is allowed for, and who climbs when it is.</p><p class="ws-meta">31 December 2026</p></a></li>
+      </ul>
+      <h3 class="ws-sh">Shorts</h3>
+      <ul class="ws-shorts">
+        <li><a class="ws-short" href="https://www.youtube.com/shorts/YOzRgLfI6SI" target="_blank" rel="noopener"><span class="ws-th"><img src="img/YOzRgLfI6SI.webp" width="404" height="720" alt="" loading="lazy"></span><h4>The crossword that looked like a D-Day leak<span class="sr"> (opens YouTube in a new tab)</span></h4><p class="ws-meta">Probability</p></a></li>
+        <li><a class="ws-short" href="https://www.youtube.com/shorts/za7jrl7MbAw" target="_blank" rel="noopener"><span class="ws-th"><img src="img/za7jrl7MbAw.webp" width="404" height="720" alt="" loading="lazy"></span><h4>Who is India&rsquo;s greatest bowler?<span class="sr"> (opens YouTube in a new tab)</span></h4><p class="ws-meta">Cricket</p></a></li>
+        <li><a class="ws-short" href="https://www.youtube.com/shorts/fs_2PwGhcKs" target="_blank" rel="noopener"><span class="ws-th"><img src="img/fs_2PwGhcKs.webp" width="404" height="720" alt="" loading="lazy"></span><h4>Warne, McGrath or Murali?<span class="sr"> (opens YouTube in a new tab)</span></h4><p class="ws-meta">Cricket</p></a></li>
+        <li><a class="ws-short" href="https://www.youtube.com/shorts/gPiKZVHizR0" target="_blank" rel="noopener"><span class="ws-th"><img src="img/gPiKZVHizR0.webp" width="404" height="720" alt="" loading="lazy"></span><h4>India&rsquo;s top 10 since 2001<span class="sr"> (opens YouTube in a new tab)</span></h4><p class="ws-meta">Cricket</p></a></li>
+        <li><a class="ws-short" href="https://www.youtube.com/shorts/DAlErqgfttk" target="_blank" rel="noopener"><span class="ws-th"><img src="img/DAlErqgfttk.webp" width="404" height="720" alt="" loading="lazy"></span><h4>Rank India&rsquo;s top 10 batters<span class="sr"> (opens YouTube in a new tab)</span></h4><p class="ws-meta">Cricket</p></a></li>
+        <li><a class="ws-short" href="https://www.youtube.com/shorts/_mvMBRU332o" target="_blank" rel="noopener"><span class="ws-th"><img src="img/_mvMBRU332o.webp" width="404" height="720" alt="" loading="lazy"></span><h4>Viv Richards v AB de Villiers<span class="sr"> (opens YouTube in a new tab)</span></h4><p class="ws-meta">Cricket</p></a></li>
+        <li><a class="ws-short" href="https://www.youtube.com/shorts/Qf-jjASAYCw" target="_blank" rel="noopener"><span class="ws-th"><img src="img/Qf-jjASAYCw.webp" width="404" height="720" alt="" loading="lazy"></span><h4>Sachin v Kohli, 36 years apart<span class="sr"> (opens YouTube in a new tab)</span></h4><p class="ws-meta">Cricket</p></a></li>
+      </ul>
+      <p class="ws-note">Newer videos appear first on <a href="https://www.youtube.com/@WayOfStats/videos" target="_blank" rel="noopener">the channel<span class="sr"> (opens in new tab)</span></a>. Sources and portrait credits are in the video descriptions there. To compare any two cricketers yourself, open <a href="https://wayofstats.github.io/level-pitch/">Level Pitch</a>.</p>
+    </div>
+  </section>
+  <section id="topics" class="section">
+    <div class="wrap">
+      <p class="kicker">Topics</p>
+      <h2>What the channel covers.</h2>
+      <div class="ws-topics">
+        <article class="ws-topic next"><p class="ws-st">Coming</p><h3>General insurance pricing</h3><p>How an insurer gets from past claims to a price, one idea at a time.</p><ul><li>On-levelling premiums and trending losses</li><li>Frequency, severity and GLM relativities</li><li>Increased limits factors and pricing a layer</li><li>Extreme values: pricing what has barely happened</li></ul></article>
+        <article class="ws-topic next"><p class="ws-st">Coming</p><h3>General insurance reserving</h3><p>Estimating the cost of claims that have happened but are not yet settled, or not yet reported.</p><ul><li>Claims triangles and the chain ladder</li><li>Bornhuetter&ndash;Ferguson and Cape Cod</li><li>IBNR, and why it moves</li><li>Mack and the bootstrap: a range, not one number</li></ul></article>
+        <article class="ws-topic now"><p class="ws-st">On the channel now</p><h3>Other statistical ideas</h3><p>Sport and history where the obvious answer needs a second look.</p><ul><li>Era-adjusted cricket</li><li>Coincidence and independent events</li><li>Separating signal from noise</li><li>Ranking players by runs above normal</li></ul></article>
+      </div>
+      <p class="ws-note">You don&rsquo;t have to wait for the insurance videos. The same methods already run in your browser here: <a href="../ml/basics/">Actuarial Basics</a>, the <a href="../ml/glm-studio/">GLM Pricing Studio</a>, <a href="../ml/distributions/">Loss Distributions</a> and <a href="../ml/reserving/">Stochastic Reserving</a>.</p>
+    </div>
+  </section>
+  <section id="why" class="section alt">
+    <div class="wrap">
+      <p class="kicker">The link</p>
+      <h2>Cricket and insurance share a problem.</h2>
+      <p class="sub">Old numbers were made under old conditions. Before you compare them with today, you have to bring them to today&rsquo;s level.</p>
+      <table class="ws-same">
+        <thead><tr><th scope="col">In cricket</th><th scope="col">In pricing</th></tr></thead>
+        <tbody>
+          <tr><td>A 1995 batting average was made when a normal top-seven Test batter averaged 35. By 2010 that was almost 40.</td><td>A past year&rsquo;s premium was charged at that year&rsquo;s rates, and its claims were paid at that year&rsquo;s costs.</td></tr>
+          <tr><td>So each innings is measured against the normal of its own time, then restated at one common level.</td><td>So premiums are on-levelled to current rates, and losses are trended to the period being priced.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap colophon">
+    <p class="colo-name">Satish Thuwal, FIAI <span>Actuary &middot; Gurugram</span></p>
+    <p class="colo-set"><a href="../">Home</a> &middot; <a href="../about/">About</a> &middot; <a href="../projects/">Projects</a> &middot; <a href="../learn/start/">Learn</a> &middot; <a href="../play/">Play</a> &middot; <a href="../wayofstats/">WayOfStats</a></p>
+    <p class="colo-yr">&copy; <span id="yr">2026</span> Satish Thuwal. All rights reserved. <a href="https://github.com/satish-blip/satish-blip.github.io/blob/main/LICENSE">Licence</a></p>
+  </div>
+</footer>
+<script>document.getElementById('yr').textContent=new Date().getFullYear();</script>
+<script src="../home.js"></script>
+<script src="../site.js"></script>
+</body>
+</html>
